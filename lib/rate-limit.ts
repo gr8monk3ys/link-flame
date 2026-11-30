@@ -87,6 +87,8 @@ const redisStore: RateLimitStore | null =
         new Redis({
           url: process.env.UPSTASH_REDIS_REST_URL,
           token: process.env.UPSTASH_REDIS_REST_TOKEN,
+          // Auto-pipelining turns Upstash's own errors (rate limit, quota) into "res.map is not a function".
+          enableAutoPipelining: false,
         }),
         {
           prefix: REDIS_KEY_PREFIX,

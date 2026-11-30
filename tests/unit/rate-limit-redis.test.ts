@@ -50,9 +50,12 @@ const fake = vi.hoisted(() => {
   };
 });
 
+const configs = vi.hoisted(() => [] as Array<Record<string, unknown>>);
+
 vi.mock('@upstash/redis', () => ({
   Redis: class {
-    constructor(_config: { url: string; token: string }) {
+    constructor(config: Record<string, unknown>) {
+      configs.push(config);
       return fake.client as unknown as object;
     }
   },
@@ -74,6 +77,19 @@ describe('Rate limiting over Redis', () => {
   afterEach(() => {
     vi.unstubAllEnvs();
     vi.restoreAllMocks();
+  });
+
+  it('builds its Upstash clients without auto-pipelining', async () => {
+    // Auto-pipelining hides Upstash's own error: a throttled database answers
+    // 200 with {"error": "..."} and the pipeline then fails on `res.map`.
+    configs.length = 0;
+    await importRateLimit();
+    await import('@/lib/cache');
+
+    expect(configs).toHaveLength(2);
+    for (const config of configs) {
+      expect(config.enableAutoPipelining).toBe(false);
+    }
   });
 
   it('counts requests under the versioned key prefix', async () => {
