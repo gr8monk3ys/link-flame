@@ -36,8 +36,16 @@ const launchReadyEnv = {
   NEXT_PUBLIC_SUPPORT_EMAIL: 'help@example.com',
 };
 
+const TOKEN = 'health-token-0123456789abcdef';
+
 function stubEnv(env: Record<string, string>) {
   for (const [name, value] of Object.entries(env)) vi.stubEnv(name, value);
+}
+
+function request(token?: string) {
+  return new Request('https://shop.example/api/health', {
+    headers: token === undefined ? {} : { authorization: `Bearer ${token}` },
+  });
 }
 
 describe('GET /api/health', () => {
@@ -45,13 +53,14 @@ describe('GET /api/health', () => {
     vi.clearAllMocks();
     vi.unstubAllEnvs();
     mocks.pingRedis.mockResolvedValue('up');
+    vi.stubEnv('HEALTH_CHECK_TOKEN', TOKEN);
   });
 
   it('returns healthy status when DB check succeeds', async () => {
     mocks.queryRaw.mockResolvedValueOnce([{ ok: 1 }]);
     stubEnv(launchReadyEnv);
 
-    const response = await GET();
+    const response = await GET(request(TOKEN));
     const payload = await response.json();
 
     expect(response.status).toBe(200);
@@ -70,7 +79,7 @@ describe('GET /api/health', () => {
     const error = new Error('db down');
     mocks.queryRaw.mockRejectedValueOnce(error);
 
-    const response = await GET();
+    const response = await GET(request(TOKEN));
     const payload = await response.json();
 
     expect(response.status).toBe(503);
@@ -88,7 +97,7 @@ describe('GET /api/health', () => {
       RESEND_API_KEY: '',
     });
 
-    const response = await GET();
+    const response = await GET(request(TOKEN));
     const body = await response.text();
     const payload = JSON.parse(body);
 
@@ -111,7 +120,7 @@ describe('GET /api/health', () => {
     mocks.pingRedis.mockResolvedValueOnce('degraded');
     stubEnv(launchReadyEnv);
 
-    const response = await GET();
+    const response = await GET(request(TOKEN));
     const payload = await response.json();
 
     expect(response.status).toBe(200);
@@ -126,10 +135,52 @@ describe('GET /api/health', () => {
     mocks.queryRaw.mockResolvedValueOnce([{ ok: 1 }]);
     stubEnv({ VERCEL_ENV: 'preview', NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY: 'pk_test_x' });
 
-    const payload = await (await GET()).json();
+    const payload = await (await GET(request(TOKEN))).json();
 
     expect(payload.data.checks.stripe).toBe('test');
     expect(payload.data.warnings).toEqual([]);
     expect(payload.data.ready).toBe(true);
+  });
+
+  describe('without a valid token', () => {
+    const publicBody = { ok: true, checks: { db: 'up' } };
+
+    beforeEach(() => {
+      mocks.queryRaw.mockResolvedValue([{ ok: 1 }]);
+      mocks.pingRedis.mockResolvedValue('degraded');
+      stubEnv({ ...launchReadyEnv, NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY: 'pk_test_x' });
+    });
+
+    it.each([
+      ['no Authorization header', undefined],
+      ['a wrong token', 'health-token-0123456789abcdeX'],
+      ['a token of another length', 'short'],
+    ])('returns liveness only with %s', async (_label, token) => {
+      const response = await GET(request(token));
+      const payload = await response.json();
+
+      expect(response.status).toBe(200);
+      expect(payload.data).toEqual(publicBody);
+    });
+
+    it('returns liveness only when HEALTH_CHECK_TOKEN is unset, even to an empty bearer', async () => {
+      vi.stubEnv('HEALTH_CHECK_TOKEN', '');
+
+      for (const token of [undefined, '', TOKEN]) {
+        const payload = await (await GET(request(token))).json();
+        expect(payload.data).toEqual(publicBody);
+      }
+    });
+
+    it('still logs the warnings server-side', async () => {
+      await GET(request());
+
+      expect(mocks.loggerWarn).toHaveBeenCalledWith('Health check has warnings', {
+        warnings: [
+          'NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY is a test-mode key',
+          'Redis is not answering PING: rate limiting has fallen back to per-instance memory',
+        ],
+      });
+    });
   });
 });

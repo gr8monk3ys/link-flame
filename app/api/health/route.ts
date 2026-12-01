@@ -1,3 +1,4 @@
+import { timingSafeEqual } from 'node:crypto'
 import { prisma } from '@/lib/prisma'
 import { logger } from '@/lib/logger'
 import { errorResponse, successResponse } from '@/lib/api-response'
@@ -10,10 +11,21 @@ import {
 
 export const dynamic = 'force-dynamic'
 
-// 200 whenever the database answers: uptime monitors and Vercel treat non-200 as
-// "down", and a store in Stripe test mode is up, just not launched. What is left
-// before launch goes in `warnings`. Only a dead database returns 503.
-export async function GET() {
+// Fails closed: with HEALTH_CHECK_TOKEN unset, nobody gets the details.
+function hasHealthToken(request: Request): boolean {
+  const expected = process.env.HEALTH_CHECK_TOKEN
+  const header = request.headers.get('authorization')
+  if (!expected || !header?.startsWith('Bearer ')) return false
+  const a = Buffer.from(header.slice('Bearer '.length))
+  const b = Buffer.from(expected)
+  return a.length === b.length && timingSafeEqual(a, b)
+}
+
+// 200 whenever the database answers: uptime monitors treat non-200 as "down",
+// and a store in Stripe test mode is up, just not launched. Only a dead
+// database returns 503. Redis, Stripe and email state stay behind the token
+// because "rate limiting is degraded" tells an attacker when to push.
+export async function GET(request: Request) {
   try {
     const startMs = Date.now()
     const [, redis] = await Promise.all([prisma.$queryRaw`SELECT 1`, pingRedis()])
@@ -24,6 +36,10 @@ export async function GET() {
       warnings.push('Redis is not answering PING: rate limiting has fallen back to per-instance memory')
     }
     if (warnings.length > 0) logger.warn('Health check has warnings', { warnings })
+
+    if (!hasHealthToken(request)) {
+      return successResponse({ ok: true, checks: { db: 'up' } }, { durationMs })
+    }
 
     return successResponse(
       {
