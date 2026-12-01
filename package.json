@@ -126,7 +126,7 @@
     "@vitest/coverage-v8": "^4.1.12",
     "@vitest/ui": "^4.1.12",
     "dependency-cruiser": "^18.8.0",
-    "eslint": "9.39.2",
+    "eslint": "10.16.0",
     "eslint-config-next": "16.3.8",
     "eslint-config-prettier": "^10.1.8",
     "eslint-plugin-react-hooks": "7.0.1",
