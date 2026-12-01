@@ -23,10 +23,16 @@ function hasHealthToken(request: Request): boolean {
 
 // 200 whenever the database answers: uptime monitors treat non-200 as "down",
 // and a store in Stripe test mode is up, just not launched. Only a dead
-// database returns 503. Redis, Stripe and email state stay behind the token
-// because "rate limiting is degraded" tells an attacker when to push.
+// database returns 503. Anonymous callers get liveness only, with no timing and
+// no Redis ping, because "rate limiting is degraded" tells an attacker when to push.
 export async function GET(request: Request) {
+  const detailed = hasHealthToken(request)
   try {
+    if (!detailed) {
+      await prisma.$queryRaw`SELECT 1`
+      return successResponse({ ok: true, checks: { db: 'up' } })
+    }
+
     const startMs = Date.now()
     const [, redis] = await Promise.all([prisma.$queryRaw`SELECT 1`, pingRedis()])
     const durationMs = Date.now() - startMs
@@ -36,10 +42,6 @@ export async function GET(request: Request) {
       warnings.push('Redis is not answering PING: rate limiting has fallen back to per-instance memory')
     }
     if (warnings.length > 0) logger.warn('Health check has warnings', { warnings })
-
-    if (!hasHealthToken(request)) {
-      return successResponse({ ok: true, checks: { db: 'up' } }, { durationMs })
-    }
 
     return successResponse(
       {

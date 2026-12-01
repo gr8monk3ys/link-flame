@@ -129,6 +129,9 @@ describe('GET /api/health', () => {
     expect(payload.data.warnings).toEqual([
       'Redis is not answering PING: rate limiting has fallen back to per-instance memory',
     ]);
+    expect(mocks.loggerWarn).toHaveBeenCalledWith('Health check has warnings', {
+      warnings: payload.data.warnings,
+    });
   });
 
   it('reports modes but no launch warnings outside production', async () => {
@@ -172,15 +175,23 @@ describe('GET /api/health', () => {
       }
     });
 
-    it('still logs the warnings server-side', async () => {
-      await GET(request());
+    it('still returns 503 when the database is down', async () => {
+      mocks.queryRaw.mockRejectedValueOnce(new Error('db down'));
 
-      expect(mocks.loggerWarn).toHaveBeenCalledWith('Health check has warnings', {
-        warnings: [
-          'NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY is a test-mode key',
-          'Redis is not answering PING: rate limiting has fallen back to per-instance memory',
-        ],
-      });
+      const response = await GET(request());
+
+      expect(response.status).toBe(503);
+      expect(mocks.pingRedis).not.toHaveBeenCalled();
+    });
+
+    it('never pings Redis, logs nothing and returns no timing', async () => {
+      const response = await GET(request('wrong'));
+      const payload = await response.json();
+
+      expect(mocks.pingRedis).not.toHaveBeenCalled();
+      expect(mocks.loggerWarn).not.toHaveBeenCalled();
+      expect(payload.meta).not.toHaveProperty('durationMs');
+      expect([...response.headers.keys()].filter((h) => /timing|duration/i.test(h))).toEqual([]);
     });
   });
 });
