@@ -61,6 +61,28 @@ export function isCacheAvailable(): boolean {
 }
 
 /**
+ * PING the cache database for /api/health. Never throws: a throttled Upstash
+ * database (HTTP 200 with an `{error}` body), a network failure or a slow reply
+ * all read as "degraded", which is when rate limiting falls back to memory.
+ */
+export async function pingRedis(timeoutMs = 1_000): Promise<"up" | "degraded" | "missing"> {
+  if (!redis) return "missing";
+
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const timeout = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => reject(new Error(`Redis PING timed out after ${timeoutMs}ms`)), timeoutMs);
+  });
+  try {
+    return (await Promise.race([redis.ping(), timeout])) === "PONG" ? "up" : "degraded";
+  } catch (error) {
+    logger.warn("Redis health check failed", { error: error instanceof Error ? error.message : String(error) });
+    return "degraded";
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+/**
  * Get a cached value by key
  *
  * @param key - The cache key to retrieve

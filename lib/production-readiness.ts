@@ -1,6 +1,16 @@
 type Env = Record<string, string | undefined>
 
-const REQUIRED = ['RESEND_API_KEY', 'EMAIL_FROM', 'NEXT_PUBLIC_SUPPORT_EMAIL'] as const
+const EMAIL_VARS = ['RESEND_API_KEY', 'EMAIL_FROM', 'NEXT_PUBLIC_SUPPORT_EMAIL'] as const
+
+export function getStripeMode(env: Env = process.env): 'live' | 'test' | 'missing' {
+  const key = env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY?.trim()
+  if (!key) return 'missing'
+  return key.startsWith('pk_test_') ? 'test' : 'live'
+}
+
+export function getMissingEmailVars(env: Env = process.env): string[] {
+  return EMAIL_VARS.filter((name) => !env[name]?.trim())
+}
 
 /**
  * What stops a production deploy from taking money and confirming orders.
@@ -11,12 +21,10 @@ export function getProductionReadinessIssues(env: Env = process.env): string[] {
   if (env.VERCEL_ENV !== 'production') return []
 
   const issues: string[] = []
-  const stripeKey = env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY?.trim()
-  if (!stripeKey) issues.push('NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY is missing')
-  else if (stripeKey.startsWith('pk_test_')) issues.push('NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY is a test-mode key')
+  const stripeMode = getStripeMode(env)
+  if (stripeMode === 'missing') issues.push('NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY is missing')
+  if (stripeMode === 'test') issues.push('NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY is a test-mode key')
 
-  for (const name of REQUIRED) {
-    if (!env[name]?.trim()) issues.push(`${name} is missing`)
-  }
+  for (const name of getMissingEmailVars(env)) issues.push(`${name} is missing`)
   return issues
 }

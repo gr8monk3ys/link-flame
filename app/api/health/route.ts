@@ -1,33 +1,41 @@
 import { prisma } from '@/lib/prisma'
 import { logger } from '@/lib/logger'
 import { errorResponse, successResponse } from '@/lib/api-response'
-import { getProductionReadinessIssues } from '@/lib/production-readiness'
+import { pingRedis } from '@/lib/cache'
+import {
+  getMissingEmailVars,
+  getProductionReadinessIssues,
+  getStripeMode,
+} from '@/lib/production-readiness'
 
 export const dynamic = 'force-dynamic'
 
+// 200 whenever the database answers: uptime monitors and Vercel treat non-200 as
+// "down", and a store in Stripe test mode is up, just not launched. What is left
+// before launch goes in `warnings`. Only a dead database returns 503.
 export async function GET() {
   try {
     const startMs = Date.now()
-    await prisma.$queryRaw`SELECT 1`
+    const [, redis] = await Promise.all([prisma.$queryRaw`SELECT 1`, pingRedis()])
     const durationMs = Date.now() - startMs
 
-    const issues = getProductionReadinessIssues()
-    if (issues.length > 0) {
-      logger.error('Production is not ready to take money', undefined, { issues })
-      return errorResponse(
-        'Service not ready',
-        'NOT_READY',
-        { checks: { db: 'up', config: 'not-ready' }, issues },
-        503
-      )
+    const warnings = getProductionReadinessIssues()
+    if (redis === 'degraded') {
+      warnings.push('Redis is not answering PING: rate limiting has fallen back to per-instance memory')
     }
+    if (warnings.length > 0) logger.warn('Health check has warnings', { warnings })
 
     return successResponse(
       {
         ok: true,
+        ready: warnings.length === 0,
         checks: {
           db: 'up',
+          redis,
+          stripe: getStripeMode(),
+          email: getMissingEmailVars().length === 0 ? 'configured' : 'missing',
         },
+        warnings,
       },
       { durationMs }
     )
@@ -36,4 +44,3 @@ export async function GET() {
     return errorResponse('Service unhealthy', 'UNHEALTHY', undefined, 503)
   }
 }
-

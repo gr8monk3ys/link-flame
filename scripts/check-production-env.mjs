@@ -90,7 +90,8 @@ for (const [name, validator, errorMessage] of requiredVars) {
 // The rules /api/health enforces on a live production deploy, shared so the
 // pre-deploy gate and the runtime check cannot drift apart.
 for (const issue of getProductionReadinessIssues({ ...env, VERCEL_ENV: 'production' })) {
-  errors.push(`- ${issue}`)
+  const name = issue.split(' ')[0]
+  if (!errors.some((error) => error.startsWith(`- ${name}:`))) errors.push(`- ${issue}`)
 }
 
 // Each webhook route needs its OWN signing secret. Accepting the shared
