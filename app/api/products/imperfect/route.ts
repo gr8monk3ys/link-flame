@@ -9,7 +9,7 @@ import {
   paginatedResponse,
 } from "@/lib/api-response";
 import { logger } from "@/lib/logger";
-import { checkRateLimit, getIdentifier } from "@/lib/rate-limit";
+import { checkPublicReadRateLimit, getIdentifier } from "@/lib/rate-limit";
 import { IMPERFECT_REASONS } from "@/lib/products/imperfect";
 
 const NORMALIZED_REASONS = IMPERFECT_REASONS.map((reason) => ({
@@ -39,7 +39,7 @@ const imperfectQuerySchema = z.object({
 export async function GET(request: NextRequest) {
   // Rate limit to prevent catalog scraping
   const identifier = getIdentifier(request);
-  const { success, reset } = await checkRateLimit(`products:${identifier}`);
+  const { success, reset } = await checkPublicReadRateLimit(`products:${identifier}`);
   if (!success) {
     return rateLimitErrorResponse(reset);
   }

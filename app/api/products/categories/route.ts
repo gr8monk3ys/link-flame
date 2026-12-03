@@ -12,7 +12,7 @@ export const revalidate = 3600;
 
 export async function GET() {
   try {
-    // Try to get from Redis cache, fallback to database
+    // This instance's memory, then Redis, then the database (lib/cache)
     const categories = await getOrSetCached<Array<{ name: string; count: number }>>(
       CacheKeys.CATEGORIES,
       async () => {
