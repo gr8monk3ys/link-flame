@@ -1,5 +1,22 @@
 # Changelog
 
+## [0.4.0](https://github.com/gr8monk3ys/link-flame/compare/v0.3.0...v0.4.0) (2026-12-03)
+
+
+### Features
+
+* **health:** report launch gaps and Redis state from /api/health ([#154](https://github.com/gr8monk3ys/link-flame/issues/154)) ([507f603](https://github.com/gr8monk3ys/link-flame/commit/507f6033423dd0875799b847abf0fc69ebda9171))
+
+
+### Bug Fixes
+
+* **redis:** stop calling Upstash on every request while it is failing ([#173](https://github.com/gr8monk3ys/link-flame/issues/173)) ([a6a9a06](https://github.com/gr8monk3ys/link-flame/commit/a6a9a067b8095965b5cf2b50f7f577d8e05d35cf))
+
+
+### Performance
+
+* **redis:** cut Upstash commands per request to fit the free tier ([#174](https://github.com/gr8monk3ys/link-flame/issues/174)) ([380ed9e](https://github.com/gr8monk3ys/link-flame/commit/380ed9e768f8128fd52b1f484049e6d280968311))
+
 ## [0.3.0](https://github.com/gr8monk3ys/link-flame/compare/v0.2.1...v0.3.0) (2026-11-30)
 
 
