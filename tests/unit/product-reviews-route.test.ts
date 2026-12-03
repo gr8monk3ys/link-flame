@@ -8,7 +8,7 @@ vi.mock('@/lib/auth', () => ({ getServerAuth: vi.fn() }))
 vi.mock('@/lib/csrf', () => ({ validateCsrfToken: vi.fn() }))
 vi.mock('@/lib/rate-limit', () => ({
   getIdentifier: () => 'ip:test',
-  checkRateLimit: async () => ({ success: true, reset: Date.now() + 10_000 }),
+  checkPublicReadRateLimit: async () => ({ success: true, reset: Date.now() + 10_000 }),
   checkStrictRateLimit: vi.fn(),
 }))
 vi.mock('@/lib/prisma', () => ({

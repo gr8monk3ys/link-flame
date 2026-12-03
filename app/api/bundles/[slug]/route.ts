@@ -7,7 +7,7 @@ import {
   rateLimitErrorResponse,
 } from "@/lib/api-response"
 import { logger } from "@/lib/logger"
-import { checkRateLimit, getIdentifier } from "@/lib/rate-limit"
+import { checkPublicReadRateLimit, getIdentifier } from "@/lib/rate-limit"
 
 export const dynamic = 'force-dynamic'
 
@@ -21,7 +21,7 @@ interface RouteContext {
 export async function GET(request: NextRequest, context: RouteContext) {
   // Rate limit
   const identifier = getIdentifier(request)
-  const { success, reset } = await checkRateLimit(`bundle:${identifier}`)
+  const { success, reset } = await checkPublicReadRateLimit(`bundle:${identifier}`)
   if (!success) {
     return rateLimitErrorResponse(reset)
   }
