@@ -10,7 +10,7 @@ import {
   forbiddenResponse,
   validationErrorResponse,
 } from '@/lib/api-response';
-import { checkRateLimit, getIdentifier } from '@/lib/rate-limit';
+import { checkPublicReadRateLimit, getIdentifier } from '@/lib/rate-limit';
 import { logger } from '@/lib/logger';
 import { withPrismaRetry } from '@/lib/prisma-retry';
 import { getServerAuth, requireRole } from '@/lib/auth';
@@ -33,7 +33,7 @@ export async function GET(request: NextRequest) {
 
   // Rate limit to prevent enumeration attacks
   const identifier = getIdentifier(request);
-  const { success, reset } = await checkRateLimit(`product:${identifier}`);
+  const { success, reset } = await checkPublicReadRateLimit(`product:${identifier}`);
   if (!success) {
     return rateLimitErrorResponse(reset);
   }

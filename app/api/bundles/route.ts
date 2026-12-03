@@ -8,7 +8,7 @@ import {
   rateLimitErrorResponse,
 } from "@/lib/api-response"
 import { logger } from "@/lib/logger"
-import { checkRateLimit, getIdentifier } from "@/lib/rate-limit"
+import { checkPublicReadRateLimit, getIdentifier } from "@/lib/rate-limit"
 
 export const dynamic = 'force-dynamic'
 
@@ -26,7 +26,7 @@ const querySchema = z.object({
 export async function GET(request: NextRequest) {
   // Rate limit to prevent catalog scraping
   const identifier = getIdentifier(request)
-  const { success, reset } = await checkRateLimit(`bundles:${identifier}`)
+  const { success, reset } = await checkPublicReadRateLimit(`bundles:${identifier}`)
   if (!success) {
     return rateLimitErrorResponse(reset)
   }

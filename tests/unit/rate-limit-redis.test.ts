@@ -12,12 +12,16 @@ const fake = vi.hoisted(() => {
   const expiries = new Map<string, number>();
   let failing = false;
   let incrCalls = 0;
+  let pttlCalls = 0;
 
   return {
     values,
     expiries,
     get incrCalls() {
       return incrCalls;
+    },
+    get pttlCalls() {
+      return pttlCalls;
     },
     setFailing(value: boolean) {
       failing = value;
@@ -27,6 +31,7 @@ const fake = vi.hoisted(() => {
       expiries.clear();
       failing = false;
       incrCalls = 0;
+      pttlCalls = 0;
     },
     client: {
       async incr(key: string) {
@@ -42,6 +47,7 @@ const fake = vi.hoisted(() => {
         return 1;
       },
       async pttl(key: string) {
+        pttlCalls += 1;
         if (failing) throw new Error('upstash down');
         const expiresAt = expiries.get(key);
         if (expiresAt === undefined) return -1;
@@ -216,5 +222,64 @@ describe('Rate limiting over Redis', () => {
     expect([...fake.values.keys()]).toEqual([
       'linkflame:ratelimit:v2:standard:ip:192.0.2.47',
     ]);
+  });
+
+  it('reads a window\'s expiry from Redis at most once per process', async () => {
+    const { checkRateLimit } = await importRateLimit();
+
+    for (let i = 0; i < 5; i += 1) {
+      expect((await checkRateLimit('ip:198.51.100.20')).success).toBe(true);
+    }
+
+    // One INCR per request is the floor; the TTL of a fixed window never
+    // changes, so it is not fetched again for every request.
+    expect(fake.incrCalls).toBe(5);
+    expect(fake.pttlCalls).toBeLessThanOrEqual(1);
+  });
+
+  it('refuses a caller already over the limit without asking Redis again', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2026-12-01T00:00:00Z'));
+    const { checkStrictRateLimit } = await importRateLimit();
+
+    for (let i = 0; i < 5; i += 1) {
+      expect((await checkStrictRateLimit('ip:198.51.100.21')).success).toBe(true);
+    }
+    const first = await checkStrictRateLimit('ip:198.51.100.21');
+    expect(first.success).toBe(false);
+    expect(fake.incrCalls).toBe(6);
+
+    // Still refused, same reset, and no more Upstash commands.
+    for (let i = 0; i < 20; i += 1) {
+      const again = await checkStrictRateLimit('ip:198.51.100.21');
+      expect(again.success).toBe(false);
+      expect(again.remaining).toBe(0);
+      expect(again.reset).toBe(first.reset);
+    }
+    expect(fake.incrCalls).toBe(6);
+
+    // Another caller is unaffected.
+    expect((await checkStrictRateLimit('ip:198.51.100.22')).success).toBe(true);
+    expect(fake.incrCalls).toBe(7);
+
+    // After the window resets, Redis decides again.
+    vi.setSystemTime(first.reset + 1);
+    await checkStrictRateLimit('ip:198.51.100.21');
+    expect(fake.incrCalls).toBe(8);
+  });
+
+  it('limits public catalog reads in memory without any Redis command', async () => {
+    const { checkPublicReadRateLimit } = await importRateLimit();
+
+    for (let i = 0; i < 10; i += 1) {
+      expect((await checkPublicReadRateLimit('products:ip:198.51.100.30')).success).toBe(true);
+    }
+    const blocked = await checkPublicReadRateLimit('products:ip:198.51.100.30');
+    expect(blocked.success).toBe(false);
+    expect(blocked.limit).toBe(10);
+
+    expect(fake.incrCalls).toBe(0);
+    expect(fake.pttlCalls).toBe(0);
+    expect(fake.values.size).toBe(0);
   });
 });

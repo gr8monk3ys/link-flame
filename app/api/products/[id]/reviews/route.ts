@@ -10,7 +10,7 @@ import {
   handleApiError,
   rateLimitErrorResponse,
 } from '@/lib/api-response';
-import { checkRateLimit, checkStrictRateLimit, getIdentifier } from '@/lib/rate-limit';
+import { checkPublicReadRateLimit, checkStrictRateLimit, getIdentifier } from '@/lib/rate-limit';
 import { validateCsrfToken } from '@/lib/csrf';
 import { z } from 'zod';
 
@@ -49,7 +49,7 @@ export async function GET(
   try {
     // Apply rate limiting to prevent abuse
     const identifier = getIdentifier(request);
-    const { success, reset } = await checkRateLimit(identifier);
+    const { success, reset } = await checkPublicReadRateLimit(identifier);
 
     if (!success) {
       return rateLimitErrorResponse(reset);
