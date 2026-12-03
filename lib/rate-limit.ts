@@ -82,15 +82,70 @@ const REDIS_KEY_PREFIX = "linkflame:ratelimit:v2:";
  * (`incr` / `pexpire` / `pttl` / `del`), so no adapter is needed. Built once at
  * module scope, exactly as the two `Ratelimit` instances it replaces were.
  */
+type RedisLike = ConstructorParameters<typeof RedisStore>[0];
+
+/**
+ * Wraps the Upstash client so a window's expiry is read from Redis at most once
+ * per key per process.
+ *
+ * A fixed-window counter's TTL is set once, when the window opens, and never
+ * changes, so once this process has set it (PEXPIRE) or read it (PTTL) it can
+ * answer PTTL locally until that moment passes. That turns the usual
+ * INCR + PTTL pair into a lone INCR on every later hit in the window: about
+ * half the Upstash commands, and Upstash bills per command. Only positive TTLs
+ * are remembered, so a key with no expiry (-1) or no key (-2) still goes to
+ * Redis. The remembered moment is never later than the real one: the counter
+ * cannot outlive its TTL, so after it a new window means a fresh PTTL.
+ */
+function withLocalTtl(client: RedisLike): RedisLike {
+  const expiresAt = new Map<string, number>();
+
+  function remember(key: string, ms: number): void {
+    if (ms <= 0) return;
+    if (expiresAt.size >= 10_000) {
+      const now = Date.now();
+      for (const [k, at] of expiresAt) if (at <= now) expiresAt.delete(k);
+      if (expiresAt.size >= 10_000) expiresAt.clear();
+    }
+    expiresAt.set(key, Date.now() + ms);
+  }
+
+  return {
+    incr: (key: string) => client.incr(key),
+    async pexpire(key: string, ms: number) {
+      const result = await client.pexpire(key, ms);
+      remember(key, ms);
+      return result;
+    },
+    async pttl(key: string) {
+      const at = expiresAt.get(key);
+      if (at !== undefined) {
+        const left = at - Date.now();
+        if (left > 0) return left;
+        expiresAt.delete(key);
+      }
+      const ttl = await client.pttl(key);
+      remember(key, ttl);
+      return ttl;
+    },
+    async del(key: string) {
+      expiresAt.delete(key);
+      return client.del(key);
+    },
+  } as RedisLike;
+}
+
 const redisStore: RateLimitStore | null =
   process.env.UPSTASH_REDIS_REST_URL && process.env.UPSTASH_REDIS_REST_TOKEN
     ? new RedisStore(
-        new Redis({
-          url: process.env.UPSTASH_REDIS_REST_URL,
-          token: process.env.UPSTASH_REDIS_REST_TOKEN,
-          // Auto-pipelining turns Upstash's own errors (rate limit, quota) into "res.map is not a function".
-          enableAutoPipelining: false,
-        }),
+        withLocalTtl(
+          new Redis({
+            url: process.env.UPSTASH_REDIS_REST_URL,
+            token: process.env.UPSTASH_REDIS_REST_TOKEN,
+            // Auto-pipelining turns Upstash's own errors (rate limit, quota) into "res.map is not a function".
+            enableAutoPipelining: false,
+          }) as unknown as RedisLike
+        ),
         {
           prefix: REDIS_KEY_PREFIX,
           // Surface the failure to the caller below rather than admitting the
@@ -117,7 +172,7 @@ const memoryStore = new MemoryStore();
 
 function limiter(
   store: RateLimitStore,
-  bucket: "standard" | "strict",
+  bucket: "standard" | "strict" | "public",
   limit: number,
   windowMs: number
 ): RateLimiter {
@@ -146,6 +201,41 @@ const memoryStrict = limiter(
   STRICT_RATE_LIMIT_MAX_REQUESTS,
   STRICT_RATE_LIMIT_WINDOW_MS
 );
+// Public catalog reads (see `checkPublicReadRateLimit`) never touch Redis.
+const memoryPublicRead = limiter(
+  memoryStore,
+  "public",
+  STANDARD_RATE_LIMIT_MAX_REQUESTS,
+  STANDARD_RATE_LIMIT_WINDOW_MS
+);
+
+/**
+ * Callers Redis has already refused, until their window resets. While a
+ * caller is over the limit every further request is refused from here, without
+ * another INCR: a client hammering an endpoint is exactly what burns through
+ * the Upstash quota, and Redis would only say "no" again. Fails closed: this
+ * can only refuse requests, never admit one Redis would have refused.
+ */
+const blockedUntil = new Map<string, { reset: number; limit: number }>();
+
+function rememberBlocked(key: string, status: RateLimitStatus): void {
+  if (blockedUntil.size >= 10_000) {
+    const now = Date.now();
+    for (const [k, v] of blockedUntil) if (v.reset <= now) blockedUntil.delete(k);
+    if (blockedUntil.size >= 10_000) blockedUntil.clear();
+  }
+  blockedUntil.set(key, { reset: status.reset, limit: status.limit });
+}
+
+function knownBlocked(key: string): RateLimitStatus | null {
+  const entry = blockedUntil.get(key);
+  if (!entry) return null;
+  if (entry.reset <= Date.now()) {
+    blockedUntil.delete(key);
+    return null;
+  }
+  return { success: false, limit: entry.limit, remaining: 0, reset: entry.reset };
+}
 
 export interface RateLimitStatus {
   success: boolean;
@@ -202,6 +292,10 @@ async function check(
     return checkWith(memoryLimiter, identifier);
   }
 
+  const blockedKey = `${bucket}:${identifier}`;
+  const blocked = knownBlocked(blockedKey);
+  if (blocked) return blocked;
+
   if (redisCooldown.isCoolingDown()) {
     return checkWith(memoryLimiter, identifier);
   }
@@ -209,6 +303,7 @@ async function check(
   try {
     const status = await checkWith(redisLimiter, identifier);
     redisCooldown.recordSuccess();
+    if (!status.success) rememberBlocked(blockedKey, status);
     return status;
   } catch (error) {
     // An Upstash outage must not turn every request into a 500. Fall back to
@@ -409,6 +504,24 @@ export function getIdentifier(request: Request, userId?: string | null): string 
  */
 export async function checkStrictRateLimit(identifier: string): Promise<RateLimitStatus> {
   return check("strict", redisStrict, memoryStrict, identifier);
+}
+
+/**
+ * Rate limit for public, read-only catalog and content endpoints (product
+ * lists and pages, reviews list, brands, bundles, search suggestions …).
+ *
+ * Same ceiling as {@link checkRateLimit} (10 requests per 10 seconds) but
+ * always enforced by the in-memory limiter, per instance, and never sent to
+ * Upstash. These are the busiest routes and the cheapest to serve: a limit
+ * shared across instances buys little here, and paying two to three Upstash
+ * commands per page view for it is what exhausted the free tier. Anything that
+ * writes, signs in, pays, sends mail or looks something up by a secret token
+ * stays on {@link checkRateLimit} / {@link checkStrictRateLimit}.
+ *
+ * @param identifier - Same shape as for {@link checkRateLimit}
+ */
+export async function checkPublicReadRateLimit(identifier: string): Promise<RateLimitStatus> {
+  return checkWith(memoryPublicRead, identifier);
 }
 
 /**

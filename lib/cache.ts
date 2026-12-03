@@ -2,6 +2,7 @@
  * Redis caching utilities using Upstash Redis.
  *
  * This module provides data caching that:
+ * - Answers `getOrSetCached` from this instance's memory first (up to 5 minutes)
  * - Uses Upstash Redis when credentials are configured
  * - Gracefully degrades to no caching when credentials are missing
  * - Supports TTL-based cache expiration
@@ -38,6 +39,43 @@ if (process.env.UPSTASH_REDIS_REST_URL && process.env.UPSTASH_REDIS_REST_TOKEN) 
  * invalidation is never skipped. See `lib/redis-cooldown`.
  */
 const redisCooldown = createRedisCooldown();
+
+/**
+ * In-process first tier in front of Redis for {@link getOrSetCached}.
+ *
+ * Catalog data (categories, price ranges) is read on most page views and
+ * changes only when an admin edits a product. Answering it from this instance's
+ * memory first means a warm instance sends Upstash nothing for it; Redis is
+ * only asked when this instance has not seen the key recently. Entries live at
+ * most `MEMORY_TTL_MAX_SECONDS`, which bounds how long another instance can
+ * serve data from before an invalidation (the instance that ran the
+ * invalidation drops its own copy at once).
+ */
+const MEMORY_TTL_MAX_SECONDS = 300;
+const MEMORY_MAX_ENTRIES = 500;
+const memory = new Map<string, { value: unknown; expiresAt: number }>();
+
+function readMemory<T>(key: string): T | null {
+  const entry = memory.get(key);
+  if (!entry) return null;
+  if (entry.expiresAt <= Date.now()) {
+    memory.delete(key);
+    return null;
+  }
+  return entry.value as T;
+}
+
+function writeMemory(key: string, value: unknown, ttlSeconds: number): void {
+  if (memory.size >= MEMORY_MAX_ENTRIES && !memory.has(key)) {
+    // Oldest insertion first: Map keeps insertion order.
+    const oldest = memory.keys().next();
+    if (!oldest.done) memory.delete(oldest.value);
+  }
+  memory.set(key, {
+    value,
+    expiresAt: Date.now() + Math.min(ttlSeconds, MEMORY_TTL_MAX_SECONDS) * 1_000,
+  });
+}
 
 /**
  * Cache key prefixes for different data types
@@ -145,14 +183,24 @@ export async function setCached<T>(
  * @param key - The cache key to delete
  */
 export async function deleteCached(key: string): Promise<void> {
-  if (!redis) {
+  await deleteManyCached([key]);
+}
+
+/**
+ * Delete several cached values with one Redis command (`DEL k1 k2 …` is billed
+ * by Upstash as one command, not one per key).
+ */
+async function deleteManyCached(keys: string[]): Promise<void> {
+  for (const key of keys) memory.delete(key);
+
+  if (!redis || keys.length === 0) {
     return;
   }
 
   try {
-    await redis.del(key);
+    await redis.del(...keys);
   } catch (error) {
-    logger.error(`Cache delete error for key ${key}`, error);
+    logger.error(`Cache delete error for keys ${keys.join(", ")}`, error);
   }
 }
 
@@ -162,6 +210,10 @@ export async function deleteCached(key: string): Promise<void> {
  * @param pattern - The pattern to match (e.g., "cache:product:*")
  */
 export async function deleteCachedByPattern(pattern: string): Promise<void> {
+  const escaped = pattern.replace(/[.+?^${}()|[\]\\]/g, "\\$&").replace(/\*/g, ".*");
+  const matcher = new RegExp(`^${escaped}$`);
+  for (const key of memory.keys()) if (matcher.test(key)) memory.delete(key);
+
   if (!redis) {
     return;
   }
@@ -191,14 +243,22 @@ export async function getOrSetCached<T>(
   fetcher: () => Promise<T>,
   ttlSeconds: number = CacheTTL.MEDIUM
 ): Promise<T> {
-  // Try to get from cache first
+  // This instance's memory first: no Upstash command at all.
+  const local = readMemory<T>(key);
+  if (local !== null) {
+    return local;
+  }
+
+  // Then Redis, shared across instances.
   const cached = await getCached<T>(key);
   if (cached !== null) {
+    writeMemory(key, cached, ttlSeconds);
     return cached;
   }
 
   // Fetch fresh data
   const value = await fetcher();
+  writeMemory(key, value, ttlSeconds);
 
   // Cache the result (fire and forget)
   setCached(key, value, ttlSeconds);
@@ -211,13 +271,12 @@ export async function getOrSetCached<T>(
  * Call this when a product is created, updated, or deleted
  */
 export async function invalidateProductCaches(productId?: string): Promise<void> {
-  // Independent deletes: run them together, not one round trip at a time
-  // (react-best-practices 1.5).
-  await Promise.all([
-    deleteCached(CacheKeys.PRODUCTS),
-    deleteCached(CacheKeys.CATEGORIES),
-    deleteCached(CacheKeys.PRICE_RANGES),
-    ...(productId ? [deleteCached(CacheKeys.PRODUCT(productId))] : []),
+  // One DEL for all of them: one round trip and one Upstash command.
+  await deleteManyCached([
+    CacheKeys.PRODUCTS,
+    CacheKeys.CATEGORIES,
+    CacheKeys.PRICE_RANGES,
+    ...(productId ? [CacheKeys.PRODUCT(productId)] : []),
   ]);
 }
 
@@ -226,10 +285,10 @@ export async function invalidateProductCaches(productId?: string): Promise<void>
  * Call this when a blog post is created, updated, or deleted
  */
 export async function invalidateBlogCaches(slug?: string): Promise<void> {
-  await Promise.all([
-    deleteCached(CacheKeys.BLOG_POSTS),
-    deleteCached(CacheKeys.BLOG_CATEGORIES),
-    deleteCached(CacheKeys.BLOG_TAGS),
-    ...(slug ? [deleteCached(CacheKeys.BLOG_POST(slug))] : []),
+  await deleteManyCached([
+    CacheKeys.BLOG_POSTS,
+    CacheKeys.BLOG_CATEGORIES,
+    CacheKeys.BLOG_TAGS,
+    ...(slug ? [CacheKeys.BLOG_POST(slug)] : []),
   ]);
 }

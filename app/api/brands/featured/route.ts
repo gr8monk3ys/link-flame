@@ -5,14 +5,14 @@ import {
   rateLimitErrorResponse,
 } from '@/lib/api-response'
 import { logger } from '@/lib/logger'
-import { checkRateLimit, getIdentifier } from '@/lib/rate-limit'
+import { checkPublicReadRateLimit, getIdentifier } from '@/lib/rate-limit'
 
 export const dynamic = 'force-dynamic'
 
 export async function GET(request: NextRequest) {
   // Rate limit to prevent excessive requests
   const identifier = getIdentifier(request)
-  const { success, reset } = await checkRateLimit(`brands:${identifier}`)
+  const { success, reset } = await checkPublicReadRateLimit(`brands:${identifier}`)
   if (!success) {
     return rateLimitErrorResponse(reset)
   }

@@ -36,10 +36,10 @@ const fake = vi.hoisted(() => {
         store.set(key, value);
         return 'OK';
       },
-      async del(key: string) {
+      async del(...keys: string[]) {
         calls += 1;
-        store.delete(key);
-        return 1;
+        for (const key of keys) store.delete(key);
+        return keys.length;
       },
     },
   };
@@ -109,5 +109,48 @@ describe('Cache over Redis', () => {
     await setCached('cache:categories', ['eco']);
     expect(await getCached('cache:categories')).toEqual(['eco']);
     expect(fake.calls).toBe(4);
+  });
+
+  it('answers a warm instance from memory without a Redis command', async () => {
+    const { getOrSetCached } = await importCache();
+    const fetcher = vi.fn(async () => [{ name: 'eco', count: 3 }]);
+
+    await getOrSetCached('cache:categories', fetcher);
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    const afterFirst = fake.calls; // GET (miss) + SET
+
+    for (let i = 0; i < 10; i += 1) {
+      expect(await getOrSetCached('cache:categories', fetcher)).toEqual([{ name: 'eco', count: 3 }]);
+    }
+    expect(fake.calls).toBe(afterFirst);
+    expect(fetcher).toHaveBeenCalledTimes(1);
+  });
+
+  it('goes back to Redis once the in-memory copy is older than five minutes', async () => {
+    const { getOrSetCached, CacheTTL } = await importCache();
+    const fetcher = vi.fn(async () => ['eco']);
+
+    await getOrSetCached('cache:categories', fetcher, CacheTTL.LONG);
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    const afterFirst = fake.calls;
+
+    vi.setSystemTime(Date.now() + 5 * 60_000 + 1);
+    expect(await getOrSetCached('cache:categories', fetcher, CacheTTL.LONG)).toEqual(['eco']);
+    expect(fake.calls).toBe(afterFirst + 1); // one GET, served from Redis
+    expect(fetcher).toHaveBeenCalledTimes(1);
+  });
+
+  it('invalidates product caches with one DEL and drops the in-memory copy', async () => {
+    const { getOrSetCached, invalidateProductCaches } = await importCache();
+
+    await getOrSetCached('cache:categories', async () => ['old']);
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    const before = fake.calls;
+
+    await invalidateProductCaches('p1');
+    expect(fake.calls).toBe(before + 1);
+    expect(fake.store.has('cache:categories')).toBe(false);
+
+    expect(await getOrSetCached('cache:categories', async () => ['new'])).toEqual(['new']);
   });
 });
