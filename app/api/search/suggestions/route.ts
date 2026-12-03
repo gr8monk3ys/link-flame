@@ -7,7 +7,7 @@ import {
   handleApiError,
   rateLimitErrorResponse,
 } from '@/lib/api-response'
-import { checkRateLimit, getIdentifier } from '@/lib/rate-limit'
+import { checkPublicReadRateLimit, getIdentifier } from '@/lib/rate-limit'
 import { logger } from '@/lib/logger'
 import { forSaleWhere } from "@/lib/fulfillment";
 
@@ -86,7 +86,7 @@ export async function GET(request: NextRequest) {
   try {
     // Rate limiting - use standard limit for search suggestions
     const identifier = getIdentifier(request)
-    const { success, reset } = await checkRateLimit(`search:${identifier}`)
+    const { success, reset } = await checkPublicReadRateLimit(`search:${identifier}`)
     if (!success) {
       return rateLimitErrorResponse(reset)
     }

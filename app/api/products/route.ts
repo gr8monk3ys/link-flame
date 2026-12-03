@@ -15,7 +15,7 @@ import {
 } from "@/lib/api-response"
 import { logger } from "@/lib/logger"
 import { invalidateProductCaches } from "@/lib/cache"
-import { checkRateLimit, getIdentifier } from "@/lib/rate-limit"
+import { checkPublicReadRateLimit, getIdentifier } from "@/lib/rate-limit"
 import { validateCsrfToken } from "@/lib/csrf"
 import { calculatePaginationMeta } from "@/lib/api/pagination"
 import { withPrismaRetry } from "@/lib/prisma-retry"
@@ -65,7 +65,7 @@ const createProductSchema = z.object({
 export async function GET(request: NextRequest) {
   // Rate limit to prevent catalog scraping
   const identifier = getIdentifier(request);
-  const { success, reset } = await checkRateLimit(`products:${identifier}`);
+  const { success, reset } = await checkPublicReadRateLimit(`products:${identifier}`);
   if (!success) {
     return rateLimitErrorResponse(reset);
   }
