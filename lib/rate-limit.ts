@@ -172,7 +172,7 @@ const memoryStore = new MemoryStore();
 
 function limiter(
   store: RateLimitStore,
-  bucket: "standard" | "strict",
+  bucket: "standard" | "strict" | "public",
   limit: number,
   windowMs: number
 ): RateLimiter {
