@@ -16,6 +16,7 @@
 
 import { Redis } from "@upstash/redis";
 import { logger } from "@/lib/logger";
+import { createRedisCooldown } from "@/lib/redis-cooldown";
 
 // Initialize Redis client
 let redis: Redis | null = null;
@@ -28,6 +29,15 @@ if (process.env.UPSTASH_REDIS_REST_URL && process.env.UPSTASH_REDIS_REST_TOKEN) 
     enableAutoPipelining: false,
   });
 }
+
+/**
+ * After a failed read or write, skip the cache for a short cool-down: reads
+ * miss and go straight to the fetcher, writes are dropped. This stops every
+ * request paying for a round trip to a database that is refusing commands
+ * (e.g. while Upstash has rate-limited it). Deletes are still attempted so an
+ * invalidation is never skipped. See `lib/redis-cooldown`.
+ */
+const redisCooldown = createRedisCooldown();
 
 /**
  * Cache key prefixes for different data types
@@ -89,14 +99,16 @@ export async function pingRedis(timeoutMs = 1_000): Promise<"up" | "degraded" | 
  * @returns The cached value or null if not found/expired
  */
 export async function getCached<T>(key: string): Promise<T | null> {
-  if (!redis) {
+  if (!redis || redisCooldown.isCoolingDown()) {
     return null;
   }
 
   try {
     const value = await redis.get<T>(key);
+    redisCooldown.recordSuccess();
     return value;
   } catch (error) {
+    redisCooldown.recordFailure();
     logger.error(`Cache get error for key ${key}`, error);
     return null;
   }
@@ -114,13 +126,15 @@ export async function setCached<T>(
   value: T,
   ttlSeconds: number = CacheTTL.MEDIUM
 ): Promise<void> {
-  if (!redis) {
+  if (!redis || redisCooldown.isCoolingDown()) {
     return;
   }
 
   try {
     await redis.set(key, value, { ex: ttlSeconds });
+    redisCooldown.recordSuccess();
   } catch (error) {
+    redisCooldown.recordFailure();
     logger.error(`Cache set error for key ${key}`, error);
   }
 }
