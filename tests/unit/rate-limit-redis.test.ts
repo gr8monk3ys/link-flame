@@ -11,10 +11,14 @@ const fake = vi.hoisted(() => {
   const values = new Map<string, number>();
   const expiries = new Map<string, number>();
   let failing = false;
+  let incrCalls = 0;
 
   return {
     values,
     expiries,
+    get incrCalls() {
+      return incrCalls;
+    },
     setFailing(value: boolean) {
       failing = value;
     },
@@ -22,9 +26,11 @@ const fake = vi.hoisted(() => {
       values.clear();
       expiries.clear();
       failing = false;
+      incrCalls = 0;
     },
     client: {
       async incr(key: string) {
+        incrCalls += 1;
         if (failing) throw new Error('upstash down');
         const next = (values.get(key) ?? 0) + 1;
         values.set(key, next);
@@ -75,6 +81,7 @@ describe('Rate limiting over Redis', () => {
   });
 
   afterEach(() => {
+    vi.useRealTimers();
     vi.unstubAllEnvs();
     vi.restoreAllMocks();
   });
@@ -160,18 +167,54 @@ describe('Rate limiting over Redis', () => {
   });
 
   it('logs the Redis failure once per bucket and keeps serving', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2026-12-01T00:00:00Z'));
     const { checkRateLimit, checkStrictRateLimit } = await importRateLimit();
+    const { REDIS_FAILURE_COOLDOWN_MS } = await import('@/lib/redis-cooldown');
     const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
 
     fake.setFailing(true);
 
     await checkRateLimit('ip:192.0.2.46');
     await checkRateLimit('ip:192.0.2.46');
+    // Past the cool-down, so the strict bucket reaches Redis and fails too.
+    vi.setSystemTime(Date.now() + REDIS_FAILURE_COOLDOWN_MS + 1);
     await checkStrictRateLimit('ip:192.0.2.46');
+    vi.setSystemTime(Date.now() + REDIS_FAILURE_COOLDOWN_MS + 1);
     await checkStrictRateLimit('ip:192.0.2.46');
 
     const messages = errorSpy.mock.calls.map((call) => String(call[0]));
     expect(messages.filter((m) => m.includes('(standard) failed'))).toHaveLength(1);
     expect(messages.filter((m) => m.includes('(strict) failed'))).toHaveLength(1);
+  });
+
+  it('skips Redis during the cool-down after a failure, then tries it again', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2026-12-01T00:00:00Z'));
+    const { checkRateLimit, checkStrictRateLimit } = await importRateLimit();
+    const { REDIS_FAILURE_COOLDOWN_MS } = await import('@/lib/redis-cooldown');
+
+    // Upstash throttling the database: the first command fails...
+    fake.setFailing(true);
+    expect((await checkRateLimit('ip:192.0.2.47')).success).toBe(true);
+    expect(fake.incrCalls).toBe(1);
+
+    // ...and for the cool-down neither bucket sends another command, while the
+    // in-memory limiter keeps answering.
+    fake.setFailing(false);
+    for (let i = 0; i < 4; i += 1) {
+      expect((await checkRateLimit('ip:192.0.2.47')).success).toBe(true);
+      expect((await checkStrictRateLimit('ip:192.0.2.47')).success).toBe(true);
+    }
+    expect(fake.incrCalls).toBe(1);
+    expect(fake.values.size).toBe(0);
+
+    // Once the cool-down ends, Redis is used again.
+    vi.setSystemTime(Date.now() + REDIS_FAILURE_COOLDOWN_MS + 1);
+    expect((await checkRateLimit('ip:192.0.2.47')).success).toBe(true);
+    expect(fake.incrCalls).toBe(2);
+    expect([...fake.values.keys()]).toEqual([
+      'linkflame:ratelimit:v2:standard:ip:192.0.2.47',
+    ]);
   });
 });

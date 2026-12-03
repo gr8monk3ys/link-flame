@@ -31,6 +31,7 @@ import {
 } from "@gr8monk3ys/next-kit/rate-limit";
 import { Redis } from "@upstash/redis";
 import { logger } from "@/lib/logger";
+import { createRedisCooldown } from "@/lib/redis-cooldown";
 
 let hasLoggedStandardFallback = false;
 let hasLoggedStrictFallback = false;
@@ -99,6 +100,13 @@ const redisStore: RateLimitStore | null =
         }
       )
     : null;
+
+/**
+ * After a Redis failure, both buckets go straight to the in-memory limiter for
+ * a short cool-down instead of sending (and waiting on) a command the database
+ * is refusing, e.g. while Upstash has rate-limited it. See `lib/redis-cooldown`.
+ */
+const redisCooldown = createRedisCooldown();
 
 /**
  * In-memory fallback, shared by both buckets. Does not survive a cold start and
@@ -194,12 +202,20 @@ async function check(
     return checkWith(memoryLimiter, identifier);
   }
 
+  if (redisCooldown.isCoolingDown()) {
+    return checkWith(memoryLimiter, identifier);
+  }
+
   try {
-    return await checkWith(redisLimiter, identifier);
+    const status = await checkWith(redisLimiter, identifier);
+    redisCooldown.recordSuccess();
+    return status;
   } catch (error) {
     // An Upstash outage must not turn every request into a 500. Fall back to
     // the in-memory limiter, which still enforces the configured limits
-    // (per instance) rather than failing open entirely.
+    // (per instance) rather than failing open entirely, and keep using it for
+    // the cool-down window rather than retrying Redis on every request.
+    redisCooldown.recordFailure();
     logRedisFailure(bucket, error);
     return checkWith(memoryLimiter, identifier);
   }
@@ -234,7 +250,9 @@ function logRedisFailure(bucket: "standard" | "strict", error: unknown): void {
  * **Graceful Degradation:**
  * When `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` are not set — or
  * when Redis is configured but unreachable — the same limits are enforced by an
- * in-memory limiter, per instance, and a warning is logged once.
+ * in-memory limiter, per instance, and a warning is logged once. After a Redis
+ * failure the in-memory limiter keeps serving for a short cool-down
+ * (`REDIS_FAILURE_COOLDOWN_MS`) before Redis is tried again.
  *
  * @param {string} identifier - Unique identifier for the requester (e.g. "user:abc123" or "ip:192.168.1.1")
  *                              Use {@link getIdentifier} to generate this from a Request object
