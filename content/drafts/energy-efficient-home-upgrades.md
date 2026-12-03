@@ -1,56 +1,49 @@
 ---
-draft: true
 slug: energy-efficient-home-upgrades
-title: "Energy-Efficient Home Upgrades That Actually Pay for Themselves"
-description: "Seven home upgrades — from smart thermostats to weatherstripping — ranked by real payback time, not marketing claims."
-coverImage: /images/blogs/default-hero.jpg
-authorId: author1  # Team Link Flame, Editorial Team (per prisma/seed.ts) — swap for real author record on import
-categoryId: catGreenHome  # "Green Home" category (per prisma/seed.ts)
+title: "Seven home energy upgrades, from a light bulb to new windows"
+description: "Seven home energy upgrades run from LED bulbs to new windows, and ENERGY STAR and EPA's WaterSense program put a figure on what most of them save."
+category: Green Home
 tags: green-home,energy-efficiency,home-upgrades
+publishedAt: 2026-12-03
+readingTime: "5 min read"
 featured: false
-readingTime: "7 min read"
+coverImage: /images/blogs/default-hero.jpg
 ---
 
-# Energy-Efficient Home Upgrades That Actually Pay for Themselves
+Most of the energy a house uses goes to two jobs. ENERGY STAR puts heating and cooling at [almost half of the annual energy bill, more than $900 a year](https://www.energystar.gov/products/smart_thermostats), and calls the water heater [the second largest energy user in the home](https://www.energystar.gov/sites/default/files/2025-09/2025%20HPWH%20Factsheet%20Update%20V2.pdf), using more than the refrigerator, clothes washer, dishwasher and dryer combined. A list of upgrades that skips those two is mostly a list about light bulbs.
 
-Not every "energy-efficient" upgrade is worth the money. Some pay for themselves in under a year; others take a decade and only make sense if you're already renovating. Here are seven, ranked roughly fastest-to-slowest payback, based on typical US household energy use.
+The seven below run from jobs you can do this weekend to ones that wait for something to wear out. The figures come from ENERGY STAR and EPA's WaterSense program. They are national averages, so your own result will move with the climate and with how many people shower in the house. If you'd rather start from your own numbers, the energy savings calculator in our [Green Home guide](/guides-and-tips/green-home) gives a rough estimate.
 
-## 1. LED Bulbs (payback: weeks)
+## Light bulbs
 
-If you still have incandescent or halogen bulbs anywhere in the house, this is the easiest win available. LEDs use about 75% less energy and last 15-25 times longer. A whole-house swap usually costs less than one month's electricity savings will return.
+An incandescent bulb is mostly a small heater. ENERGY STAR says incandescent bulbs [release 90% of their energy as heat](https://www.energystar.gov/products/learn-about-led-lighting), and that LED products make light up to 90% more efficiently. Changing a bulb needs no tools and no contractor, which is why it comes first here.
 
-## 2. Weatherstripping and Door Sweeps (payback: under a year)
+## Air sealing and attic insulation
 
-Gaps around doors and windows are one of the biggest sources of heating and cooling loss in an older home. A roll of weatherstripping and a door sweep cost very little and are a genuine afternoon project — no contractor required.
+Add up the leaks, holes and gaps in a typical home's walls, windows and doors and, by ENERGY STAR's count, you get [the equivalent of a window left open every day of the year](https://www.energystar.gov/saveathome/seal_insulate/why-seal-and-insulate). EPA estimates that sealing those leaks and adding insulation in attics, over crawl spaces and in basements saves an average of 15% on heating and cooling costs, or 11% of total energy costs.
 
-## 3. Smart Thermostat (payback: 1-2 years)
+That average covers a wide spread. In EPA's [methodology](https://www.energystar.gov/saveathome/seal_insulate/methodology), the heating and cooling saving runs from 7% in the warmest climate zone to 20% at the top of the range, and savings are higher in the North than in the South. The estimate also assumes a specific amount of work: air leakage cut by 25%, and insulation brought up to the 2012 International Energy Conservation Code. A strip of foam on one door is a start on that, not the whole of it.
 
-A smart thermostat that actually learns your schedule (rather than one you have to keep reprogramming) typically cuts heating and cooling costs by 10-15%. The payback period assumes you also use its scheduling features — a smart thermostat left on "always home" saves nothing over a basic programmable one.
+## A smart thermostat
 
-## 4. Attic Insulation Top-Up (payback: 2-4 years)
+A thermostat decides how hard the most expensive system in the house runs. ENERGY STAR certifies smart thermostats on [real-world data from a large sample of homes](https://www.energystar.gov/products/heating_cooling/smart_thermostats/smart_thermostat_faq) rather than lab tests, and the average comes out at about 8% of heating and cooling bills, or $50 a year. Homes with large temperature swings over the year generally save more. A house where someone is home all day saves less.
 
-Many homes built before the 1990s have far less attic insulation than current recommendations call for. Adding insulation on top of what's already there is less disruptive than a full re-insulation job and still captures most of the savings, since heat loss through an under-insulated attic is one of the largest single leaks in a house.
+## Showerheads and faucet aerators
 
-## 5. Low-Flow Fixtures for Water Heating (payback: 2-4 years)
+A standard showerhead runs at [2.5 gallons a minute, and a WaterSense-labeled one uses no more than 2.0](https://www.epa.gov/watersense/showerheads). EPA estimates the average family would save 2,700 gallons of water a year by switching, along with more than 330 kilowatt-hours of electricity. Showering accounts for nearly 17% of the water used indoors at home.
 
-Low-flow showerheads and faucet aerators reduce hot water use, which cuts the energy cost of heating that water — not just the water bill. Unlike most items on this list, the parts themselves are inexpensive; the payback period is mostly about how much hot water your household uses.
+The bathroom faucet is a smaller job again. A standard one runs at [2.2 gallons a minute against WaterSense's maximum of 1.5](https://www.epa.gov/watersense/bathroom-faucets), and you don't need a new faucet to close the gap: a WaterSense-labeled aerator twists onto the old one and can cost only a few dollars. EPA puts the saving at 700 gallons a year for the average family.
 
-## 6. Heat Pump Water Heater (payback: 4-8 years)
+## A heat pump water heater
 
-A heat pump water heater uses roughly a third to a half the energy of a standard electric resistance water heater. The upfront cost is higher and installation is more involved, so this one makes the most sense when your existing water heater is near end of life anyway rather than as a rip-and-replace project.
+This is the biggest job so far, and the one worth pricing before the old tank gives out. A heat pump water heater [moves heat from the surrounding air into the water](https://www.energystar.gov/products/heat_pump_water_heaters/how-it-works) instead of generating it, much like a refrigerator working in reverse. ENERGY STAR says certified models are [up to 3 to 5 times more efficient than conventional water heaters](https://www.energystar.gov/sites/default/files/2025-09/2025%20HPWH%20Factsheet%20Update%20V2.pdf). Its own table puts the saving at about $600 a year for a family of four, with a payback of 2.5 years. For a household of two it is $300 a year and five years.
 
-## 7. Window Replacement (payback: 10-20+ years)
+The same program adds two cautions. When a household draws a lot of hot water at once, the unit switches to ordinary electric resistance heating, which is why these are often called hybrids. And in colder places, where the water coming into the house is colder too, it [may need to run in that backup mode in the colder months](https://www.energystar.gov/products/heat_pump_water_heaters), which raises energy use while it lasts.
 
-New double- or triple-pane windows are the slowest payback on this list by energy savings alone. They're worth doing when windows need replacing regardless — for drafts, condensation, or failing seals — but "energy savings" by itself rarely justifies the cost of a whole-house window job on its own.
+## Windows
 
-## How to Prioritize
+Windows come last because the savings figure ENERGY STAR publishes covers one case. Certified windows [lower household energy bills by an average of up to 13% when they replace single-pane windows](https://www.energystar.gov/products/res_windows_doors_skylights). The page gives no figure for swapping out double-pane windows that are already there. It also warns that in a house built before 1978, old paint may contain lead, so the work has to be done lead-safe.
 
-Start at the top of this list and work down only as far as your budget and your home's condition require. Pair the insulation and weatherstripping work with our [composting guide](/blogs/ultimate-guide-to-composting) and [zero-waste bathroom swaps](/blogs/zero-waste-bathroom-swaps) for a fuller pass at reducing a household's footprint — none of these projects depend on the others, so there's no wrong order to start in.
+If the old windows are failing anyway, that changes the sum. As an energy project on their own, they are the hardest of the seven to price against a number.
 
-## The Bottom Line
-
-The fastest-payback upgrades here — bulbs, weatherstripping, a smart thermostat — cost under a few hundred dollars combined and typically return that within a year or two. The slower ones are worth doing when the underlying part needs replacing anyway, not as a standalone efficiency project.
-
----
-
-**Editorial note for reviewer (remove before publish):** Staged as a file per the same convention as `zero-waste-kitchen-swaps.md` — this repo's `BlogPost` Prisma model has no `draft`/`published` boolean, so any row is live immediately once seeded; there's no `POST /api/blog` endpoint for the admin "New Blog Post" form to submit to either. To ship this post: either (a) add a `prisma.blogPost.create(...)` block to `prisma/seed.ts` alongside the existing posts and re-seed, or (b) wire up `POST /api/blog` and add a real `published Boolean @default(false)` column. Cover image is the generic hero placeholder; swap in a home-energy-specific image before publishing. Payback-period figures are typical-case estimates for illustration, not a specific vendor's numbers — verify against current appliance/material pricing before publishing.
+The first job on this list needs nothing more than a chair to stand on. The second is the draft under the back door, the one you can feel on a cold morning.
