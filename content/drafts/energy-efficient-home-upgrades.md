@@ -10,9 +10,9 @@ featured: false
 coverImage: /images/blogs/default-hero.jpg
 ---
 
-Most of the energy a house uses goes to two jobs. ENERGY STAR puts heating and cooling at [almost half of the annual energy bill, more than $900 a year](https://www.energystar.gov/products/smart_thermostats), and calls the water heater [the second largest energy user in the home](https://www.energystar.gov/sites/default/files/2025-09/2025%20HPWH%20Factsheet%20Update%20V2.pdf), using more than the refrigerator, clothes washer, dishwasher and dryer combined. A list of upgrades that skips those two is mostly a list about light bulbs.
+The two largest energy users in a house are heating and cooling, then the water heater. ENERGY STAR puts heating and cooling at [almost half of the annual energy bill, more than $900 a year](https://www.energystar.gov/products/smart_thermostats), and calls the water heater [the second largest energy user in the home, after heating and cooling](https://www.energystar.gov/sites/default/files/2025-09/2025%20HPWH%20Factsheet%20Update%20V2.pdf), using more than the refrigerator, clothes washer, dishwasher and dryer combined. A list of upgrades that skips those two is mostly a list about light bulbs.
 
-The seven below run from jobs you can do this weekend to ones that wait for something to wear out. The figures come from ENERGY STAR and EPA's WaterSense program. They are national averages, so your own result will move with the climate and with how many people shower in the house. If you'd rather start from your own numbers, the energy savings calculator in our [Green Home guide](/guides-and-tips/green-home) gives a rough estimate.
+The seven below run from jobs you can do this weekend to ones that wait for something to wear out. The figures come from ENERGY STAR and EPA's WaterSense program. They are national averages, so your own result will move with the climate and with how many people shower in the house.
 
 ## Light bulbs
 
@@ -36,14 +36,16 @@ The bathroom faucet is a smaller job again. A standard one runs at [2.2 gallons 
 
 ## A heat pump water heater
 
-This is the biggest job so far, and the one worth pricing before the old tank gives out. A heat pump water heater [moves heat from the surrounding air into the water](https://www.energystar.gov/products/heat_pump_water_heaters/how-it-works) instead of generating it, much like a refrigerator working in reverse. ENERGY STAR says certified models are [up to 3 to 5 times more efficient than conventional water heaters](https://www.energystar.gov/sites/default/files/2025-09/2025%20HPWH%20Factsheet%20Update%20V2.pdf). Its own table puts the saving at about $600 a year for a family of four, with a payback of 2.5 years. For a household of two it is $300 a year and five years.
+This is the biggest job so far, and the one worth pricing before the old tank gives out. A heat pump water heater [moves heat from the surrounding air into the water](https://www.energystar.gov/products/heat_pump_water_heaters/how-it-works) instead of generating it, much like a refrigerator working in reverse. ENERGY STAR says certified models are [up to 3 to 5 times more efficient than conventional water heaters](https://www.energystar.gov/sites/default/files/2025-09/2025%20HPWH%20Factsheet%20Update%20V2.pdf).
+
+The savings are measured against a standard electric water heater, so don't expect them if yours burns gas. ENERGY STAR's [savings page](https://www.energystar.gov/products/heat_pump_water_heaters/benefits-savings) puts them at about $550 a year for a household of four, paying back the extra upfront cost in 2.7 years, and at $270 a year and 5.5 years for two. Its 2025 factsheet, linked above, gives higher figures: $600 a year and 2.5 years for four, $300 and five years for two.
 
 The same program adds two cautions. When a household draws a lot of hot water at once, the unit switches to ordinary electric resistance heating, which is why these are often called hybrids. And in colder places, where the water coming into the house is colder too, it [may need to run in that backup mode in the colder months](https://www.energystar.gov/products/heat_pump_water_heaters), which raises energy use while it lasts.
 
 ## Windows
 
-Windows come last because the savings figure ENERGY STAR publishes covers one case. Certified windows [lower household energy bills by an average of up to 13% when they replace single-pane windows](https://www.energystar.gov/products/res_windows_doors_skylights). The page gives no figure for swapping out double-pane windows that are already there. It also warns that in a house built before 1978, old paint may contain lead, so the work has to be done lead-safe.
+Windows come last because both savings figures ENERGY STAR publishes are upper limits, and each depends on what you compare against. Certified windows [lower household energy bills by an average of up to 13% when they replace single-pane windows](https://www.energystar.gov/products/res_windows_doors_skylights). The same page says certified windows, doors and skylights can cut heating and cooling costs by an average of up to 13% compared with non-certified products. That second figure is not stated as a saving from replacing the double-pane windows you may already have. The page also warns that a house built before 1978 probably contains lead-based paint, so the work has to be done lead-safe.
 
-If the old windows are failing anyway, that changes the sum. As an energy project on their own, they are the hardest of the seven to price against a number.
+If the old windows are failing anyway, that changes the sum. As an energy project on their own, check what is in the wall now before borrowing either number.
 
 The first job on this list needs nothing more than a chair to stand on. The second is the draft under the back door, the one you can feel on a cold morning.
