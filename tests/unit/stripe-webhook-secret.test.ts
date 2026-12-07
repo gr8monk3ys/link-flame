@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
-import { resolveWebhookSecret } from '@/lib/stripe-webhook-secret'
+import { readWebhookSecret, resolveWebhookSecret } from '@/lib/stripe-webhook-secret'
 
 vi.mock('@/lib/logger', () => ({
   logger: { warn: vi.fn(), error: vi.fn(), info: vi.fn() },
@@ -43,6 +43,28 @@ describe('resolveWebhookSecret', () => {
     process.env.STRIPE_WEBHOOK_SECRET = 'whsec_shared'
 
     expect(resolveWebhookSecret(DEDICATED)).toBe('whsec_shared')
+  })
+
+  it('trims whitespace pasted around the secret', () => {
+    // A trailing newline in the Vercel value made every signature check fail
+    // in production; Stripe signing secrets never contain whitespace.
+    vi.stubEnv('NODE_ENV', 'production')
+    process.env[DEDICATED] = '  whsec_dedicated\n'
+
+    expect(resolveWebhookSecret(DEDICATED)).toBe('whsec_dedicated')
+  })
+
+  it('reads the checkout route\'s STRIPE_WEBHOOK_SECRET trimmed', () => {
+    process.env.STRIPE_WEBHOOK_SECRET = 'whsec_shared\r\n'
+
+    expect(readWebhookSecret('STRIPE_WEBHOOK_SECRET')).toBe('whsec_shared')
+  })
+
+  it('treats a whitespace-only secret as missing', () => {
+    vi.stubEnv('NODE_ENV', 'production')
+    process.env[DEDICATED] = '\n'
+
+    expect(() => resolveWebhookSecret(DEDICATED)).toThrow(/Missing STRIPE_SUBSCRIPTION_WEBHOOK_SECRET/)
   })
 
   it('throws when nothing is configured at all', () => {
