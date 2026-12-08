@@ -1,6 +1,15 @@
 import { logger } from '@/lib/logger'
 
 /**
+ * Reads a webhook signing secret from the environment, trimmed. Stripe secrets
+ * never contain whitespace, but a pasted value often carries a trailing
+ * newline, and then every signature check fails.
+ */
+export function readWebhookSecret(name: string): string | undefined {
+  return process.env[name]?.trim() || undefined
+}
+
+/**
  * Resolves the signing secret for one Stripe webhook route.
  *
  * Two routes verify Stripe signatures - /api/webhook and
@@ -17,12 +26,12 @@ import { logger } from '@/lib/logger'
  * single secret. So it is kept there and refused in production.
  */
 export function resolveWebhookSecret(dedicatedName: string): string {
-  const dedicated = process.env[dedicatedName]
+  const dedicated = readWebhookSecret(dedicatedName)
   if (dedicated) {
     return dedicated
   }
 
-  const shared = process.env.STRIPE_WEBHOOK_SECRET
+  const shared = readWebhookSecret('STRIPE_WEBHOOK_SECRET')
 
   if (process.env.NODE_ENV === 'production') {
     throw new Error(
