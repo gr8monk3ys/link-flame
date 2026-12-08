@@ -9,6 +9,7 @@ import { sendOrderConfirmation, isEmailConfigured, sendOutOfStockRefundEmail } f
 import { awardPurchasePoints, finalizePointsRedemption, reversePointsHold } from "@/lib/loyalty";
 import { storeOrderImpact } from "@/lib/impact";
 import { getStripe } from "@/lib/stripe-server";
+import { readWebhookSecret } from "@/lib/stripe-webhook-secret";
 import {
   finalizeGiftCardHold,
   GIFT_CARD_CHECKOUT_TYPE,
@@ -22,10 +23,11 @@ import { submitPrintfulOrder } from "@/lib/printful";
 export const dynamic = 'force-dynamic'
 
 function getWebhookSecret(): string {
-  if (!process.env.STRIPE_WEBHOOK_SECRET) {
+  const secret = readWebhookSecret("STRIPE_WEBHOOK_SECRET");
+  if (!secret) {
     throw new Error("Missing STRIPE_WEBHOOK_SECRET");
   }
-  return process.env.STRIPE_WEBHOOK_SECRET;
+  return secret;
 }
 
 /**
