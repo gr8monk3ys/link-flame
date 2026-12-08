@@ -78,7 +78,7 @@ npm run check:stripe-config
 
 if [[ "$RUN_DB_CHECK" -eq 1 ]]; then
   echo "==> Database connectivity check"
-  if ! printf 'SELECT 1;' | npx prisma db execute --schema prisma/schema.prisma --stdin >/dev/null 2>&1; then
+  if ! printf 'SELECT 1;' | npx prisma db execute --stdin >/dev/null 2>&1; then
     echo "Database connectivity check failed (prisma db execute)."
     echo "Ensure DATABASE_URL is reachable from this environment."
     exit 1

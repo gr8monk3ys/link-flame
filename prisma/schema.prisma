@@ -6,13 +6,11 @@ generator client {
 // ===========================================
 // DATABASE CONFIGURATION
 // ===========================================
-// PostgreSQL via Neon (serverless). Uses connection pooling (pgbouncer)
-// for runtime queries and direct connection for migrations.
-// See .env for DATABASE_URL (pooled) and DIRECT_URL (direct).
+// PostgreSQL via Neon (serverless). The app connects through the pooled
+// DATABASE_URL with the pg driver adapter (lib/prisma.ts); the Prisma CLI
+// uses the direct DIRECT_URL (prisma.config.ts).
 datasource db {
-  provider  = "postgresql"
-  url       = env("DATABASE_URL")
-  directUrl = env("DIRECT_URL")
+  provider = "postgresql"
 }
 
 // User and Authentication
