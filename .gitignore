@@ -62,3 +62,4 @@ artifacts/
 !.claude/settings.json
 !.claude/approvals.yml
 !.claude/skills/
+CLAUDE.local.md
