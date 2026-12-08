@@ -60,3 +60,5 @@ artifacts/
 # Claude Code session artifacts (the shared settings.json is committed)
 .claude/*
 !.claude/settings.json
+!.claude/approvals.yml
+!.claude/skills/
