@@ -18,6 +18,17 @@ updates:
       versions: ['>=7.1.0']
     - dependency-name: eslint-config-next
       versions: ['>=16.4.0']
+    # ESLint 10: the installed lint plugins do not load under it (PR #166 failed
+    # Validate, 2026-12-08). Remove once they declare ESLint 10 support.
+    - dependency-name: eslint
+      update-types: ['version-update:semver-major']
+    # Stripe 18 to 23 changes the types this app uses for payment_method_types,
+    # Subscription.current_period_end and Invoice.subscription, and needs a new
+    # pinned apiVersion in lib/stripe-server.ts (PR #167 failed typecheck,
+    # 2026-12-08). Take a Stripe major as one planned migration with a
+    # test-mode checkout run, then remove this entry.
+    - dependency-name: stripe
+      update-types: ['version-update:semver-major']
   groups:
     development-dependencies:
       dependency-type: development
