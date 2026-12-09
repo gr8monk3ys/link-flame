@@ -10,6 +10,7 @@ import { awardPurchasePoints, finalizePointsRedemption, reversePointsHold } from
 import { storeOrderImpact } from "@/lib/impact";
 import { getStripe } from "@/lib/stripe-server";
 import { readWebhookSecret } from "@/lib/stripe-webhook-secret";
+import { describeSignatureFailure } from "@/lib/stripe-webhook-diagnostics";
 import {
   finalizeGiftCardHold,
   GIFT_CARD_CHECKOUT_TYPE,
@@ -437,7 +438,7 @@ export async function POST(req: Request) {
     logger.error('Webhook signature verification failed - potential security issue', {
       error: message,
       hasSignature: !!signature,
-      bodyLength: body.length,
+      ...describeSignatureFailure(body, signature, readWebhookSecret("STRIPE_WEBHOOK_SECRET")),
     });
     return errorResponse(`Webhook Error: ${message}`, 'WEBHOOK_SIGNATURE_INVALID', undefined, 400);
   }

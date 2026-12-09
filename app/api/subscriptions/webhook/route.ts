@@ -15,7 +15,8 @@ import {
   createOrderFromSubscriptionInvoice,
   type SubscriptionInvoiceContext,
 } from '@/lib/stripe-subscription';
-import { resolveWebhookSecret } from '@/lib/stripe-webhook-secret';
+import { readWebhookSecret, resolveWebhookSecret } from '@/lib/stripe-webhook-secret';
+import { describeSignatureFailure } from '@/lib/stripe-webhook-diagnostics';
 
 export const dynamic = 'force-dynamic';
 
@@ -373,6 +374,11 @@ export async function POST(request: Request) {
     const message = error instanceof Error ? error.message : 'Unknown signature error';
     logger.error('Subscription webhook signature verification failed', {
       message,
+      ...describeSignatureFailure(
+        body,
+        signature,
+        readWebhookSecret('STRIPE_SUBSCRIPTION_WEBHOOK_SECRET')
+      ),
     });
     return errorResponse(
       `Webhook Error: ${message}`,
