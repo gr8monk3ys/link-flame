@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.1](https://github.com/gr8monk3ys/link-flame/compare/v0.4.0...v0.4.1) (2026-12-09)
+
+
+### Bug Fixes
+
+* **stripe:** log why a webhook signature check fails ([#183](https://github.com/gr8monk3ys/link-flame/issues/183)) ([c0a1565](https://github.com/gr8monk3ys/link-flame/commit/c0a15657bd9b88d2c8055081f9ed3cc10f535abe))
+
 ## [0.4.0](https://github.com/gr8monk3ys/link-flame/compare/v0.3.0...v0.4.0) (2026-12-08)
 
 
