@@ -15,9 +15,12 @@ import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { PrismaClient } from '@prisma/client';
+import { PrismaPg } from '@prisma/adapter-pg';
 import { launchProducts } from './seed-data/launch-catalogue';
 
-const prisma = new PrismaClient();
+const prisma = new PrismaClient({
+  adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL }),
+});
 const argv = process.argv.slice(2);
 const dirIndex = argv.indexOf('--dir');
 const dir = dirIndex >= 0 ? argv[dirIndex + 1] : undefined;

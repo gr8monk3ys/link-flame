@@ -1,10 +1,13 @@
 import { PrismaClient } from '@prisma/client';
+import { PrismaPg } from '@prisma/adapter-pg';
 import { productValues, productValueAssignments } from './seed-data/product-values';
 import { launchProducts, productData, variantData } from './seed-data/launch-catalogue';
 import { quizQuestions } from './seed-data/quiz-questions';
 import { impactMetrics } from './seed-data/impact-metrics';
 
-const prisma = new PrismaClient();
+const prisma = new PrismaClient({
+  adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL }),
+});
 
 /**
  * Development and CI seed. Destructive: it clears the catalogue, orders'

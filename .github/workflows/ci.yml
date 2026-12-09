@@ -260,8 +260,8 @@ jobs:
       - name: Check for pending migrations
         run: |
           npx prisma migrate diff \
-            --from-schema-datasource prisma/schema.prisma \
-            --to-schema-datamodel prisma/schema.prisma \
+            --from-config-datasource \
+            --to-schema prisma/schema.prisma \
             --exit-code || echo "Schema changes detected - migration may be needed"
         env:
           DATABASE_URL: postgresql://linkflame:linkflame@localhost:5432/linkflame_test?schema=public

@@ -19,9 +19,12 @@
  * create a branch).
  */
 import { PrismaClient } from '@prisma/client';
+import { PrismaPg } from '@prisma/adapter-pg';
 import { launchProducts, productData, variantData } from './seed-data/launch-catalogue';
 
-const prisma = new PrismaClient();
+const prisma = new PrismaClient({
+  adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL }),
+});
 const args = new Set(process.argv.slice(2));
 const APPLY = args.has('--apply');
 const REMOVE = args.has('--remove-placeholders');
