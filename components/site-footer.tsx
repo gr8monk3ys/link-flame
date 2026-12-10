@@ -140,7 +140,10 @@ export function SiteFooter({ className }: SiteFooterProps) {
         <div className="mt-12 border-t border-border/60 pt-8">
           <div className="flex flex-col items-center justify-between gap-4 md:flex-row">
             <div className="label-mono normal-case tracking-normal">
-              &copy; {new Date().getFullYear()} {siteConfig.name}. All rights reserved.
+              &copy; {new Date().getFullYear()} {siteConfig.name}. All rights reserved. Built by{" "}
+              <a href="https://lscaturchio.xyz" className="ink-underline hover:text-foreground">
+                Lorenzo Scaturchio
+              </a>
             </div>
             <div className="flex flex-wrap gap-4">
               {LEGAL_LINKS.map((link) => (

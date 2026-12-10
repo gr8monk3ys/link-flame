@@ -5,6 +5,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { NewsletterSignup } from "@/components/shared/newsletter-signup";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/community/join" },
   title: "Join the Community",
   description:
     "Join Link Flame's community to get sustainable living tips, early drops, and exclusive rewards.",

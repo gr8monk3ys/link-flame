@@ -8,6 +8,7 @@ import { NewsletterSignup } from "@/components/shared/newsletter-signup"
 import Link from "next/link"
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/guides-and-tips/green-home" },
   title: "Green Home & Garden",
   description: "Transform your home into an eco-friendly sanctuary with our comprehensive guides, calculators, and sustainable product recommendations.",
 }

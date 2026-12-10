@@ -6,6 +6,7 @@ import { NewsletterSignup } from "@/components/shared/newsletter-signup"
 import { buttonVariants } from "@/components/ui/button"
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/about-us" },
   title: "About Us",
   description:
     "Link Flame is a small shop that sells its own guides and printed goods for low-waste living.",

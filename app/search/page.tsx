@@ -6,6 +6,8 @@ import { Skeleton } from '@/components/ui/loading-shimmer'
 export const metadata: Metadata = {
   title: 'Search',
   description: 'Search for products, categories, and blog posts on Link Flame.',
+  // Result pages are thin and endless; the pages they link to are indexed.
+  robots: { index: false, follow: true },
 }
 
 interface SearchPageProps {

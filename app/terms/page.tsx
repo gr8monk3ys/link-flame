@@ -4,6 +4,7 @@ import { SUPPORT_EMAIL } from '@/config/constants'
 import { SupportLink } from '@/components/legal/SupportLink'
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/terms" },
   title: 'Terms of Service',
   description:
     'Read the Link Flame terms of service covering purchases, payments, shipping, returns, intellectual property, and dispute resolution.',

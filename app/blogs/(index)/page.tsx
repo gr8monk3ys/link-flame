@@ -1,8 +1,16 @@
 import Link from "next/link"
+import type { Metadata } from "next"
 import { getAllPosts, getFeaturedPosts } from "@/lib/blog"
 import { slugify } from "@/lib/utils"
 import { BlogCard } from "@/components/blogs/blog-card"
 import { BlogSearch } from "@/components/blogs/blog-search"
+
+export const metadata: Metadata = {
+  title: "Eco-Living Blog",
+  description:
+    "Sustainable living tips, product reviews and advice for making eco-conscious choices at home.",
+  alternates: { canonical: "/blogs" },
+}
 
 // Render at request time — DB not available during Vercel build
 export const dynamic = 'force-dynamic';

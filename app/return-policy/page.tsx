@@ -4,6 +4,7 @@ import { SupportLink } from '@/components/legal/SupportLink'
 import { SUPPORT_EMAIL } from '@/config/constants'
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/return-policy" },
   title: 'Return & Refund Policy',
   description:
     'How refunds work for Link Flame digital guides and made-to-order printed items, and how to report a problem.',

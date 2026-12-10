@@ -5,6 +5,7 @@ import CollectionsPageSkeleton from './CollectionsPageSkeleton';
 import { getProductValues } from '@/lib/products/values';
 
 export const metadata: Metadata = {
+  alternates: { canonical: '/collections' },
   title: 'Collections',
   description:
     'Explore sustainable collections and filter products by category, rating, value, and price.',

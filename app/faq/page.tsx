@@ -10,6 +10,7 @@ import { LIMITS, formatCurrency } from "@/config/constants"
 import { SupportLink } from "@/components/legal/SupportLink"
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/faq" },
   title: "FAQ",
   description: "Answers about Link Flame's guides and printed items: downloads, shipping, returns and contact.",
 }

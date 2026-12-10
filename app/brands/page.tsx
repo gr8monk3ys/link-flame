@@ -9,6 +9,7 @@ import { Building2 } from 'lucide-react'
 export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/brands" },
   title: 'Brand Directory',
   description: 'Discover our curated collection of eco-friendly and sustainable partner brands. Shop with purpose and support businesses that share your values.',
   openGraph: {

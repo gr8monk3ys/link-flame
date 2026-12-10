@@ -2,6 +2,7 @@ import { Metadata } from "next";
 import Link from "next/link";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/sustainability" },
   title: "Our Sustainability Commitment",
   description:
     "What Link Flame does today to keep waste down, and the goals we are working toward but have not reached.",

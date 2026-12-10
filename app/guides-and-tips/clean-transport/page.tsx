@@ -5,6 +5,7 @@ import { TransportCalculator } from "@/components/guides-and-tips/transport-calc
 import Link from "next/link"
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/guides-and-tips/clean-transport" },
   title: "Clean Transportation",
   description: "Discover eco-friendly transportation options, from electric vehicles to sustainable travel gear.",
 }

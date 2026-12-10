@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
+  alternates: { canonical: '/products' },
   title: 'Products',
   description:
     'Browse sustainable products curated for eco-friendly living and everyday essentials.',

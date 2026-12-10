@@ -4,6 +4,7 @@ import { LIMITS, formatCurrency } from '@/config/constants'
 import { SupportLink } from '@/components/legal/SupportLink'
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/shipping-policy" },
   title: 'Shipping Policy',
   description:
     'Learn about Link Flame shipping options, delivery times, and and service area for digital guides and printed items.',

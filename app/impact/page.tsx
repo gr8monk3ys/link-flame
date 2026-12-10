@@ -7,6 +7,7 @@ import { CountUp } from "@/components/home/CountUp";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/impact" },
   title: "Our Environmental Impact",
   description:
     "Every product carries a measured yearly impact versus its single-use equivalent. See the numbers and how we calculate them.",

@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { GIFT_CARD_SALES_OPEN } from '@/config/constants'
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/gift-cards" },
   title: 'Gift Cards',
   description: 'Check a Link Flame gift card balance and use it at checkout.',
   openGraph: {
