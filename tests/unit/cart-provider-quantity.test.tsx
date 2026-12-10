@@ -91,4 +91,22 @@ describe('CartProvider', () => {
       ])
     )
   })
+
+  it('opens the product on Shopify instead of adding to this cart once the store has moved', async () => {
+    vi.stubEnv('NEXT_PUBLIC_SHOPIFY_STORE_URL', 'https://shop.example.com')
+    const assign = vi.fn()
+    vi.stubGlobal('location', { ...window.location, assign })
+    const { result } = renderHook(() => useCart(), { wrapper })
+    const posts = () =>
+      vi.mocked(fetch).mock.calls.filter(([url, init]) => url === '/api/cart' && init?.method === 'POST')
+
+    await act(async () => {
+      result.current.addItemToCart({ id: 'p', title: 'The One-Swap Kitchen', price: 9, quantity: 1, image: '/k.png' })
+    })
+
+    expect(assign).toHaveBeenCalledWith('https://shop.example.com/products/the-one-swap-kitchen')
+    expect(posts()).toHaveLength(0)
+    expect(result.current.cart.items).toHaveLength(0)
+    vi.unstubAllEnvs()
+  })
 })

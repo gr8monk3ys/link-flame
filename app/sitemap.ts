@@ -4,6 +4,7 @@ import { logger } from '@/lib/logger'
 import { getBaseUrl } from '@/lib/url'
 import { SWAPS } from '@/config/swaps'
 import { forSaleWhere } from "@/lib/fulfillment";
+import { shopifyRedirect, shopifyStoreUrl } from "@/lib/shopify";
 
 export const dynamic = 'force-dynamic'
 
@@ -196,5 +197,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.6,
   }))
 
-  return [...staticRoutes, ...swapRoutes, ...blogRoutes, ...productRoutes]
+  const store = shopifyStoreUrl()
+  return [...staticRoutes, ...swapRoutes, ...blogRoutes, ...productRoutes].filter(
+    (route) => !shopifyRedirect(new URL(route.url).pathname, store),
+  )
 }

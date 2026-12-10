@@ -28,6 +28,7 @@ const envSchema = z.object({
 
   // Public Environment Variables
   NEXT_PUBLIC_APP_URL: z.url('NEXT_PUBLIC_APP_URL must be a valid URL').optional(),
+  NEXT_PUBLIC_SHOPIFY_STORE_URL: z.url('NEXT_PUBLIC_SHOPIFY_STORE_URL must be a valid URL').optional(),
   NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY: z
     .string()
     .startsWith('pk_', 'NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY must start with pk_')
@@ -60,6 +61,7 @@ function validateEnv() {
       STRIPE_WEBHOOK_SECRET: process.env.STRIPE_WEBHOOK_SECRET,
       STRIPE_SUBSCRIPTION_WEBHOOK_SECRET: process.env.STRIPE_SUBSCRIPTION_WEBHOOK_SECRET,
       NEXT_PUBLIC_APP_URL: process.env.NEXT_PUBLIC_APP_URL,
+      NEXT_PUBLIC_SHOPIFY_STORE_URL: process.env.NEXT_PUBLIC_SHOPIFY_STORE_URL,
       NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY: process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY,
       NODE_ENV: process.env.NODE_ENV,
       UPSTASH_REDIS_REST_URL: process.env.UPSTASH_REDIS_REST_URL,
