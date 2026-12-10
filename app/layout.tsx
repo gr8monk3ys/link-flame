@@ -7,6 +7,7 @@ import { cn } from "@/lib/utils"
 import { ThemeProvider } from "@/components/layout/theme-provider"
 import { SITE_THEME_PROPS } from "@/config/theme"
 import { Analytics } from "@/components/layout/analytics"
+import { CookieConsent } from "@/components/layout/cookie-consent"
 import { SessionProvider } from "next-auth/react";
 import { SiteHeader } from "@/components/site-header"
 import { SiteFooter } from "@/components/site-footer"
@@ -108,6 +109,7 @@ export default function RootLayout({ children }: RootLayoutProps) {
                 >
                   Skip to Main Content
                 </a>
+                <CookieConsent />
                 <div className="relative flex min-h-screen flex-col">
                   {/* SiteHeader is already `sticky top-0 w-full`. Forcing it
                       to `fixed` took it out of flow and required main to
@@ -122,7 +124,7 @@ export default function RootLayout({ children }: RootLayoutProps) {
                   </main>
                   <SiteFooter className="mt-auto" />
                 </div>
-                {process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID && <Analytics />}
+                <Analytics />
                 <DeferredChrome />
               </ErrorBoundary>
             </CartProvider>

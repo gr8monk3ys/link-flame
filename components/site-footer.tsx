@@ -5,6 +5,7 @@ import { siteConfig } from "@/config/site"
 import { NewsletterSignup } from "@/components/shared/newsletter-signup"
 import { cn } from "@/lib/utils"
 import { SustainabilityCommitment } from "@/components/sustainability/SustainabilityCommitment"
+import { CookieSettingsButton } from "@/components/layout/cookie-consent"
 
 interface SiteFooterProps {
   className?: string
@@ -147,6 +148,7 @@ export function SiteFooter({ className }: SiteFooterProps) {
                   {link.label}
                 </Link>
               ))}
+              <CookieSettingsButton className={footerLink} />
             </div>
           </div>
         </div>
