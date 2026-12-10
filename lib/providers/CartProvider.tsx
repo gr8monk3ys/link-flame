@@ -12,6 +12,7 @@ import React, {
 } from 'react'
 import { useSession } from 'next-auth/react'
 import { CartItem } from '@/types/cart'
+import { shopifyProductUrl, shopifyStoreUrl } from '@/lib/shopify'
 import { cartReducer } from './cartReducer'
 import { toast } from 'sonner'
 import { useDebouncedCallback } from 'use-debounce'
@@ -223,6 +224,12 @@ function useCartProviderValue(): CartContext {
 
   // Add item to cart with optimistic updates and error handling
   const addItemToCart = useCallback(async (item: CartItem) => {
+    const onShopify = shopifyProductUrl(item.title, shopifyStoreUrl())
+    if (onShopify) {
+      window.location.assign(onShopify)
+      return
+    }
+
     // Optimistic update
     dispatchCart({
       type: 'ADD_ITEM',

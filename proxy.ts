@@ -2,6 +2,7 @@ import NextAuth from 'next-auth'
 import authConfig from '@/auth.config'
 import { NextResponse } from 'next/server'
 import { buildCspHeader, routeUsesNonce } from '@/lib/csp'
+import { shopifyRedirect, shopifyStoreUrl } from '@/lib/shopify'
 
 const { auth } = NextAuth(authConfig)
 
@@ -30,6 +31,13 @@ export const proxy = auth((req) => {
   const isLoggedIn = !!req.auth
 
   const requestId = req.headers.get('x-request-id') || generateRequestId()
+
+  const shopify = shopifyRedirect(pathname, shopifyStoreUrl())
+  if (shopify) {
+    const response = NextResponse.redirect(shopify, 308)
+    response.headers.set('x-request-id', requestId)
+    return response
+  }
   // A nonce forces per-request rendering (Next.js stamps it on every script
   // at render time), so only routes that carry a session, cart or payment get
   // one. Everything else is served with the static policy from lib/csp.ts and
