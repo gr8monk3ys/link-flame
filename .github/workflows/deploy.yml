@@ -82,7 +82,7 @@ jobs:
       # Vercel deployment (if using Vercel)
       - name: Deploy to Vercel (Staging)
         if: vars.DEPLOY_PLATFORM == 'vercel'
-        uses: amondnet/vercel-action@v42
+        uses: amondnet/vercel-action@de09aeac2ace6599ec9b11ef87558759a496bac4 # v42
         with:
           vercel-token: ${{ secrets.VERCEL_TOKEN }}
           vercel-org-id: ${{ secrets.VERCEL_ORG_ID }}
@@ -94,7 +94,7 @@ jobs:
       # Alternative: Deploy to custom server via SSH
       - name: Deploy to Server (SSH)
         if: vars.DEPLOY_PLATFORM == 'ssh'
-        uses: appleboy/ssh-action@v1.2.5
+        uses: appleboy/ssh-action@0ff4204d59e8e51228ff73bce53f80d53301dee2 # v1.2.5
         with:
           host: ${{ secrets.SSH_HOST }}
           username: ${{ secrets.SSH_USER }}
@@ -234,7 +234,7 @@ jobs:
       # Vercel deployment (if using Vercel)
       - name: Deploy to Vercel (Production)
         if: vars.DEPLOY_PLATFORM == 'vercel'
-        uses: amondnet/vercel-action@v42
+        uses: amondnet/vercel-action@de09aeac2ace6599ec9b11ef87558759a496bac4 # v42
         with:
           vercel-token: ${{ secrets.VERCEL_TOKEN }}
           vercel-org-id: ${{ secrets.VERCEL_ORG_ID }}
@@ -245,7 +245,7 @@ jobs:
       # Alternative: Deploy to custom server via SSH
       - name: Deploy to Server (SSH)
         if: vars.DEPLOY_PLATFORM == 'ssh'
-        uses: appleboy/ssh-action@v1.2.5
+        uses: appleboy/ssh-action@0ff4204d59e8e51228ff73bce53f80d53301dee2 # v1.2.5
         with:
           host: ${{ secrets.SSH_HOST }}
           username: ${{ secrets.SSH_USER }}
