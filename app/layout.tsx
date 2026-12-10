@@ -7,6 +7,7 @@ import { cn } from "@/lib/utils"
 import { ThemeProvider } from "@/components/layout/theme-provider"
 import { SITE_THEME_PROPS } from "@/config/theme"
 import { Analytics } from "@/components/layout/analytics"
+import { Analytics as VercelAnalytics } from "@vercel/analytics/next"
 import { SessionProvider } from "next-auth/react";
 import { SiteHeader } from "@/components/site-header"
 import { SiteFooter } from "@/components/site-footer"
@@ -123,6 +124,7 @@ export default function RootLayout({ children }: RootLayoutProps) {
                   <SiteFooter className="mt-auto" />
                 </div>
                 {process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID && <Analytics />}
+                <VercelAnalytics />
                 <DeferredChrome />
               </ErrorBoundary>
             </CartProvider>
