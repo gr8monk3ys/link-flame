@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.5.0](https://github.com/gr8monk3ys/link-flame/compare/v0.4.1...v0.5.0) (2026-12-10)
+
+
+### Features
+
+* load Google and Vercel Analytics only after cookie consent ([#188](https://github.com/gr8monk3ys/link-flame/issues/188)) ([8cc56ef](https://github.com/gr8monk3ys/link-flame/commit/8cc56eff59b944d119c7bda6de46e523f04eac19))
+* **shop:** add the Shopify switch and the plan for moving the store ([#190](https://github.com/gr8monk3ys/link-flame/issues/190)) ([b4a154f](https://github.com/gr8monk3ys/link-flame/commit/b4a154fadc7483ec808c06d26d8f4d874419499e))
+
 ## [0.4.1](https://github.com/gr8monk3ys/link-flame/compare/v0.4.0...v0.4.1) (2026-12-09)
 
 
