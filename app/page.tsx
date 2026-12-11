@@ -1,6 +1,7 @@
 import HeroSection from "@/components/home/HeroSection";
 import CTASection from "@/components/home/CTASection";
 import FreeGuideSection from "@/components/home/FreeGuideSection";
+import DemoVideoSection from "@/components/home/DemoVideoSection";
 import { ImpactBand } from "@/components/home/ImpactBand";
 import { FeaturedProducts } from "@/components/home/FeaturedProducts";
 import { QuizCTA } from "@/components/quiz/QuizCTA";
@@ -29,6 +30,9 @@ export default function IndexPage() {
     // pushed adjacent sections ~288px apart.
     <div>
       <HeroSection />
+
+      {/* The narrated demo, right under the hero */}
+      <DemoVideoSection />
 
       {/* Trust / value props (inspired by leading eco-stores) */}
       <SustainabilityCommitment variant="compact" />
