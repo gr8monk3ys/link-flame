@@ -136,7 +136,7 @@ export default async function BlogPost({ params }: PageProps<{ slug: string }>) 
       name: 'Link Flame',
       logo: {
         '@type': 'ImageObject',
-        url: `${siteUrl}/logo.png`,
+        url: `${siteUrl}/android-chrome-512x512.png`,
       },
     },
     mainEntityOfPage: {

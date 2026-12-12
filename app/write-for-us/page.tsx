@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/write-for-us" },
   title: "Write for Us",
   description:
     "Pitch sustainable living guides, product explainers, and eco-friendly how-tos for the Link Flame blog.",

@@ -62,6 +62,7 @@ export async function generateMetadata({
   return {
     title: `${product.title}`,
     description: product.description || `Shop ${product.title} - from Link Flame.`,
+    alternates: { canonical: `/products/${product.id}` },
     openGraph: {
       title: product.title,
       description: product.description || `Shop ${product.title} - from Link Flame.`,

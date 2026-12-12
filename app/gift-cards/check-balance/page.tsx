@@ -3,6 +3,7 @@ import { GiftCardBalance } from '@/components/gift-cards/GiftCardBalance'
 import Link from 'next/link'
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/gift-cards/check-balance" },
   title: 'Check Gift Card Balance',
   description:
     'Check your Link Flame gift card balance. Enter your gift card code to see your current balance, transaction history, and expiration date.',

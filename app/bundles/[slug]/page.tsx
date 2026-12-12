@@ -117,6 +117,7 @@ export async function generateMetadata({
 
   return {
     title: `${bundle.title} | Bundles`,
+    alternates: { canonical: `/bundles/${slug}` },
     description:
       bundle.description ||
       `Save ${bundle.discountPercent}% with our ${bundle.title} bundle. ${

@@ -87,6 +87,7 @@ export async function generateMetadata({ params }: BrandPageProps): Promise<Meta
 
   return {
     title: `${brand.name}`,
+    alternates: { canonical: `/brands/${slug}` },
     description: brand.description || `Discover eco-friendly products from ${brand.name} at Link Flame.`,
     openGraph: {
       title: `${brand.name}`,

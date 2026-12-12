@@ -4,6 +4,7 @@ import { SUPPORT_EMAIL } from '@/config/constants'
 import { SupportLink } from '@/components/legal/SupportLink'
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/privacy" },
   title: 'Privacy Policy',
   description:
     'Learn how Link Flame collects, uses, and protects your personal information when you shop for eco-friendly products on our platform.',

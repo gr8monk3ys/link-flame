@@ -1,0 +1,27 @@
+# Link Flame
+
+> Link Flame publishes practical guides for wasting less at home: printable PDF guides it makes itself, a free one-day tally sheet, and checked swap pages that say what is proven, and what is not, about other brands' reusable products.
+
+## What it is
+
+- A small shop of its own printable PDF guides for cutting single-use waste at home.
+- "The First Count": a free one-day tally sheet (PDF) for seeing what a household throws away.
+- Checked swaps: pages on other brands' reusables, each with what the evidence supports and what it does not.
+- A blog and guides on green home, zero waste, eco fashion and beauty, and sustainable travel.
+
+## Who it is for
+
+People who want to waste less at home and want plain, checked information rather than green marketing.
+
+## Links
+
+- [Home](https://link-flame.lscaturchio.xyz/)
+- [Products](https://link-flame.lscaturchio.xyz/products)
+- [Free guide](https://link-flame.lscaturchio.xyz/free-guide)
+- [Checked swaps](https://link-flame.lscaturchio.xyz/swaps)
+- [Blog](https://link-flame.lscaturchio.xyz/blogs)
+- [Guides and tips](https://link-flame.lscaturchio.xyz/guides-and-tips)
+- [About](https://link-flame.lscaturchio.xyz/about-us)
+- [Source code](https://github.com/gr8monk3ys/link-flame)
+
+Made by Lorenzo Scaturchio (https://lscaturchio.xyz).

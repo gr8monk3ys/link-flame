@@ -5,6 +5,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { buttonVariants } from "@/components/ui/button"
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/guides-and-tips" },
   title: "Eco Living Guide",
   description: "Discover sustainable living tips, eco-friendly products, and guides for a greener lifestyle.",
 }

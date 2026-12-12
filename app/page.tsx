@@ -8,6 +8,7 @@ import { QuizCTA } from "@/components/quiz/QuizCTA";
 import { SustainabilityCommitment } from "@/components/sustainability/SustainabilityCommitment";
 import { Suspense } from "react";
 import type { Metadata } from "next";
+import { homeJsonLd } from "@/lib/structured-data";
 
 // Prerendered and revalidated hourly, so the CDN serves the landing page
 // without waiting on a serverless cold start (4.3 s TTFB was measured). The
@@ -18,9 +19,10 @@ export const revalidate = 3600;
 export const metadata: Metadata = {
   // absolute: the root template appends "- Link Flame" to child titles,
   // which would brand the homepage twice
-  title: { absolute: 'Link Flame | Sustainable Shopping' },
+  title: { absolute: 'Link Flame | Low-Waste Guides and Checked Product Swaps' },
   description:
-    'Practical guides for wasting less at home, plus checked swaps: reusable products with what is proven and what is not.',
+    'Link Flame makes practical PDF guides for wasting less at home, plus checked swaps: reusable products with what is proven and what is not.',
+  alternates: { canonical: '/' },
 };
 
 export default function IndexPage() {
@@ -29,6 +31,10 @@ export default function IndexPage() {
     // (py-12 through py-28). Adding space-y here stacked on top of that and
     // pushed adjacent sections ~288px apart.
     <div>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(homeJsonLd()).replace(/</g, '\\u003c') }}
+      />
       <HeroSection />
 
       {/* The narrated demo, right under the hero */}
