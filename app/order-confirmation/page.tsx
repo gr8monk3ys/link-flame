@@ -71,8 +71,10 @@ function OrderConfirmationContent() {
   }, [sessionId]);
 
   useEffect(() => {
-    clearCart();
+    // Only a return from Stripe empties the cart; landing here any other way
+    // must not throw away what the shopper was about to buy.
     if (!sessionId) return;
+    clearCart();
 
     let cancelled = false;
     let timer: ReturnType<typeof setTimeout> | undefined;
@@ -103,9 +105,28 @@ function OrderConfirmationContent() {
     ? formatDate(orderDetails.estimatedDelivery)
     : "5–10 business days";
 
-  const orderId = orderDetails?.id
-    ? `#${orderDetails.id.slice(0, 8)}`
-    : searchParams.get("orderId") || "N/A";
+  if (!sessionId) {
+    return (
+      <div className="container py-12">
+        <div className="mx-auto max-w-lg rounded-lg border border-border bg-card p-8 text-center">
+          <h1 className="font-display text-3xl font-semibold">No order to show</h1>
+          <p className="mt-3 text-muted-foreground">
+            This page confirms an order after checkout. Your past orders are in your account.
+          </p>
+          <div className="mt-6 flex flex-col gap-3 sm:flex-row">
+            <Link href="/collections" className="cta-primary flex-1 text-center">
+              Continue shopping
+            </Link>
+            <Link href="/account/orders" className="cta-secondary flex-1 text-center">
+              View your orders
+            </Link>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  const orderId = orderDetails?.id ? `#${orderDetails.id.slice(0, 8)}` : "N/A";
 
   const lead = !orderDetails
     ? "Thank you for your purchase."

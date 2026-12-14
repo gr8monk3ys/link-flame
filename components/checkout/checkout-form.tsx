@@ -160,7 +160,7 @@ export default function CheckoutForm({ onDiscountChange }: CheckoutFormProps) {
 
       if (!response.ok) {
         const errorData = await response.json();
-        throw new Error(errorData.error || "Failed to create order");
+        throw new Error(errorData.error?.message || errorData.error || "Failed to create order");
       }
 
       // Get the Stripe session URL from the response

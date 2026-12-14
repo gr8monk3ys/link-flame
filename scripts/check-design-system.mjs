@@ -115,7 +115,7 @@ const LEGACY = {
   "status-hue": {
     rule: "palette",
     re: paletteRe(STATUS_FAMILIES),
-    baseline: 1227,
+    baseline: 1224,
     fix: "text-success / text-warning / text-destructive and their -muted washes, or a mono wall label where the hue was encoding data",
   },
   palette: {
