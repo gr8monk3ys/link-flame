@@ -171,32 +171,34 @@ export function DiscountSection({
     <div className="space-y-4 rounded-lg border p-4">
       <h3 className="text-base font-medium">Discounts</h3>
 
-      <div className="space-y-3">
-        <div className="flex items-center justify-between">
-          <Label htmlFor="loyalty-points-slider">Loyalty points</Label>
-          <span className="text-xs text-muted-foreground">
-            {formatNumber(availablePoints)} available
-          </span>
+      {availablePoints > 0 && (
+        <div className="space-y-3">
+          <div className="flex items-center justify-between">
+            <Label htmlFor="loyalty-points-slider">Loyalty points</Label>
+            <span className="text-xs text-muted-foreground">
+              {formatNumber(availablePoints)} available
+            </span>
+          </div>
+          <Slider
+            id="loyalty-points-slider"
+            thumbLabel="Loyalty points to redeem"
+            disabled={disabled || maxRedeemablePoints <= 0}
+            min={0}
+            max={maxRedeemablePoints}
+            step={100}
+            value={[loyaltyPointsToRedeem]}
+            onValueChange={(value) => {
+              setLoyaltyPointsToRedeem(value[0] ?? 0);
+            }}
+          />
+          <p className="text-sm text-muted-foreground">
+            Redeem {formatNumber(loyaltyPointsToRedeem)} points ={" "}
+            {formatPrice(loyaltyDiscountAmount)} off
+          </p>
         </div>
-        <Slider
-          id="loyalty-points-slider"
-          thumbLabel="Loyalty points to redeem"
-          disabled={disabled || maxRedeemablePoints <= 0}
-          min={0}
-          max={maxRedeemablePoints}
-          step={100}
-          value={[loyaltyPointsToRedeem]}
-          onValueChange={(value) => {
-            setLoyaltyPointsToRedeem(value[0] ?? 0);
-          }}
-        />
-        <p className="text-sm text-muted-foreground">
-          Redeem {formatNumber(loyaltyPointsToRedeem)} points ={" "}
-          {formatPrice(loyaltyDiscountAmount)} off
-        </p>
-      </div>
+      )}
 
-      <div className="space-y-3 border-t pt-4">
+      <div className={availablePoints > 0 ? "space-y-3 border-t pt-4" : "space-y-3"}>
         <Label htmlFor="gift-card-code">Gift card</Label>
         <div className="flex gap-2">
           <Input name="giftCardCodeInput" autoComplete="off" spellCheck={false}
