@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { Plus, Edit, Trash2, Search } from 'lucide-react';
+import { Plus, Edit, Search } from 'lucide-react';
 import { formatPrice } from "@/lib/utils";
 
 interface Product {
@@ -28,10 +28,10 @@ export default function AdminProductsPage() {
 
   async function fetchProducts() {
     try {
-      const res = await fetch('/api/products');
+      const res = await fetch('/api/products?pageSize=100');
       if (res.ok) {
         const data = await res.json();
-        setProducts(data.products || []);
+        setProducts(data.data ?? []);
       }
     } catch (error) {
       if (process.env.NODE_ENV === 'development') {
@@ -39,29 +39,6 @@ export default function AdminProductsPage() {
       }
     } finally {
       setLoading(false);
-    }
-  }
-
-  async function handleDelete(id: string) {
-    if (!confirm('Are you sure you want to delete this product?')) {
-      return;
-    }
-
-    try {
-      const res = await fetch(`/api/products/${id}`, {
-        method: 'DELETE',
-      });
-
-      if (res.ok) {
-        setProducts(products.filter((p) => p.id !== id));
-      } else {
-        alert('Failed to delete product');
-      }
-    } catch (error) {
-      if (process.env.NODE_ENV === 'development') {
-        console.error('Failed to delete product:', error);
-      }
-      alert('Failed to delete product');
     }
   }
 
@@ -220,12 +197,6 @@ export default function AdminProductsPage() {
                       >
                         <Edit className="size-5" />
                       </Link>
-                      <button aria-label={`Delete ${product.title}`}
-                        onClick={() => handleDelete(product.id)}
-                        className="p-1 text-red-600 hover:text-red-900 dark:text-red-400"
-                      >
-                        <Trash2 className="size-5" />
-                      </button>
                     </div>
                   </td>
                 </tr>
