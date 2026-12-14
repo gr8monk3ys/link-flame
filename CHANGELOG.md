@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.6.0](https://github.com/gr8monk3ys/link-flame/compare/v0.5.0...v0.6.0) (2026-12-12)
+
+
+### Features
+
+* **home:** show the narrated demo video under the hero ([#195](https://github.com/gr8monk3ys/link-flame/issues/195)) ([8683984](https://github.com/gr8monk3ys/link-flame/commit/868398481a03d95930d4d921fda8a1cf6f1bb8e7))
+* **seo:** canonicals on every public page, AI-crawler robots, home JSON-LD, llms.txt ([4b30c6f](https://github.com/gr8monk3ys/link-flame/commit/4b30c6f42526f1a9f5514af3325f895e7be5bd79))
+* **seo:** canonicals, AI-crawler robots, home JSON-LD and llms.txt ([#194](https://github.com/gr8monk3ys/link-flame/issues/194)) ([4b30c6f](https://github.com/gr8monk3ys/link-flame/commit/4b30c6f42526f1a9f5514af3325f895e7be5bd79))
+
 ## [0.5.0](https://github.com/gr8monk3ys/link-flame/compare/v0.4.1...v0.5.0) (2026-12-10)
 
 
