@@ -8,14 +8,14 @@ export const metadata: Metadata = {
   alternates: { canonical: "/about-us" },
   title: "About Us",
   description:
-    "Link Flame is a small shop that writes and sells its own PDF guides to low-waste living, and checks other brands' swaps.",
+    "Link Flame writes free PDF guides to low-waste living, and checks other brands' swaps.",
 }
 
 const HERE = [
   {
-    href: "/products",
+    href: "/guides",
     name: "Our own guides",
-    body: "Three PDFs, and a set with all three in it. We write them ourselves.",
+    body: "Three PDFs we write ourselves. They are free, with nothing to sign up for.",
   },
   {
     href: "/swaps",
@@ -24,19 +24,19 @@ const HERE = [
   },
   {
     href: "/free-guide",
-    name: "A free guide",
-    body: "A one-day tally sheet, so you can count before you buy anything.",
+    name: "A one-day count",
+    body: "The short guide: one tally sheet, so you can count before you buy anything.",
   },
 ]
 
 const NOT_HERE = [
   {
-    name: "Other brands' stock",
-    body: "The checked swaps only link to other shops. We do not resell them.",
+    name: "A checkout",
+    body: "We sell nothing today. The checked swaps link to other shops, and a paid link says so next to it.",
   },
   {
-    name: "A warehouse",
-    body: "Everything we sell is a download, so nothing sits in a box and goes unsold.",
+    name: "Products we have not checked",
+    body: "If we ever sell one, its page will say what is proven and what is not, like the swap pages do.",
   },
   {
     name: "Numbers from nowhere",
@@ -44,7 +44,7 @@ const NOT_HERE = [
   },
   {
     name: "Badges we have not earned",
-    body: "We hold no certifications, and we are not a member of 1% for the Planet. We want to join once the shop has revenue to give.",
+    body: "We hold no certifications, and we are not a member of 1% for the Planet. We want to join once we have revenue to give.",
   },
 ]
 
@@ -76,17 +76,17 @@ export default function AboutUsPage() {
     <div className="pb-20">
       <section className="grid items-center gap-10 pb-14 lg:grid-cols-[1.25fr_1fr] lg:gap-20 lg:pb-20 lg:pt-8">
         <div>
-          <h1>A small shop, on purpose</h1>
+          <h1>Small, on purpose</h1>
           <p className="mt-6 max-w-xl text-xl leading-normal">
             Link Flame is for everyday swaps: the bottle, brush and wrap you use daily, minus the
-            plastic. We sell few things, and we wrote all of them.
+            plastic. The guides are free, and we wrote all of them.
           </p>
         </div>
         <Matchbox
           art="set"
           tone="yellow"
-          title="The whole shop"
-          bottom="Contents: 3 guides and a set"
+          title="The whole box"
+          bottom={`Contents: 4 free guides, ${SWAPS.length} checked swaps`}
           open={24}
         />
       </section>

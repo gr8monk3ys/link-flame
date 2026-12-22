@@ -68,7 +68,7 @@ export default function ContactPage() {
     <div className="grid items-start gap-x-20 gap-y-12 pb-20 lg:grid-cols-[1fr_1.35fr] lg:pt-6">
       <div>
         <SmallLabel art="letter" tone="red" className="mb-7 w-28 lg:w-44" />
-        <h1>Write to the shop</h1>
+        <h1>Write to us</h1>
         <p className="mt-5 max-w-md text-lg text-muted-foreground">
           A question, a problem with an order, a mistake on a page: send it here. We typically
           respond within 1-2 business days.

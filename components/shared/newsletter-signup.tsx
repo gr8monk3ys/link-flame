@@ -14,7 +14,7 @@ interface NewsletterSignupProps {
 }
 
 export function NewsletterSignup({
-  title = "News from the shop",
+  title = "News from Link Flame",
   description = "We write when a new guide or a checked swap is ready. There is no fixed schedule, and every email has an unsubscribe link.",
   className = "",
 }: NewsletterSignupProps) {

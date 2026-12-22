@@ -23,7 +23,7 @@ export default function SearchError({ error, reset }: { error: Error & { digest?
         </p>
         <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-3">
           <Button size="lg" onClick={() => reset()}>Try again</Button>
-          <Link href="/products" className="link tap font-bold">See the guides instead</Link>
+          <Link href="/guides" className="link tap font-bold">See the guides instead</Link>
         </div>
       </div>
     </div>

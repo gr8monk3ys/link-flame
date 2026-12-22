@@ -122,14 +122,14 @@ export default function ZeroWastePage() {
       <section aria-labelledby="next-heading" className="py-12 lg:py-16">
         <h2 id="next-heading">Room by room, on paper</h2>
         <p className="mt-3! max-w-[60ch] text-lg text-muted-foreground">
-          Our PDF guides take one room at a time. There are also longer articles{" "}
+          Our free PDF guides take one room at a time. There are also longer articles{" "}
           <Link href="/blogs/categories/zero-waste" className="link font-bold text-foreground">
             on the blog
           </Link>
           .
         </p>
         <Button asChild variant="outline" size="lg" className="mt-6">
-          <Link href="/products">See the guides</Link>
+          <Link href="/guides">See the guides</Link>
         </Button>
       </section>
     </>

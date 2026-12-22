@@ -81,7 +81,7 @@ export function WelcomeBonusNotification() {
               You have earned <span className="font-bold text-success">{bonusPoints} bonus points</span> for joining our community!
             </p>
             <p className="mt-1 text-xs text-muted-foreground">
-              Use your points for discounts on eco-friendly products.
+              They take money off an order once the shop has products to sell.
             </p>
 
             <div className="mt-3 flex gap-2">

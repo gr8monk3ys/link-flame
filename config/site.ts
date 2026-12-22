@@ -7,10 +7,10 @@ const baseUrl = getBaseUrl()
 
 export const siteConfig = {
   name: "Link Flame",
-  description: "Practical guides for wasting less at home, and a few things we make ourselves.",
+  description: "Free guides for wasting less at home, and other brands' reusables, checked.",
   url: baseUrl,
   mainNav: [
-    { title: "Guides", href: "/products" },
+    { title: "Free guides", href: "/guides" },
     { title: "Checked swaps", href: "/swaps" },
     { title: "Find your swap", href: "/quiz" },
     {
@@ -44,7 +44,7 @@ export const siteConfig = {
         {
           title: "The blog",
           href: "/blogs",
-          description: "Longer reads and news from the shop",
+          description: "Longer reads and news",
         },
       ],
     },

@@ -3,7 +3,7 @@ import { getBaseUrl } from "@/lib/url"
 
 /**
  * schema.org JSON-LD for the home page, read by search engines and AI answer
- * engines. Facts only: no ratings, counts or awards the shop cannot show.
+ * engines. Facts only: no ratings, counts or awards the site cannot show.
  * The Person @id is shared with Lorenzo's other sites so engines see one maker.
  */
 export const PERSON_ID = "https://lscaturchio.xyz/#person"
@@ -21,7 +21,7 @@ export function homeJsonLd() {
         publisher: { "@id": `${url}#store` },
       },
       {
-        "@type": "OnlineStore",
+        "@type": "Organization",
         "@id": `${url}#store`,
         name: siteConfig.name,
         description: siteConfig.description,

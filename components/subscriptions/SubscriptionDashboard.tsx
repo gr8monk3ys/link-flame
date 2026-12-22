@@ -147,11 +147,11 @@ export function SubscriptionDashboard() {
           className="mt-6"
           action={
             <Button asChild size="lg">
-              <Link href="/products">See the guides</Link>
+              <Link href="/guides">See the guides</Link>
             </Button>
           }
         >
-          You have no subscriptions. A guide is a one-time purchase, so you pay once and keep it.
+          You have no subscriptions, and nothing here needs one. The guides are free.
         </Notice>
       ) : (
         <p className="text-lg">No subscriptions with that status.</p>

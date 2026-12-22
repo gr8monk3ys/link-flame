@@ -76,9 +76,9 @@ export default function CheckoutPage() {
       ) : items.length === 0 ? (
         <div className="mt-5">
           <h2 className="text-card-title">Your cart is empty</h2>
-          <p className="mt-3 text-lg text-muted-foreground">Add a guide first, then come back here to pay.</p>
+          <p className="mt-3 text-lg text-muted-foreground">There is nothing to pay for: the guides are free downloads.</p>
           <Button asChild size="lg" className="mt-6">
-            <Link href="/products">See the guides</Link>
+            <Link href="/guides">See the guides</Link>
           </Button>
         </div>
       ) : (

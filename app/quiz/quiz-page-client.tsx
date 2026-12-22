@@ -244,6 +244,7 @@ export function QuizPageClient() {
         <QuizResults
           visibleId={results.visibleId}
           products={results.products}
+          area={typeof answers.q1 === 'string' ? answers.q1 : undefined}
           onRetakeQuiz={handleRetakeQuiz}
         />
       )}

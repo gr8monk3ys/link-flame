@@ -2,6 +2,7 @@ import { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { prisma } from '@/lib/prisma';
 import { QuizResults } from '@/components/quiz/QuizResults';
+import { forSaleWhere } from '@/lib/fulfillment';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { cache } from 'react';
@@ -61,6 +62,7 @@ export default async function QuizResultsPage({ params }: QuizResultsPageProps) 
   // Fetch recommended products
   const products = await prisma.product.findMany({
     where: {
+      ...forSaleWhere(),
       id: { in: recommendedProductIds },
     },
     select: {
@@ -75,6 +77,8 @@ export default async function QuizResultsPage({ params }: QuizResultsPageProps) 
     },
   });
 
+  const { q1 } = JSON.parse(result.responses) as Record<string, unknown>;
+
   // Sort products to match the original recommendation order
   const orderedProducts = recommendedProductIds
     .map((pid) => products.find((p) => p.id === pid))
@@ -87,7 +91,7 @@ export default async function QuizResultsPage({ params }: QuizResultsPageProps) 
 
   return (
     <div className="mx-auto w-full max-w-3xl pb-20 pt-4 sm:pt-10">
-      <QuizResults visibleId={id} products={orderedProducts} showShareButton={true} />
+      <QuizResults visibleId={id} products={orderedProducts} area={typeof q1 === 'string' ? q1 : undefined} showShareButton={true} />
       <Button asChild size="lg" className="mt-10">
         <Link href="/quiz">Take the quiz yourself</Link>
       </Button>

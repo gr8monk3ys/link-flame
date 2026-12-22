@@ -2,10 +2,11 @@ import Link from "next/link";
 
 import { Matchbox } from "@/components/matchbox/Matchbox";
 import { Button } from "@/components/ui/button";
+import { GUIDES } from "@/config/guides";
 import { SWAPS } from "@/config/swaps";
 
 /**
- * The open box: what the shop is, what is in it, and the two ways in. All
+ * The open box: what the site is, what is in it, and the two ways in. All
  * type and drawing, so the largest thing on the page arrives with the HTML.
  */
 export default function HeroSection() {
@@ -17,13 +18,13 @@ export default function HeroSection() {
             One swap at a time.
           </h1>
           <p className="mt-6 max-w-[34rem] text-xl leading-normal">
-            Short PDF guides that help you find what your home throws away most,
+            Free PDF guides that help you find what your home throws away most,
             and replace it with something that lasts. Plus {SWAPS.length} reusables
             from other brands, checked: what is proven, and what is not.
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
             <Button asChild size="lg">
-              <Link href="/products">See the guides, from $7</Link>
+              <Link href="/guides">Get the free guides</Link>
             </Button>
             <Button asChild size="lg" variant="outline">
               <Link href="/swaps">See the checked swaps</Link>
@@ -35,7 +36,7 @@ export default function HeroSection() {
           art="match"
           tone="red"
           title="Safety swaps"
-          bottom={`Contents: 4 guides, ${SWAPS.length} checked swaps`}
+          bottom={`Contents: ${GUIDES.length + 1} free guides, ${SWAPS.length} checked swaps`}
           open={27}
         />
       </div>
