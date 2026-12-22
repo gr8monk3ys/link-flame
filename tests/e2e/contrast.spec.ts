@@ -17,6 +17,7 @@ const PAGES = [
   '/',
   '/products',
   '/guides',
+  '/guides/the-one-swap-kitchen',
   '/blogs',
   '/brands',
   '/cart',
