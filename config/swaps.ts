@@ -301,10 +301,10 @@ export const SWAPS: readonly Swap[] = [
     product: "Sandwich 2-Pack",
     category: "Food packaging",
     replaces: "Single-use plastic sandwich and snack bags",
-    price: "$20.24",
+    price: "$16.19",
     priceNote:
-      "Shown as a sale price against a regular price of $26.99. A sold-out notice was also on the page, so stock was unclear.",
-    checkedOn: CHECKED_ON,
+      "Shown as a sale price against a regular price of $26.99. A low-stock notice was also on the page, so stock was unclear.",
+    checkedOn: "2026-12-22",
     url: STASHER,
     materials:
       "Food-grade platinum silicone. The brand says it is free of lead, latex, BPA, BPS and phthalates.",
