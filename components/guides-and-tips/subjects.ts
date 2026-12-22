@@ -39,14 +39,14 @@ const swapsLink = (category: SwapCategory, note: string): SubjectLink => ({
 })
 
 const GUIDES: SubjectLink = {
-  href: "/products",
+  href: "/guides",
   label: "Our PDF guides",
-  note: "The guides we write and sell. You download them the moment you pay.",
+  note: "The guides we write ourselves. All of them are free to download.",
 }
 const FREE_COUNT: SubjectLink = {
   href: "/free-guide",
   label: "The First Count",
-  note: "A free tally sheet that shows what your household throws away most.",
+  note: "A one-day tally sheet that shows what your household throws away most.",
 }
 const FOOTPRINT: SubjectLink = {
   href: "/guides-and-tips/green-home#carbon-calculator",

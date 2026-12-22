@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button"
 
 const ELSEWHERE = [
   { href: "/swaps", label: "Checked swaps" },
-  { href: "/free-guide", label: "The free guide" },
+  { href: "/free-guide", label: "The one-day count" },
   { href: "/blogs", label: "The blog" },
   { href: "/contact", label: "Tell us about a broken link" },
 ] as const
@@ -17,7 +17,7 @@ export default function NotFound() {
         It may have moved, or the link may have a typo in it.
       </p>
       <Button asChild size="lg" className="mt-7">
-        <Link href="/products">See the guides</Link>
+        <Link href="/guides">See the guides</Link>
       </Button>
       <ul className="mt-8 flex flex-wrap gap-x-7 gap-y-1 border-t border-border pt-5">
         {ELSEWHERE.map((link) => (

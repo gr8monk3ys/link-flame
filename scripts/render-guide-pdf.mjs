@@ -13,8 +13,8 @@
  *   > **Label:** text  callout
  *   GFM tables         worksheets; blank cells become write-in boxes
  *
- * The manuscripts themselves are paid products and are NOT kept in this
- * public repository.
+ * The guides are given away: render them with --free. The manuscripts live in
+ * the private products repository.
  */
 import { readFileSync, writeFileSync } from "node:fs";
 import { resolve, dirname } from "node:path";

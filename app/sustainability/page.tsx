@@ -22,23 +22,23 @@ export const metadata: Metadata = {
 // is what does not yet.
 const TODAY = [
   {
-    title: "Everything we sell is a download",
-    body: "Our three guides and the Swap Starter Set are PDFs. Nothing is packed, shipped or stored for them.",
+    title: "Our guides are free downloads",
+    body: "All of them are PDFs. Nothing is packed, shipped or stored for them.",
   },
   {
     title: "There is no stock",
-    body: "We sell nothing physical, so nothing sits in a warehouse or goes unsold.",
+    body: "We sell nothing today, so nothing sits in a warehouse or goes unsold.",
   },
   {
-    title: "We sell only our own work",
-    body: "We write the guides, and we do not resell other brands. The checked swap pages link to other shops, and any paid link is marked next to it.",
+    title: "Paid links are marked",
+    body: "The checked swap pages link to other shops, and any paid link is marked next to it. None is paid today.",
   },
 ];
 
 const NOT_YET = [
   {
     title: "Giving 1% of sales",
-    body: "We want to join 1% for the Planet once the shop has revenue to give. We are not a member, and we have not given anything yet.",
+    body: "We want to join 1% for the Planet once we have revenue to give. We are not a member, and we have not given anything yet.",
   },
   {
     title: "Certifications",
@@ -87,7 +87,7 @@ export default function SustainabilityPage() {
     <div className="pb-20">
       <h1 className="max-w-4xl">What we do, and what we do not do yet</h1>
       <p className="mt-5 max-w-2xl text-lg text-muted-foreground">
-        Link Flame is a new, small shop. A page like this is usually one long promise, so we
+        Link Flame is new and small. A page like this is usually one long promise, so we
         split it in two. One half is true today. The other half is not.
       </p>
 
@@ -98,7 +98,7 @@ export default function SustainabilityPage() {
 
       <div className="mt-12 flex flex-wrap items-center gap-x-7 gap-y-4">
         <Button asChild size="lg">
-          <Link href="/products">See the guides</Link>
+          <Link href="/guides">See the guides</Link>
         </Button>
         <Link href="/impact" className="link tap font-bold">
           How we count impact

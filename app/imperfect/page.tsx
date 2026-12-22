@@ -128,10 +128,10 @@ export default function ImperfectPage() {
       <StatusPage title="Perfectly imperfect, and empty" tone="teal">
         <p className="mt-4 max-w-xl text-lg text-muted-foreground">
           This shelf is for things with a dent, a misprint or a short date, sold for less. There is
-          nothing on it, because everything we sell today is a PDF, and a PDF does not dent.
+          nothing on it right now.
         </p>
         <Button asChild size="lg" className="mt-7">
-          <Link href="/products">See the guides</Link>
+          <Link href="/products">See the shop</Link>
         </Button>
       </StatusPage>
     );

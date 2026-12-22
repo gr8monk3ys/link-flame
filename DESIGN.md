@@ -32,8 +32,7 @@ rounded:
 
 ## The idea
 
-The shop is called Link Flame and it sells small PDF guides that start one
-change each. So a guide is a box of matches. Matchbox labels are the source:
+Link Flame gives away small PDF guides that start one change each. So a guide is a box of matches. Matchbox labels are the source:
 cheap two-ink printing, one bold picture, fat lettering, a keyline just inside
 the edge, a rough brown striker down one side. They were made to be recognised
 across a counter, and they were funny more often than they were tasteful.

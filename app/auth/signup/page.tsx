@@ -149,7 +149,7 @@ export default function SignUpPage() {
         <Button type="submit" size="lg" className="w-full" disabled={loading}>
           {loading ? "Creating account…" : "Create account"}
         </Button>
-        <p className="text-muted-foreground">You get 200 points for signing up. They take $2 off an order.</p>
+        <p className="text-muted-foreground">An account keeps your saved items in one place. The guides are free without one.</p>
       </form>
       <p className="mt-5!">
         Already have an account?{" "}

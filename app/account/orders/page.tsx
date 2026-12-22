@@ -102,7 +102,7 @@ export default function OrdersPage() {
             className="mt-6"
             action={
               <Button asChild size="lg">
-                <Link href="/products">See the guides</Link>
+                <Link href="/guides">See the guides</Link>
               </Button>
             }
           >

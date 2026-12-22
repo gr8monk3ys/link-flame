@@ -2,6 +2,7 @@ import NextAuth from 'next-auth'
 import authConfig from '@/auth.config'
 import { NextResponse } from 'next/server'
 import { buildCspHeader, routeUsesNonce } from '@/lib/csp'
+import { guideRedirect } from '@/config/guides'
 import { shopifyRedirect, shopifyStoreUrl } from '@/lib/shopify'
 
 const { auth } = NextAuth(authConfig)
@@ -32,9 +33,9 @@ export const proxy = auth((req) => {
 
   const requestId = req.headers.get('x-request-id') || generateRequestId()
 
-  const shopify = shopifyRedirect(pathname, shopifyStoreUrl())
-  if (shopify) {
-    const response = NextResponse.redirect(shopify, 308)
+  const moved = guideRedirect(pathname) ?? shopifyRedirect(pathname, shopifyStoreUrl())
+  if (moved) {
+    const response = NextResponse.redirect(new URL(moved, req.url), 308)
     response.headers.set('x-request-id', requestId)
     return response
   }

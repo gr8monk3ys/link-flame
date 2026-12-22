@@ -92,10 +92,10 @@ describe('metadata', () => {
 })
 
 describe('structured data', () => {
-  it('describes the shop and credits its maker by the shared @id', () => {
+  it('describes the publisher and credits its maker by the shared @id', () => {
     const graph = homeJsonLd()['@graph'] as Array<Record<string, unknown>>
     const byType = (type: string) => graph.find((node) => node['@type'] === type)
-    expect(byType('OnlineStore')).toMatchObject({
+    expect(byType('Organization')).toMatchObject({
       name: 'Link Flame',
       url: `${getBaseUrl()}/`,
       founder: { '@id': PERSON_ID },

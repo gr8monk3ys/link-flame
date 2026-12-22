@@ -125,11 +125,11 @@ export function SearchSuggestions({
             <p className="mt-1 text-xs text-muted-foreground">
               Try different keywords or browse our{' '}
               <Link
-                href="/collections"
+                href="/swaps"
                 className="text-primary hover:underline"
                 onClick={onResultSelect}
               >
-                collections
+                checked swaps
               </Link>
             </p>
           </div>

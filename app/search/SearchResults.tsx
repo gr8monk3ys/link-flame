@@ -6,6 +6,7 @@ import { postLabel } from '@/components/blogs/post-label'
 import { SWAP_LABELS, swapCategoryId } from '@/components/matchbox/labels'
 import { SmallLabel } from '@/components/matchbox/Matchbox'
 import { ProductThumb } from '@/components/matchbox/ProductThumb'
+import { GUIDES } from '@/config/guides'
 import { SWAPS } from '@/config/swaps'
 import { forSaleWhere } from '@/lib/fulfillment'
 import { prisma } from '@/lib/prisma'
@@ -137,7 +138,11 @@ export async function SearchResults({ query }: SearchResultsProps) {
     `${swap.brand} ${swap.product} ${swap.category} ${swap.replaces}`.toLowerCase().includes(term)
   )
 
-  if (products.length + categories.length + blogPosts.length + swaps.length === 0) {
+  const guides = GUIDES.filter((guide) =>
+    `${guide.title} ${guide.subtitle} ${guide.inside.join(' ')} guide`.toLowerCase().includes(term)
+  )
+
+  if (guides.length + products.length + categories.length + blogPosts.length + swaps.length === 0) {
     return (
       <div role="status" className="grid items-start gap-6 py-10 sm:grid-cols-[10rem_1fr] sm:gap-12 lg:py-14">
         <SmallLabel art="burnt" tone="red" className="w-28 sm:w-full" />
@@ -155,6 +160,21 @@ export async function SearchResults({ query }: SearchResultsProps) {
 
   return (
     <div>
+      {guides.length > 0 && (
+        <Group id="results-guides" title="Free guides" note={plural(guides.length, 'PDF', 'PDFs')}>
+          {guides.map((guide) => (
+            <Row
+              key={guide.slug}
+              href={`/guides#${guide.slug}`}
+              art={<ProductThumb title={guide.title} className="w-full" />}
+              title={guide.title}
+              line={guide.subtitle}
+              aside="Free"
+            />
+          ))}
+        </Group>
+      )}
+
       {products.length > 0 && (
         <Group id="results-products" title="In the shop" note={plural(products.length, 'item', 'items')}>
           {products.map((product) => {

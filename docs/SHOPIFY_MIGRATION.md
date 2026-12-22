@@ -4,13 +4,15 @@ Decided 2026-12-10 by the owner: **Shopify sells; this site keeps the content.**
 
 Why: a small dropshipping catalogue is mostly store operations (checkout, sales tax, shipping rules, refunds, Printful, file delivery). Shopify does each of those out of the box. Here each is custom code that still needs live keys, two webhooks and a tax setup before the first sale.
 
+**Changed 2026-12-22 by the owner: the guides are free and stay on this site.** They download from `/guides` (`config/guides.ts`), so do not create or publish them on Shopify, and skip the steps below about guides and Digital Downloads. Shopify is only for physical products, if there are any.
+
 ## The switch
 
 One environment variable, `NEXT_PUBLIC_SHOPIFY_STORE_URL` (for example `https://shop.link-flame.lscaturchio.xyz`). While it is unset, nothing changes. Once it is set in Vercel and the site is redeployed:
 
 | Old path | Goes to (308) |
 |---|---|
-| `/products/<live id>` (the four guides) | `<store>/products/<handle>` |
+| `/products/<live id>` (the four guides) | `/guides` on this site, with or without a store |
 | any other `/products/...`, `/products`, `/collections/...`, `/bundles`, `/imperfect`, `/gift-cards`, `/wishlists` | `<store>/collections/all` |
 | `/cart`, `/checkout` | `<store>/cart` |
 | `/order-confirmation`, `/account/orders/...` | `<store>/account` |
@@ -25,10 +27,6 @@ Shopify product handles must match `shopifyHandle(title)`: the title in lower ca
 
 | Product | Handle |
 |---|---|
-| The Waste Audit Workbook | `the-waste-audit-workbook` |
-| The One-Swap Kitchen | `the-one-swap-kitchen` |
-| The Plastic-Free Bathroom Field Guide | `the-plastic-free-bathroom-field-guide` |
-| The Swap Starter Set | `the-swap-starter-set` |
 | Measured, Not Promised Tote | `measured-not-promised-tote` |
 | One Swap at a Time Tee | `one-swap-at-a-time-tee` |
 

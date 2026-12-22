@@ -16,13 +16,7 @@ describe('shopifyHandle', () => {
 describe('shopifyRedirect', () => {
   it('does nothing while no store is set', () => {
     expect(shopifyRedirect('/cart', undefined)).toBeNull()
-    expect(shopifyRedirect('/products/cmwa6r1ah0000ax2g2kugf9ct', '')).toBeNull()
-  })
-
-  it('sends a live product page to the same product on Shopify', () => {
-    expect(shopifyRedirect('/products/cmwa6r1ah0000ax2g2kugf9ct', STORE)).toBe(
-      `${STORE}/products/the-waste-audit-workbook`,
-    )
+    expect(shopifyRedirect('/products/a-stocked-product', '')).toBeNull()
   })
 
   it('sends an unknown product and the shop listings to the full catalogue', () => {
@@ -67,7 +61,7 @@ describe('sitemap after the move', () => {
     vi.doMock('@/lib/prisma', () => ({
       prisma: {
         blogPost: { findMany: async () => [{ slug: 'a-post', publishedAt: new Date() }] },
-        product: { findMany: async () => [{ id: 'cmwa6r1ah0000ax2g2kugf9ct', updatedAt: new Date() }] },
+        product: { findMany: async () => [{ id: 'a-stocked-product', updatedAt: new Date() }] },
       },
     }))
     vi.stubEnv('NEXT_PUBLIC_SHOPIFY_STORE_URL', STORE)

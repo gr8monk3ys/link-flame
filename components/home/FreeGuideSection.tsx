@@ -4,7 +4,6 @@ import { LabelArt } from "@/components/matchbox/LabelArt";
 import { Button } from "@/components/ui/button";
 import { FREE_GUIDE } from "@/config/free-guide";
 
-// The one thing a new visitor can take without paying.
 export default function FreeGuideSection() {
   return (
     <section
@@ -15,12 +14,12 @@ export default function FreeGuideSection() {
       <div>
         <h2 id="free-guide-heading">Count before you buy</h2>
         <p className="mt-4 max-w-xl text-lg text-muted-foreground">
-          {FREE_GUIDE.title} is a free {FREE_GUIDE.pages}-page PDF with a one-day tally sheet.
+          The shortest of the free guides is {FREE_GUIDE.title}: {FREE_GUIDE.pages} pages and a one-day tally sheet.
           Make a mark each time something goes in the trash. By evening you know which swap is
           worth making first.
         </p>
         <Button asChild variant="outline" size="lg" className="mt-7">
-          <Link href="/free-guide">Get the free guide</Link>
+          <Link href="/free-guide">See the one-day guide</Link>
         </Button>
       </div>
     </section>

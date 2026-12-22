@@ -39,16 +39,13 @@ export async function FeaturedProducts() {
   }
 
   return (
-    <section aria-labelledby="guides-heading" className="py-16 lg:py-24">
+    <section aria-labelledby="shop-heading" className="py-16 lg:py-24">
       <div className="mb-10 flex flex-wrap items-end justify-between gap-x-10 gap-y-4">
         <div>
-          <h2 id="guides-heading">Our guides</h2>
-          <p className="mt-3 max-w-xl text-lg text-muted-foreground">
-            PDFs we write ourselves. Buy one, download it straight away, and keep it.
-          </p>
+          <h2 id="shop-heading">In the shop</h2>
         </div>
         <Button asChild variant="outline">
-          <Link href="/products">All guides</Link>
+          <Link href="/products">All products</Link>
         </Button>
       </div>
 
@@ -58,7 +55,7 @@ export async function FeaturedProducts() {
           return (
             <li key={product.id}>
               <Link href={`/products/${product.id}`} className="group block">
-                <Matchbox {...label} title={labelTitle(product.title)} bottom="PDF guide" peek />
+                <Matchbox {...label} title={labelTitle(product.title)} peek />
                 <span className="mt-4 flex items-start justify-between gap-4">
                   <h3 className="underline-offset-4 group-hover:underline">{product.title}</h3>
                   <span data-voice="display" className="font-display text-[1.625rem] leading-none text-primary">

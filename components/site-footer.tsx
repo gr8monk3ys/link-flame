@@ -13,11 +13,11 @@ interface SiteFooterProps {
 
 const COLUMNS = [
   {
-    title: "Shop",
+    title: "Start here",
     links: [
-      { href: "/products", label: "Guides" },
+      { href: "/guides", label: "Free guides" },
       { href: "/swaps", label: "Checked swaps" },
-      { href: "/free-guide", label: "Free guide" },
+      { href: "/free-guide", label: "The one-day count" },
       { href: "/quiz", label: "Find your swap" },
       { href: "/account/orders", label: "Your orders" },
     ],
