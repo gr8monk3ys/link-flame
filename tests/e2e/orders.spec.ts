@@ -81,7 +81,7 @@ test.describe('Order Management', () => {
       await page.waitForLoadState('domcontentloaded')
 
       // Should show link to browse products
-      const browseLink = page.locator('a[href*="/collections"], a[href*="/products"]')
+      const browseLink = page.locator('main a[href*="/collections"], main a[href*="/products"], main a[href*="/guides"]')
       const hasBrowseLink = await browseLink
         .first()
         .isVisible({ timeout: 3000 })

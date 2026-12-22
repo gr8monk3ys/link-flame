@@ -1,0 +1,8 @@
+{
+  "eslint-disable": 2,
+  "noqa": 0,
+  "only-skip": 3,
+  "ts-ignore": 3,
+  "type-ignore": 0,
+  "uncited-todo": 0
+}

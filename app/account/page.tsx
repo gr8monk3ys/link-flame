@@ -124,15 +124,15 @@ export default function AccountPage() {
             <Notice
               as="h2"
               art="bag"
-              title="No guides yet"
+              title="No orders yet"
               className="mt-6"
               action={
                 <Button asChild size="lg">
-                  <Link href="/products">See the guides</Link>
+                  <Link href="/guides">See the guides</Link>
                 </Button>
               }
             >
-              When you buy one, its download will be right here.
+              The guides are free now, so you can download them without an order.
             </Notice>
           ) : null}
         </>

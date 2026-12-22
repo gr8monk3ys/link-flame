@@ -176,11 +176,11 @@ export default function CartPageClient() {
           <div>
             <h1>Your cart is empty</h1>
             <p className="mt-4 max-w-md text-lg text-muted-foreground">
-              Guides start at $7. Not sure which one? The quiz takes two minutes.
+              The guides are free, so they download without a cart. Not sure which one? The quiz takes two minutes.
             </p>
             <div className="mt-7 flex flex-wrap gap-3">
               <Button asChild size="lg">
-                <Link href="/products">See the guides</Link>
+                <Link href="/guides">See the guides</Link>
               </Button>
               <Button asChild size="lg" variant="outline">
                 <Link href="/quiz">Take the quiz</Link>

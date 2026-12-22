@@ -1,10 +1,11 @@
 # Link Flame
 
-> Link Flame publishes practical guides for wasting less at home: printable PDF guides it makes itself, a free one-day tally sheet, and checked swap pages that say what is proven, and what is not, about other brands' reusable products.
+> Link Flame publishes free, practical guides for wasting less at home: printable PDF guides it makes itself, a one-day tally sheet, and checked swap pages that say what is proven, and what is not, about other brands' reusable products.
 
 ## What it is
 
-- A small shop of its own printable PDF guides for cutting single-use waste at home.
+- Free printable PDF guides for cutting single-use waste at home: The Waste Audit Workbook, The One-Swap Kitchen and The Plastic-Free Bathroom Field Guide. No price and no sign-up.
+- On each guide's page, products from other brands with independent tests linked and drawbacks listed. Link Flame has not tested them.
 - "The First Count": a free one-day tally sheet (PDF) for seeing what a household throws away.
 - Checked swaps: pages on other brands' reusables, each with what the evidence supports and what it does not.
 - A blog and guides on green home, zero waste, eco fashion and beauty, and sustainable travel.
@@ -16,8 +17,8 @@ People who want to waste less at home and want plain, checked information rather
 ## Links
 
 - [Home](https://link-flame.lscaturchio.xyz/)
-- [Products](https://link-flame.lscaturchio.xyz/products)
-- [Free guide](https://link-flame.lscaturchio.xyz/free-guide)
+- [Free PDF guides](https://link-flame.lscaturchio.xyz/guides)
+- [One-day count](https://link-flame.lscaturchio.xyz/free-guide)
 - [Checked swaps](https://link-flame.lscaturchio.xyz/swaps)
 - [Blog](https://link-flame.lscaturchio.xyz/blogs)
 - [Guides and tips](https://link-flame.lscaturchio.xyz/guides-and-tips)

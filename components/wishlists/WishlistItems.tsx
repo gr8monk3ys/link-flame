@@ -110,11 +110,11 @@ export function WishlistItems({
         title="Nothing saved here yet"
         action={
           <Button asChild size="lg">
-            <Link href="/products">See the guides</Link>
+            <Link href="/guides">See the guides</Link>
           </Button>
         }
       >
-        Save something from the shop and it will wait here for you.
+        Things you save will wait here for you.
       </Notice>
     );
   }

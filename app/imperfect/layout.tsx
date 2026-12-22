@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
+import { redirectWhenNothingForSale } from '@/lib/store-closed';
 
 // The page is a client component, so its metadata lives here.
 export const metadata: Metadata = {
@@ -8,6 +9,9 @@ export const metadata: Metadata = {
   alternates: { canonical: '/imperfect' },
 };
 
-export default function ImperfectLayout({ children }: { children: ReactNode }) {
+export const dynamic = 'force-dynamic';
+
+export default async function ImperfectLayout({ children }: { children: ReactNode }) {
+  await redirectWhenNothingForSale();
   return children;
 }

@@ -21,8 +21,7 @@ export const PRE_PAINT_SCRIPT = `try{if(localStorage.getItem(${JSON.stringify(
 )})}catch(e){}`;
 
 /**
- * Two store facts on a teal strip. A phone has room for one line, so it gets
- * the first and the other waits for a wider screen.
+ * One fact on a teal strip.
  */
 export function AnnouncementBar({ className }: { className?: string }) {
   // The bar is in the server HTML. It used to start `dismissed` and appear
@@ -62,15 +61,12 @@ export function AnnouncementBar({ className }: { className?: string }) {
         data-announcement-bar=""
         className={cn("tone-teal", className)}
         role="region"
-        aria-label="Store announcement"
+        aria-label="Announcement"
       >
         <div className="container flex items-center justify-between gap-3 px-4 py-1 sm:px-6 lg:px-8">
-          <div className="flex flex-wrap items-center gap-x-8 text-sm font-semibold">
-            <span>Guides download the moment you pay</span>
-            <Link href="/account/loyalty" className="link tap hidden md:inline-flex">
-              Members earn points on every order
-            </Link>
-          </div>
+          <Link href="/guides" className="link tap text-sm font-semibold">
+            Every guide is a free download
+          </Link>
 
           <button
             type="button"

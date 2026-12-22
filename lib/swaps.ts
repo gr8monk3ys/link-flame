@@ -1,6 +1,7 @@
 /**
  * Helpers for the Checked swaps pages. The data lives in `config/swaps.ts`.
  */
+import { AFFILIATE_LINKS } from "@/config/affiliate-links"
 import { SWAP_CATEGORIES, SWAPS, type Swap, type SwapCategory } from "@/config/swaps"
 
 const MONTHS = [
@@ -39,33 +40,39 @@ export interface SwapLink {
   rel: string
 }
 
+type Linked = Pick<Swap, "slug" | "url">
+type AffiliateLinks = Readonly<Record<string, string>>
+
+export const PAID_LINK_DISCLOSURE =
+  "This is a paid link. We earn a commission if you buy through it. The price you pay is the same."
+
 /**
- * The outbound link for a swap. A paid link is marked `sponsored` for search
+ * The outbound link for a product. A paid link is marked `sponsored` for search
  * engines, and the page must show the words "paid link" next to it.
  */
-export function swapLink(swap: Pick<Swap, "url" | "affiliateUrl">): SwapLink {
-  if (swap.affiliateUrl) {
-    return { href: swap.affiliateUrl, paid: true, rel: "sponsored nofollow noopener" }
-  }
-  return { href: swap.url, paid: false, rel: "nofollow noopener" }
+export function swapLink(product: Linked, links: AffiliateLinks = AFFILIATE_LINKS): SwapLink {
+  const affiliate = links[product.slug]
+  return affiliate
+    ? { href: affiliate, paid: true, rel: "sponsored nofollow noopener" }
+    : { href: product.url, paid: false, rel: "nofollow noopener" }
 }
 
 /**
  * The disclosure next to the outbound link on one product page. It is built
  * from the data, so it cannot say "not paid" once the link is paid.
  */
-export function swapPageDisclosure(swap: Pick<Swap, "url" | "affiliateUrl">): string {
-  if (swapLink(swap).paid) {
-    return "This is a paid link. We earn a commission if you buy through it. The price you pay is the same."
-  }
-  return "This link is not paid. We earn nothing if you buy."
+export function swapPageDisclosure(swap: Linked, links: AffiliateLinks = AFFILIATE_LINKS): string {
+  return swapLink(swap, links).paid
+    ? PAID_LINK_DISCLOSURE
+    : "This link is not paid. We earn nothing if you buy."
 }
 
 /** The disclosure at the top of the list of all swaps. */
 export function swapIndexDisclosure(
-  swaps: readonly Pick<Swap, "url" | "affiliateUrl">[] = SWAPS
+  swaps: readonly Linked[] = SWAPS,
+  links: AffiliateLinks = AFFILIATE_LINKS
 ): string {
-  if (swaps.some((swap) => swapLink(swap).paid)) {
+  if (swaps.some((swap) => swapLink(swap, links).paid)) {
     return "Rows marked “paid link” lead to a page where the link to the brand pays us a commission if you buy. The price you pay is the same. The other links pay us nothing."
   }
   return "No link on these pages is paid. We earn nothing if you buy."

@@ -5,23 +5,17 @@ import { SmallLabel } from "@/components/matchbox/Matchbox";
 import { NewsletterSignup } from "@/components/shared/newsletter-signup";
 import { Button } from "@/components/ui/button";
 import { FREE_GUIDE } from "@/config/free-guide";
-import { LOYALTY_CONFIG } from "@/lib/loyalty";
-import { formatPrice } from "@/lib/utils";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/community/join" },
   title: "Join the Community",
   description:
-    "Two ways to join Link Flame: an email when a new guide or checked swap is ready, and an account that earns points on orders.",
+    "Two ways to join Link Flame: an email when a new guide or checked swap is ready, and an account that keeps your saved items.",
 };
 
-const { signupBonus, pointsPerDollar, pointsPerDollarDiscount } = LOYALTY_CONFIG;
-
 const ACCOUNT = [
-  `${signupBonus} points for signing up, worth ${formatPrice(signupBonus / pointsPerDollarDiscount)} off`,
-  `${pointsPerDollar} point for each $1 you spend, and ${pointsPerDollarDiscount} points take $1 off`,
-  "Your orders and downloads in one place",
   "A list of saved items",
+  "Any past orders and their downloads in one place",
 ];
 
 export default function JoinCommunityPage() {
@@ -31,8 +25,8 @@ export default function JoinCommunityPage() {
         <div>
           <h1>Join by email, or with an account</h1>
           <p className="mt-5 max-w-xl text-lg text-muted-foreground">
-            There is no forum and nothing to pay. There is a mailing list, and there are accounts
-            that earn points. Take either one, or both.
+            There is no forum and nothing to pay. There is a mailing list, and there are accounts.
+            Take either one, or both. The guides need neither.
           </p>
         </div>
         <SmallLabel art="together" tone="yellow" className="hidden sm:block" />
@@ -51,11 +45,11 @@ export default function JoinCommunityPage() {
             className="mt-8 max-w-lg"
           />
           <p className="mt-8">
-            Want {FREE_GUIDE.title}, our free guide, as well?{" "}
+            Want {FREE_GUIDE.title}, our one-day guide, as well? It is{" "}
             <Link href="/free-guide" className="link font-bold">
-              Sign up on its page
-            </Link>{" "}
-            and download it straight away.
+              on its own page
+            </Link>
+            .
           </p>
         </section>
 

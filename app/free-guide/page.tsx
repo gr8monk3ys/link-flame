@@ -72,6 +72,12 @@ export default function FreeGuidePage() {
               <span className="whitespace-nowrap">{FREE_GUIDE.pages}-page</span> PDF does the opposite: you count for a day, and buy only if the count says to.
             </p>
             <FreeGuideForm />
+            <p className="mt-5!">
+              Rather not sign up?{" "}
+              <a href={FREE_GUIDE.href} download={FREE_GUIDE.fileName} className="link tap font-bold">
+                Just download it
+              </a>
+            </p>
           </div>
           <TallySheet />
         </div>
@@ -136,12 +142,11 @@ export default function FreeGuidePage() {
         <div>
           <h2 id="next-heading">Want the full week?</h2>
           <p className="mt-4 max-w-xl text-lg text-muted-foreground">
-            The Waste Audit Workbook is the paid follow-up: seven daily tally sheets, a weekly
-            summary, a ranking worksheet and a page for a second audit 90 days later. You do not need
-            it to use the free guide.
+            The Waste Audit Workbook is the longer version: seven daily tally sheets, a weekly
+            summary, a ranking worksheet and a page for a second audit 90 days later. It is free too.
           </p>
           <Button asChild variant="outline" size="lg" className="mt-6">
-            <Link href="/collections?category=Guides">See the paid guides</Link>
+            <Link href="/guides">See all the guides</Link>
           </Button>
         </div>
       </section>

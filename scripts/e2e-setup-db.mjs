@@ -22,6 +22,9 @@ function run(cmd, args, opts = {}) {
  *
  * This script is intentionally non-destructive:
  * - It does NOT reset the database or wipe user data.
+ * - It ensures at least one product is for sale. The launch catalogue is only
+ *   guides (free, so off sale) and printed items (off sale), and store pages
+ *   redirect to /guides while nothing is for sale (lib/store-closed.ts).
  * - It ensures at least one product is eligible for "Subscribe & Save" so
  *   the UI + API filter tests have stable data to validate.
  *
@@ -49,7 +52,7 @@ async function main() {
   const sql = `
 DO $$
 BEGIN
-  IF NOT EXISTS (SELECT 1 FROM "Product") THEN
+  IF NOT EXISTS (SELECT 1 FROM "Product" WHERE "fulfillment" = 'stock') THEN
     INSERT INTO "Product" (
       "id",
       "title",
@@ -62,7 +65,7 @@ BEGIN
       "createdAt",
       "updatedAt"
     ) VALUES (
-      'e2e_product_seed_1',
+      'e2e-product-seed-1',
       'Reusable Bamboo Toothbrush',
       'Seeded product for deterministic E2E runs',
       12.99,

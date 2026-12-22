@@ -7,7 +7,7 @@ export const metadata: Metadata = {
   alternates: { canonical: "/shipping-policy" },
   title: 'Shipping Policy',
   description:
-    'Learn about Link Flame shipping options, delivery times, and and service area for digital guides and printed items.',
+    'Learn about Link Flame shipping options, delivery times, and service area for digital guides and printed items.',
 }
 
 export default function ShippingPolicyPage() {
@@ -17,23 +17,24 @@ export default function ShippingPolicyPage() {
         Shipping Policy
       </h1>
       <p className="mb-8 text-sm text-muted-foreground">
-        Last updated: November 8, 2026
+        Last updated: December 22, 2026
       </p>
 
       <div className="prose prose-lg max-w-none dark:prose-invert">
         <p className="text-muted-foreground">
-          Link Flame sells PDF guides, which download instantly, and two printed
-          items made to order. This policy explains how each is delivered, what
-          it costs, and how long it takes.
+          Link Flame sells nothing right now. Its PDF guides are free downloads,
+          so there is nothing to ship. This policy covers printed items ordered
+          earlier, and applies again if they come back.
         </p>
 
         <h2>Digital Guides</h2>
         <p className="text-muted-foreground">
-          Our PDF guides are delivered instantly. As soon as your payment goes
-          through, your download links appear on the order confirmation page
-          and arrive by email. Each link works for up to 10 downloads. Digital
-          items have no shipping cost, and an order that contains only guides
-          has no shipping charge.
+          Our PDF guides are free to download from the{' '}
+          <Link href="/guides" className="text-primary hover:underline">
+            guides page
+          </Link>
+          . If you paid for a guide earlier, the download links in your order
+          confirmation still work, up to 10 times each.
         </p>
 
         <h2>Printed Items</h2>
