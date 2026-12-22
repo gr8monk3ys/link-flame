@@ -1,154 +1,98 @@
-import { Metadata } from "next"
-import { SustainabilityCalculator } from "@/components/guides-and-tips/sustainability-calculator"
-import { Button } from "@/components/ui/button"
+import type { Metadata } from "next"
 import Link from "next/link"
+
+import { SubjectBand } from "@/components/guides-and-tips/subject-band"
+import { appliances } from "@/components/guides-and-tips/subjects"
+import { Button } from "@/components/ui/button"
 
 export const metadata: Metadata = {
   alternates: { canonical: "/guides-and-tips/best-sustainable-appliances" },
-  title: "Best Eco-Friendly Home Appliances 2026",
+  title: "Choosing Energy-Efficient Home Appliances",
   description:
-    "Compare the most energy-efficient and sustainable home appliances. Expert reviews, environmental impact scores, and buying guide.",
+    "Four checks before you replace an appliance, and what to look for in kitchen, laundry, and heating and cooling machines.",
 }
 
-const categories = [
+const CHECKS = [
   {
-    title: "Kitchen Appliances",
-    description: "Energy-efficient appliances for your cooking needs",
-    features: [
-      "Energy Star certified",
-      "Smart temperature control",
-      "Water-saving features",
-      "Long-lasting materials",
-    ],
+    title: "Read the energy rating",
+    body: "Look for Energy Star certification, and compare the yearly energy use printed for each model.",
   },
   {
-    title: "Laundry Solutions",
-    description: "Water and energy-efficient washing machines and dryers",
-    features: [
-      "High efficiency models",
-      "Cold water washing",
-      "Quick wash cycles",
-      "Heat pump technology",
-    ],
+    title: "Add up the whole cost",
+    body: "Count the purchase price and the estimated yearly running cost together, not the price alone.",
   },
   {
-    title: "HVAC Systems",
-    description: "Smart heating and cooling solutions for your home",
-    features: [
-      "Smart thermostats",
-      "Zone control",
-      "Air quality monitoring",
-      "Energy recovery",
-    ],
+    title: "Buy the right size",
+    body: "Oversized machines waste energy and money. Measure what you wash, cool or cook now.",
   },
-]
+  {
+    title: "Use the controls",
+    body: "Timers and smart features can cut energy use, if you will set them. If you will not, do not pay for them.",
+  },
+] as const
 
-const buyingGuide = [
+const KINDS = [
   {
-    title: "Check Energy Ratings",
-    description:
-      "Look for Energy Star certification and compare annual energy consumption estimates between models.",
+    title: "Kitchen",
+    features: "Energy Star certification, accurate temperature control, a water-saving setting and materials that last.",
   },
   {
-    title: "Consider Lifecycle Costs",
-    description:
-      "Factor in both purchase price and estimated annual operating costs when comparing appliances.",
+    title: "Laundry",
+    features: "High-efficiency models, a cold wash, short cycles and, for dryers, heat pump technology.",
   },
   {
-    title: "Size Matters",
-    description:
-      "Choose appropriately sized appliances for your needs - oversized units waste energy and money.",
+    title: "Heating and cooling",
+    features: "A smart thermostat, separate control for each zone, air quality monitoring and energy recovery.",
   },
-  {
-    title: "Look for Smart Features",
-    description:
-      "Smart appliances can help optimize energy usage and provide better control over consumption.",
-  },
-]
+] as const
 
 export default function SustainableAppliancesPage() {
   return (
-    <div className="space-y-16">
-      {/* Hero Section */}
-      <section className="py-12 text-center sm:py-16">
-        <h1 className="mb-6 text-primary">
-          Best Sustainable Appliances
-        </h1>
-        <p className="mx-auto max-w-2xl text-xl text-muted-foreground">
-          Discover energy-efficient appliances that help reduce your carbon footprint
-          while saving you money on utility bills.
+    <>
+      <SubjectBand subject={appliances} title="Before you buy an appliance">
+        <p className="mt-4! max-w-[45ch] text-lg">
+          If the one you have still works, that is the first thing to weigh up. When it is time,
+          check these four things. We do not sell appliances and have not tested any.
         </p>
+      </SubjectBand>
+
+      <section aria-labelledby="checks-heading" className="py-12 lg:py-16">
+        <h2 id="checks-heading">Four things to check</h2>
+        <ul className="mt-6 grid gap-x-16 border-t-2 border-foreground sm:grid-cols-2">
+          {CHECKS.map((check) => (
+            <li key={check.title} className="border-b border-border py-6">
+              <h3 className="text-3xl">{check.title}</h3>
+              <p className="mt-2! max-w-[48ch] text-lg">{check.body}</p>
+            </li>
+          ))}
+        </ul>
       </section>
 
-      {/* Categories Grid */}
-      <section className="py-12 sm:py-16">
-        <h2 className="mb-12 text-center">Popular Categories</h2>
-        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {categories.map((category, index) => (
-            <div
-              key={index}
-              className="rounded-xl border border-border bg-card p-6 transition-colors duration-200 hover:border-primary/45"
-            >
-              <h3 className="mb-2 font-semibold">{category.title}</h3>
-              <p className="mb-4 text-muted-foreground">{category.description}</p>
-              <div className="space-y-2">
-                {category.features.map((feature, i) => (
-                  <div key={i} className="flex items-center gap-2 text-sm">
-                    <svg aria-hidden="true"
-                      className="size-4 text-primary"
-                      fill="none"
-                      viewBox="0 0 24 24"
-                      stroke="currentColor"
-                    >
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth={2}
-                        d="M5 13l4 4L19 7"
-                      />
-                    </svg>
-                    {feature}
-                  </div>
-                ))}
-              </div>
+      <section
+        aria-labelledby="kinds-heading"
+        className="grid gap-6 pb-12 lg:grid-cols-[1fr_1.7fr] lg:gap-16 lg:pb-16"
+      >
+        <h2 id="kinds-heading">What to look for in each kind</h2>
+        <dl className="divide-y divide-border">
+          {KINDS.map((kind) => (
+            <div key={kind.title} className="gap-6 py-4 first:pt-0 sm:grid sm:grid-cols-[12rem_1fr]">
+              <dt className="text-xl font-bold">{kind.title}</dt>
+              <dd className="text-lg">{kind.features}</dd>
             </div>
           ))}
-        </div>
+        </dl>
       </section>
 
-      {/* Browse Products CTA */}
-      <section className="py-12 text-center sm:py-16">
-        <h2 className="mb-4">Browse Eco-Friendly Products</h2>
-        <p className="mx-auto mb-8 max-w-xl text-muted-foreground">
-          Explore our curated collection of sustainable products, vetted for environmental impact and quality.
+      <section aria-labelledby="next-heading" className="border-t-2 border-foreground py-12 lg:py-16">
+        <h2 id="next-heading">Will it pay for itself?</h2>
+        <p className="mt-3! max-w-[55ch] text-lg text-muted-foreground">
+          The upgrade calculator puts a cost, a yearly saving and a payback time on a new fridge,
+          a thermostat, insulation or a set of bulbs.
         </p>
-        <Button asChild size="lg">
-          <Link href="/collections">View All Products</Link>
+        <Button asChild variant="outline" size="lg" className="mt-6">
+          <Link href="/guides-and-tips/green-home#energy-calculator">Try the upgrade calculator</Link>
         </Button>
       </section>
-
-      {/* Sustainability Calculator */}
-      <section className="py-12 sm:py-16">
-        <h2 className="mb-8 text-center">Calculate Your Impact</h2>
-        <div className="mx-auto max-w-2xl rounded-xl border border-border bg-card p-6">
-          <SustainabilityCalculator />
-        </div>
-      </section>
-
-      {/* Buying Guide */}
-      <section className="rounded-xl bg-muted px-6 py-12 sm:py-16">
-        <div className="mx-auto max-w-3xl">
-          <h2 className="mb-8 text-center">Sustainable Appliance Buying Guide</h2>
-          <div className="space-y-6">
-            {buyingGuide.map((tip, index) => (
-              <div key={index} className="rounded-xl border border-border bg-card p-6">
-                <h3 className="mb-2 font-semibold">{tip.title}</h3>
-                <p className="text-muted-foreground">{tip.description}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-    </div>
+    </>
   )
 }

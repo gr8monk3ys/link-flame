@@ -1,9 +1,12 @@
-import { getPostsByTag, getAllPosts } from "@/lib/blog"
-import { BlogCard } from "@/components/blogs/blog-card"
-import { NewsletterSignup } from "@/components/shared/newsletter-signup"
-import { TagCloud } from "@/components/blogs/tag-cloud"
+import type { Metadata } from "next"
+import Link from "next/link"
+
+import { PostList } from "@/components/blogs/blog-card"
+import { tagName } from "@/components/blogs/post-label"
+import { ShopGuide } from "@/components/blogs/shop-guide"
+import { Button } from "@/components/ui/button"
+import { getAllPosts, getPostsByTag } from "@/lib/blog"
 import { PageProps } from "@/types/next"
-import { Metadata } from "next"
 
 // Render at request time — DB not available during Vercel build
 export const dynamic = 'force-dynamic';
@@ -27,8 +30,8 @@ export async function generateMetadata({
   const decodedTag = decodeURIComponent(tag)
 
   return {
-    title: `#${decodedTag} Tag`,
-    description: `Browse articles tagged with ${decodedTag}`
+    title: `Articles tagged ${tagName(decodedTag)}`,
+    description: `Browse articles tagged with ${tagName(decodedTag)}`
   }
 }
 
@@ -38,47 +41,31 @@ export default async function TagPage({ params }: PageProps<{ tag: string }>) {
   const posts = await getPostsByTag(decodedTag)
 
   return (
-    <div className="container py-10">
-      <div className="mb-8 flex max-w-[980px] flex-col items-start gap-2">
-        <div className="flex items-center gap-2">
-          <h1 className="text-3xl font-extrabold leading-tight tracking-tighter md:text-4xl md:leading-10">
-            #{decodedTag}
-          </h1>
-          <span className="text-lg text-muted-foreground">
-            ({posts.length} {posts.length === 1 ? "article" : "articles"})
-          </span>
-        </div>
-        <p className="max-w-[700px] text-lg text-muted-foreground">
-          Browse our collection of articles about {decodedTag}.
+    <>
+      <header className="border-b-2 border-foreground pb-8 pt-2 lg:pt-6">
+        <Link href="/blogs" className="link tap font-bold">
+          Blog
+        </Link>
+        <h1 className="mt-2">Tagged &ldquo;{tagName(decodedTag)}&rdquo;</h1>
+        <p className="mt-4! text-lg text-muted-foreground">
+          {posts.length} {posts.length === 1 ? "article" : "articles"}
         </p>
-      </div>
+      </header>
 
-      <div className="flex flex-col gap-8 lg:flex-row">
-        {/* Main Content */}
-        <div className="flex-1">
-          {posts.length > 0 ? (
-            <div className="grid gap-6">
-              {posts.map((post) => (
-                <BlogCard key={post.slug} post={post} />
-              ))}
-            </div>
-          ) : (
-            <div className="py-12 text-center">
-              <p className="text-muted-foreground">
-                No articles found for this tag. Check out our other topics below.
-              </p>
-            </div>
-          )}
+      {posts.length > 0 ? (
+        <div className="pb-10">
+          <PostList posts={posts} as="h2" />
         </div>
+      ) : (
+        <div className="py-12">
+          <p className="text-lg">No article carries this tag.</p>
+          <Button asChild size="lg" className="mt-6">
+            <Link href="/blogs">See all articles</Link>
+          </Button>
+        </div>
+      )}
 
-        {/* Sidebar */}
-        <div className="w-full lg:w-[300px]">
-          <div className="sticky top-36 space-y-8">
-            <TagCloud />
-            <NewsletterSignup />
-          </div>
-        </div>
-      </div>
-    </div>
+      <ShopGuide about={decodedTag} />
+    </>
   )
 }

@@ -1,9 +1,9 @@
 'use client';
 
 import { useState, useMemo, useCallback } from 'react';
-import Image from 'next/image';
 import Link from 'next/link';
-import { Trash2, ShoppingCart, MoveRight, MessageSquare, X } from 'lucide-react';
+import { AccountSpinner, Notice } from '@/components/account/AccountParts';
+import { ProductThumb } from '@/components/matchbox/ProductThumb';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -14,7 +14,6 @@ import {
   DialogFooter,
 } from '@/components/ui/dialog';
 import { formatPrice, formatDate } from '@/lib/utils';
-import { cn } from '@/lib/utils';
 
 export interface WishlistItem {
   id: string;
@@ -95,185 +94,124 @@ export function WishlistItems({
     setMoveDialogItem(null);
   }, [moveDialogItem, onMoveTo]);
 
-  const handleSaveNote = useCallback(async () => {
+  const handleSaveNote = useCallback(async (note: string) => {
     if (!noteDialogItem || !onUpdateNote) return;
-    await onUpdateNote(noteDialogItem.id, noteText || null);
+    await onUpdateNote(noteDialogItem.id, note || null);
     setNoteDialogItem(null);
-  }, [noteDialogItem, onUpdateNote, noteText]);
+  }, [noteDialogItem, onUpdateNote]);
 
-  if (isLoading) {
-    return (
-      <div className="space-y-4">
-        {[1, 2, 3].map((i) => (
-          <div key={i} className="h-24 animate-pulse rounded-lg bg-muted" />
-        ))}
-      </div>
-    );
-  }
+  if (isLoading) return <AccountSpinner />;
 
   if (items.length === 0) {
     return (
-      <div className="flex flex-col items-center justify-center py-12 text-center">
-        <div className="mb-4 flex size-16 items-center justify-center rounded-full bg-muted">
-          <ShoppingCart className="size-8 text-muted-foreground" />
-        </div>
-        <h3 className="mb-2 text-lg font-semibold">No items yet</h3>
-        <p className="mb-4 text-muted-foreground">
-          Start adding products to this wishlist
-        </p>
-        <Button asChild>
-          <Link href="/products">Browse Products</Link>
-        </Button>
-      </div>
+      <Notice
+        as="h2"
+        art="bag"
+        title="Nothing saved here yet"
+        action={
+          <Button asChild size="lg">
+            <Link href="/products">See the guides</Link>
+          </Button>
+        }
+      >
+        Save something from the shop and it will wait here for you.
+      </Notice>
     );
   }
 
   return (
     <>
-      <div className="space-y-4">
+      <ul className="divide-y divide-border border-y-2 border-foreground">
         {items.map((item) => (
-          <div
+          <li
             key={item.id}
-            className="flex gap-4 rounded-lg border bg-card p-4"
+            className="grid grid-cols-[4.5rem_1fr] gap-x-4 gap-y-4 py-6 sm:grid-cols-[8rem_1fr_auto] sm:items-center sm:gap-x-6"
           >
-            {/* Product Image */}
-            <Link
-              href={`/products/${item.productId}`}
-              className="relative size-24 shrink-0 overflow-hidden rounded-md"
-            >
-              <Image
-                src={item.product.image}
-                alt={item.product.title}
-                fill
-                className="object-cover transition-transform hover:scale-105"
-                sizes="96px"
-              />
+            <Link href={`/products/${item.productId}`} tabIndex={-1} aria-hidden="true" className="sm:self-start">
+              <ProductThumb title={item.product.title} image={item.product.image} className="w-full" />
             </Link>
-
-            {/* Product Details */}
-            <div className="min-w-0 flex-1">
-              <Link
-                href={`/products/${item.productId}`}
-                className="line-clamp-2 font-medium hover:underline"
-              >
-                {item.product.title}
-              </Link>
-
-              <div className="mt-1 flex items-center gap-2">
+            <div className="min-w-0">
+              <h2 className="wrap-break-word font-sans text-xl font-bold leading-snug">
+                <Link href={`/products/${item.productId}`} className="quiet-link">
+                  {item.product.title}
+                </Link>
+              </h2>
+              <p className="mt-1! font-bold">
+                {formatPrice(item.product.salePrice || item.product.price)}
                 {item.product.salePrice ? (
-                  <>
-                    <span className="font-semibold text-red-600 dark:text-red-400">
-                      {formatPrice(item.product.salePrice)}
-                    </span>
-                    <span className="text-sm text-muted-foreground line-through">
-                      {formatPrice(item.product.price)}
-                    </span>
-                  </>
-                ) : (
-                  <span className="font-semibold">
+                  <s className="ml-2 font-normal text-muted-foreground">
+                    <span className="sr-only">Was </span>
                     {formatPrice(item.product.price)}
-                  </span>
-                )}
-              </div>
-
-              {item.note && (
-                <p className="mt-2 wrap-break-word text-sm italic text-muted-foreground">
-                  &ldquo;{item.note}&rdquo;
-                </p>
-              )}
-
-              <p className="mt-1 text-xs text-muted-foreground">
-                Added {formatDate(item.addedAt)}
+                  </s>
+                ) : null}
               </p>
-            </div>
-
-            {/* Actions */}
-            <div className="flex flex-col gap-2">
-              <Button
-                size="sm"
-                onClick={() => handleMoveToCart(item)}
-                disabled={movingToCart[item.productId]}
-              >
-                {movingToCart[item.productId] ? (
-                  <span className="flex items-center gap-1">
-                    <span className="size-3 animate-spin rounded-full border-2 border-current border-t-transparent" />
-                    Adding…
-                  </span>
-                ) : (
-                  <>
-                    <ShoppingCart className="mr-1 size-4" />
-                    Add to Cart
-                  </>
-                )}
-              </Button>
-
-              <div className="flex gap-1">
+              {item.note && <p className="mt-1! wrap-break-word">&ldquo;{item.note}&rdquo;</p>}
+              <p className="mt-0! text-muted-foreground">Saved {formatDate(item.addedAt, 'long')}</p>
+              <div className="mt-1 flex flex-wrap gap-x-5">
                 {onUpdateNote && (
-                  <Button aria-label={`Add a note to ${item.product?.title ?? "this item"}`}
-                    variant="ghost"
-                    size="icon"
-                    className="size-8"
+                  <button
+                    type="button"
+                    className="link tap font-semibold"
+                    aria-label={`${item.note ? 'Edit note' : 'Add a note'} to ${item.product.title}`}
                     onClick={() => {
                       setNoteText(item.note || '');
                       setNoteDialogItem(item);
                     }}
-                    title="Add note"
                   >
-                    <MessageSquare className="size-4" />
-                  </Button>
+                    {item.note ? 'Edit note' : 'Add a note'}
+                  </button>
                 )}
-
                 {onMoveTo && otherWishlists.length > 0 && (
-                  <Button aria-label={`Move ${item.product?.title ?? "this item"} to another list`}
-                    variant="ghost"
-                    size="icon"
-                    className="size-8"
+                  <button
+                    type="button"
+                    className="link tap font-semibold"
+                    aria-label={`Move ${item.product.title} to another list`}
                     onClick={() => setMoveDialogItem(item)}
-                    title="Move to another list"
                   >
-                    <MoveRight className="size-4" />
-                  </Button>
+                    Move
+                  </button>
                 )}
-
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className="size-8 text-destructive hover:text-destructive/80"
+                <button
+                  type="button"
+                  className="link tap font-semibold"
+                  aria-label={`Remove ${item.product.title} from this list`}
                   onClick={() => handleRemove(item.productId)}
                   disabled={removing[item.productId]}
-                  title="Remove"
-                  aria-label={`Remove ${item.product?.title ?? "item"} from this list`}
                 >
-                  {removing[item.productId] ? (
-                    <span className="size-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
-                  ) : (
-                    <Trash2 className="size-4" />
-                  )}
-                </Button>
+                  {removing[item.productId] ? 'Removing…' : 'Remove'}
+                </button>
               </div>
             </div>
-          </div>
+            <Button
+              variant="outline"
+              className="max-sm:col-span-2"
+              onClick={() => handleMoveToCart(item)}
+              disabled={movingToCart[item.productId]}
+              aria-label={`Add to cart: ${item.product.title}`}
+            >
+              {movingToCart[item.productId] ? 'Adding…' : 'Add to cart'}
+            </Button>
+          </li>
         ))}
-      </div>
+      </ul>
 
       {/* Move to Wishlist Dialog */}
       <Dialog open={!!moveDialogItem} onOpenChange={(open) => !open && setMoveDialogItem(null)}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Move to Wishlist</DialogTitle>
+            <DialogTitle>Move to another list</DialogTitle>
             <DialogDescription>
-              Select a wishlist to move &ldquo;{moveDialogItem?.product.title}&rdquo; to
+              Where should &ldquo;{moveDialogItem?.product.title}&rdquo; go?
             </DialogDescription>
           </DialogHeader>
-          <div className="space-y-2">
+          <div className="divide-y divide-border border-y-2 border-foreground">
             {otherWishlists.map((wishlist) => (
               <button
                 key={wishlist.id}
-                className="flex w-full items-center justify-between rounded-lg border p-3 transition-colors hover:bg-muted"
+                className="flex min-h-12 w-full items-center py-2 text-left text-lg font-bold underline-offset-4 hover:underline"
                 onClick={() => handleMoveTo(wishlist.id)}
               >
-                <span className="font-medium">{wishlist.name}</span>
-                <MoveRight className="size-4 text-muted-foreground" />
+                {wishlist.name}
               </button>
             ))}
           </div>
@@ -284,36 +222,31 @@ export function WishlistItems({
       <Dialog open={!!noteDialogItem} onOpenChange={(open) => !open && setNoteDialogItem(null)}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Add Note</DialogTitle>
+            <DialogTitle>Your note</DialogTitle>
             <DialogDescription>
-              Add a personal note for &ldquo;{noteDialogItem?.product.title}&rdquo;
+              A few words about &ldquo;{noteDialogItem?.product.title}&rdquo;, for yourself.
             </DialogDescription>
           </DialogHeader>
           <textarea aria-label="Note" name="noteText" autoComplete="off"
             value={noteText}
             onChange={(e) => setNoteText(e.target.value)}
-            placeholder="e.g., Gift for mom’s birthday"
-            className="min-h-[100px] w-full resize-none rounded-md border px-3 py-2 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary"
+            className="input-field min-h-28 w-full resize-none rounded-md px-3 py-2"
             maxLength={500}
           />
           <DialogFooter>
             {noteDialogItem?.note && (
               <Button
                 variant="ghost"
-                onClick={() => {
-                  setNoteText('');
-                  handleSaveNote();
-                }}
-                className="mr-auto"
+                onClick={() => handleSaveNote('')}
+                className="sm:mr-auto"
               >
-                <X className="mr-1 size-4" />
-                Remove Note
+                Remove note
               </Button>
             )}
             <Button variant="outline" onClick={() => setNoteDialogItem(null)}>
               Cancel
             </Button>
-            <Button onClick={handleSaveNote}>Save Note</Button>
+            <Button onClick={() => handleSaveNote(noteText)}>Save note</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
@@ -11,6 +10,8 @@ import { formatPrice } from "@/lib/utils";
 import type { CartItem } from "@/types/cart";
 import CheckoutForm from "@/components/checkout/checkout-form";
 import ErrorBoundary from "@/components/layout/error-boundary";
+import { ProductThumb } from "@/components/matchbox/ProductThumb";
+import { isGuideImage } from "@/components/matchbox/labels";
 import { LoadingShimmer } from "@/components/ui/loading-shimmer";
 import {
   DEFAULT_CHECKOUT_DISCOUNT_STATE,
@@ -52,7 +53,7 @@ export default function CheckoutPage() {
 
   if (status === "loading") {
     return (
-      <div className="container flex min-h-[calc(100vh-200px)] items-center justify-center">
+      <div className="flex min-h-96 items-center justify-center">
         <div className="loading-spinner" role="status" aria-label="Loading checkout" />
       </div>
     );
@@ -62,107 +63,82 @@ export default function CheckoutPage() {
     return null;
   }
 
+  const downloadsOnly = items.every((item: CartItem) => isGuideImage(item.image));
+
   return (
-    <>
-      <div className="container py-8">
-        <h1 className="mb-4 text-3xl font-bold">Checkout</h1>
-        
-        {isLoading && !hasInitializedCart ? (
-          <div className="space-y-4">
-            <LoadingShimmer />
-            <LoadingShimmer />
-          </div>
-        ) : items.length === 0 ? (
-          <div className="flex h-[450px] w-full flex-col items-center justify-center space-y-4">
-            <h2 className="text-2xl font-bold">Your cart is empty</h2>
-            <Button asChild>
-              <Link href="/collections">Continue Shopping</Link>
-            </Button>
-          </div>
-        ) : (
-          <div className="grid gap-8 lg:grid-cols-12">
-            {/* Checkout Form - Left Side */}
-            <div className="lg:col-span-7">
-              <ErrorBoundary>
-                <CheckoutForm onDiscountChange={setDiscounts} />
-              </ErrorBoundary>
-            </div>
-            
-            {/* Order Summary - Right Side */}
-            <div className="lg:col-span-5">
-              <div className="rounded-lg border p-6 shadow-xs" data-testid="order-summary">
-                <h2 className="mb-4 text-lg font-medium">Order Summary</h2>
-                
-                {/* Cart Items */}
-                <div className="space-y-4 border-b pb-4">
-                  {items.map((item: CartItem) => (
-                    <div 
-                      key={item.id} 
-                      className="flex items-center space-x-4"
-                      data-testid="checkout-item"
-                    >
-                      <div className="relative size-16 overflow-hidden rounded-md">
-                        <Image sizes="64px"
-                          src={item.image}
-                          alt={item.title}
-                          fill
-                          className="object-cover"
-                        />
-                      </div>
-                      <div className="min-w-0 flex-1">
-                        <h3 className="wrap-break-word font-medium">{item.title}</h3>
-                        <p className="text-sm text-muted-foreground">
-                          Qty: {item.quantity}
-                        </p>
-                      </div>
-                      <div className="text-right">
-                        <p className="font-medium">{formatPrice(item.price * item.quantity)}</p>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-                
-                {/* Totals */}
-                <div className="space-y-4 pt-4">
-                  <div className="flex items-center justify-between">
-                    <span>Subtotal</span>
-                    <span className="font-medium">{cartTotal.formatted}</span>
+    <div className="pb-20">
+      <h1>Check out</h1>
+
+      {isLoading && !hasInitializedCart ? (
+        <div className="mt-8 space-y-4">
+          <LoadingShimmer number={2} />
+        </div>
+      ) : items.length === 0 ? (
+        <div className="mt-5">
+          <h2 className="text-card-title">Your cart is empty</h2>
+          <p className="mt-3 text-lg text-muted-foreground">Add a guide first, then come back here to pay.</p>
+          <Button asChild size="lg" className="mt-6">
+            <Link href="/products">See the guides</Link>
+          </Button>
+        </div>
+      ) : (
+        <div className="mt-8 grid items-start gap-12 lg:grid-cols-[1fr_1.1fr] lg:gap-16">
+          <ErrorBoundary>
+            <CheckoutForm onDiscountChange={setDiscounts} downloadsOnly={downloadsOnly} backToCart />
+          </ErrorBoundary>
+
+          <section
+            aria-labelledby="order-heading"
+            className="rounded-md bg-muted p-5 sm:p-7"
+            data-testid="order-summary"
+          >
+            <h2 id="order-heading">Your order</h2>
+            <ul className="mt-4 divide-y divide-border">
+              {items.map((item: CartItem) => (
+                <li
+                  key={item.cartItemId ?? `${item.id}:${item.variantId ?? ""}`}
+                  className="flex items-center gap-4 py-4"
+                  data-testid="checkout-item"
+                >
+                  <ProductThumb title={item.title} image={item.image} className="w-20" />
+                  <div className="min-w-0 flex-1">
+                    <h3 className="wrap-break-word font-sans text-lg font-bold leading-snug">{item.title}</h3>
+                    {item.quantity > 1 && (
+                      <p className="mt-0.5! text-muted-foreground">Quantity {item.quantity}</p>
+                    )}
                   </div>
-                  {discounts.loyaltyDiscountAmount > 0 && (
-                    <div className="flex items-center justify-between text-sm">
-                      <span>Loyalty discount</span>
-                      <span>-{formatPrice(discounts.loyaltyDiscountAmount)}</span>
-                    </div>
-                  )}
-                  {(discounts.giftCardAmount || 0) > 0 && (
-                    <div className="flex items-center justify-between text-sm">
-                      <span>Gift card</span>
-                      <span>-{formatPrice(discounts.giftCardAmount || 0)}</span>
-                    </div>
-                  )}
-                  <div className="flex items-center justify-between">
-                    <span>Shipping</span>
-                    <span className="text-sm text-muted-foreground">
-                      Calculated at checkout
-                    </span>
-                  </div>
-                  <div className="flex items-center justify-between border-t pt-4" data-testid="total">
-                    <span className="text-lg font-medium">Total</span>
-                    <span className="text-lg font-bold">{formatPrice(discountedSubtotal)}</span>
-                  </div>
+                  <p className="mt-0! font-bold tabular-nums">{formatPrice(item.price * item.quantity)}</p>
+                </li>
+              ))}
+            </ul>
+
+            <dl className="border-t-2 border-foreground pt-4">
+              {discounts.loyaltyDiscountAmount > 0 && (
+                <div className="flex justify-between gap-4 py-1">
+                  <dt>Loyalty points</dt>
+                  <dd className="tabular-nums">{formatPrice(discounts.loyaltyDiscountAmount)} off</dd>
                 </div>
-                
-                {/* Edit Cart Link */}
-                <div className="mt-4 text-center">
-                  <Button variant="link" className="text-sm" asChild>
-                    <Link href="/cart">Edit Cart</Link>
-                  </Button>
+              )}
+              {(discounts.giftCardAmount || 0) > 0 && (
+                <div className="flex justify-between gap-4 py-1">
+                  <dt>Gift card</dt>
+                  <dd className="tabular-nums">{formatPrice(discounts.giftCardAmount || 0)} off</dd>
                 </div>
+              )}
+              <div className="flex justify-between gap-4 py-1">
+                <dt>Delivery</dt>
+                <dd className="text-right">
+                  {downloadsOnly ? "Free, by download" : "Worked out on the payment page"}
+                </dd>
               </div>
-            </div>
-          </div>
-        )}
-      </div>
-    </>
+              <div className="flex items-baseline justify-between gap-4 py-1" data-testid="total">
+                <dt className="text-lg font-bold">Total</dt>
+                <dd data-voice="display" className="font-display text-4xl leading-none">{formatPrice(discountedSubtotal)}</dd>
+              </div>
+            </dl>
+          </section>
+        </div>
+      )}
+    </div>
   );
 }

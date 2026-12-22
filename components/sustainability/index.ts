@@ -10,12 +10,7 @@ export {
 
 export {
   EcoImpactCard,
-  EcoImpactBadges,
 } from "./EcoImpactCard";
-
-export {
-  SustainabilityCommitment,
-} from "./SustainabilityCommitment";
 
 export {
   PlasticFreeTag,

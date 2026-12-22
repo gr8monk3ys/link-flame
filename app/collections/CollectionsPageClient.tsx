@@ -1,11 +1,10 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import Link from 'next/link';
 import { useSearchParams, useRouter, usePathname } from 'next/navigation';
-import FilterSidebar from '@/components/collections/FilterSidebar';
+import FilterPanel, { type FilterState } from '@/components/collections/FilterPanel';
 import ProductGrid from '@/components/collections/ProductGrid';
-import { ValueFilterBar } from '@/components/filters/ValueFilterBar';
-import { ValueFilterSidebar } from '@/components/filters/ValueFilterSidebar';
 import { ActiveFilters } from '@/components/filters/ActiveFilters';
 import type { ProductValueSummary } from '@/lib/products/values';
 import { useDebounce } from '@/lib/hooks/useDebounce';
@@ -33,24 +32,6 @@ interface Product {
   imperfectDiscount?: number | null;
   imperfectPrice?: number | null;
   values?: ProductValue[];
-}
-
-interface FilterState {
-  search: string;
-  sortBy: 'newest' | 'price_asc' | 'price_desc' | 'rating';
-  categories: string[];
-  rating: number | null;
-  dateRange: {
-    start: Date | null;
-    end: Date | null;
-  };
-  priceRange: {
-    min: number | null;
-    max: number | null;
-  };
-  imperfect?: boolean | null;
-  subscribable?: boolean | null;
-  values: string[];
 }
 
 interface PaginationState {
@@ -377,12 +358,7 @@ function useCollectionsPageState() {
 }
 
 interface CollectionsPageClientProps {
-  /**
-   * The "Shop by Values" list, read from the database during the server
-   * render. Handing it down means the values bar and the values sidebar paint
-   * their real contents in the first frame; both used to start as skeletons
-   * and grow when their own `/api/products/values` calls resolved.
-   */
+  /** The values a product can carry, read during the server render. */
   initialValues: ProductValueSummary[];
 }
 
@@ -403,52 +379,37 @@ export default function CollectionsPageClient({ initialValues }: CollectionsPage
   } = useCollectionsPageState();
 
   return (
-    <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-      {/* The catalogue had no h1 at all, so the document outline started at h2
-          and screen-reader users landed on a page that never named itself. */}
-      <div className="pt-8">
-        <h1 className="font-serif text-3xl tracking-tight text-foreground sm:text-4xl">
-          Shop all products
-        </h1>
-        <p className="mt-2 max-w-prose text-muted-foreground">
-          Every product is screened for what it is made of and who made it.
-          Filter by the values that matter to you.
-        </p>
-      </div>
+    <div className="pb-20">
+      <h1>Guides</h1>
+      <p className="mt-4 max-w-xl text-lg text-muted-foreground">
+        PDFs we write ourselves. Each one helps you change one thing at home, and says what it
+        costs and what can go wrong. Looking for a product?{' '}
+        <Link href="/swaps" className="link font-bold text-foreground">
+          See the swaps we checked
+        </Link>
+        .
+      </p>
 
-      <div className="border-b border-border py-6">
-        <h2 className="mb-4 text-lg font-semibold text-foreground">Shop by Values</h2>
-        <ValueFilterBar initialValues={initialValues} />
-      </div>
+      <FilterPanel
+        filters={filters}
+        values={initialValues}
+        onFilterChange={handleFilterChange}
+      />
 
-      <ActiveFilters className="py-4" queryString={queryString} initialValues={initialValues} />
+      <ActiveFilters className="mt-5" queryString={queryString} initialValues={initialValues} />
 
-      <div className="flex flex-col gap-8 py-8 lg:flex-row">
-        <div className="w-full space-y-6 lg:w-64">
-          <ValueFilterSidebar
-            title="Values"
-            collapsible={true}
-            defaultExpanded={true}
-            initialValues={initialValues}
-          />
-          <FilterSidebar
-            filters={filters}
-            onFilterChange={handleFilterChange}
-          />
-        </div>
-        <div className="flex-1">
-          <ProductGrid
-            products={products}
-            isLoading={isLoading}
-            loadFailed={loadFailed}
-            onRetry={reloadProducts}
-            currentPage={currentPage}
-            totalPages={totalPages}
-            onPageChange={handlePageChange}
-            pageSize={pageSize}
-            onPageSizeChange={handlePageSizeChange}
-          />
-        </div>
+      <div className="mt-10">
+        <ProductGrid
+          products={products}
+          isLoading={isLoading}
+          loadFailed={loadFailed}
+          onRetry={reloadProducts}
+          currentPage={currentPage}
+          totalPages={totalPages}
+          onPageChange={handlePageChange}
+          pageSize={pageSize}
+          onPageSizeChange={handlePageSizeChange}
+        />
       </div>
     </div>
   );

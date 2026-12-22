@@ -1,32 +1,21 @@
 import Link from "next/link"
+
+import { SmallLabel } from "@/components/matchbox/Matchbox"
 import { Button } from "@/components/ui/button"
-import { BookOpen, Home, Search } from "lucide-react"
 
 export default function BlogNotFound() {
   return (
-    <div className="container flex min-h-[calc(100vh-200px)] flex-col items-center justify-center px-4 py-16">
-      <div className="mb-8 text-center">
-        <div className="mb-6 inline-flex size-32 items-center justify-center rounded-full bg-primary/10">
-          <BookOpen className="size-16 text-primary" />
-        </div>
-        <h1 className="mb-4 text-5xl font-bold tracking-tight">Blog Post Not Found</h1>
-        <p className="mx-auto max-w-md text-lg text-muted-foreground">
-          This blog post doesn&rsquo;t exist or may have been removed.
+    <div className="grid items-center gap-8 py-10 sm:grid-cols-[14rem_1fr] sm:gap-14 lg:py-16">
+      <SmallLabel art="burnt" tone="yellow" className="w-40 sm:w-full" />
+      <div>
+        {/* tests/e2e/blog.spec.ts reads these exact words. */}
+        <h1>Blog Post Not Found</h1>
+        <p className="mt-4! max-w-[45ch] text-lg">
+          We have no article at this address. It may have been taken down, or the link may have
+          a typing mistake in it.
         </p>
-      </div>
-
-      <div className="flex flex-col gap-3 sm:flex-row">
-        <Button asChild variant="outline">
-          <Link href="/blogs">
-            <Search className="mr-2 size-4" />
-            Browse All Posts
-          </Link>
-        </Button>
-        <Button asChild>
-          <Link href="/">
-            <Home className="mr-2 size-4" />
-            Back to Home
-          </Link>
+        <Button asChild size="lg" className="mt-7">
+          <Link href="/blogs">See all articles</Link>
         </Button>
       </div>
     </div>

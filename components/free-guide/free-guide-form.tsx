@@ -55,17 +55,16 @@ export function FreeGuideForm() {
 
   if (status === "done") {
     return (
-      <div className="border-y border-border py-8" role="status">
-        <p className="label-mono mb-3">You are on the list</p>
-        <p className="mb-6 text-lg text-foreground">
-          Your copy of {FREE_GUIDE.title} is ready.
+      <div className="mt-8" role="status">
+        <p className="text-xl font-bold">
+          You are on the list, and your copy of {FREE_GUIDE.title} is ready.
         </p>
-        <Button asChild size="lg">
+        <Button asChild size="lg" className="mt-5">
           <a href={FREE_GUIDE.href} download={FREE_GUIDE.fileName}>
             Download the PDF
           </a>
         </Button>
-        <p className="mt-4 text-sm text-muted-foreground">
+        <p className="mt-4! text-muted-foreground">
           Lost the file later? Enter the same address on this page again.
         </p>
       </div>
@@ -75,8 +74,8 @@ export function FreeGuideForm() {
   const hasError = status === "error"
 
   return (
-    <form onSubmit={handleSubmit} className="border-y border-border py-8">
-      <label htmlFor="free-guide-email" className="label-mono mb-3 block">
+    <form onSubmit={handleSubmit} className="mt-8">
+      <label htmlFor="free-guide-email" className="mb-2 block font-bold">
         Your email address
       </label>
       <div className="flex flex-wrap gap-3">
@@ -93,22 +92,22 @@ export function FreeGuideForm() {
           aria-invalid={hasError ? "true" : undefined}
           aria-describedby={hasError ? "free-guide-error free-guide-consent" : "free-guide-consent"}
           disabled={status === "loading"}
-          className="input-field h-10 w-full min-w-56 flex-1 rounded-sm px-3 text-sm"
+          className="input-field h-14 w-full min-w-56 flex-1 rounded-md px-4 text-lg"
         />
-        <Button type="submit" className="shrink-0" disabled={status === "loading"}>
+        <Button type="submit" size="lg" className="w-full shrink-0 sm:w-auto" disabled={status === "loading"}>
           {status === "loading" ? "Sending…" : "Send me the guide"}
         </Button>
       </div>
       {hasError && (
-        <p id="free-guide-error" className="mt-3 text-sm text-destructive" role="alert">
+        <p id="free-guide-error" className="mt-3! font-bold text-destructive" role="alert">
           {message}
         </p>
       )}
-      <p id="free-guide-consent" className="mt-4 text-sm text-muted-foreground">
+      <p id="free-guide-consent" className="mt-4! text-base text-muted-foreground">
         This also adds you to the Link Flame email list. We write when a new
         guide or a checked swap is ready; there is no fixed schedule. Every
         email has an unsubscribe link. See the{" "}
-        <Link href="/privacy" className="ink-underline text-foreground">
+        <Link href="/privacy" className="link text-foreground">
           privacy policy
         </Link>
         .

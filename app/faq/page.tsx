@@ -1,92 +1,154 @@
+import type { ReactNode } from "react"
 import type { Metadata } from "next"
-import {
-  Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
-} from "@/components/ui/accordion"
 import Link from "next/link"
-import { LIMITS, formatCurrency } from "@/config/constants"
+
 import { SupportLink } from "@/components/legal/SupportLink"
+import { Button } from "@/components/ui/button"
+import { LIMITS, formatCurrency } from "@/config/constants"
+import { SWAPS } from "@/config/swaps"
 
 export const metadata: Metadata = {
   alternates: { canonical: "/faq" },
   title: "FAQ",
-  description: "Answers about Link Flame's guides and printed items: downloads, shipping, returns and contact.",
+  description: "Answers about Link Flame's guides: what we sell, downloads, payment, shipping, refunds and contact.",
 }
 
+const GROUPS: { title: string; questions: { question: string; answer: ReactNode }[] }[] = [
+  {
+    title: "Before you buy",
+    questions: [
+      {
+        question: "What is Link Flame?",
+        answer: (
+          <p>
+            A small shop for low-waste living. We sell PDF guides that we write ourselves. We do not
+            resell other brands.
+          </p>
+        ),
+      },
+      {
+        question: "What do you sell?",
+        answer: (
+          <p>
+            Three guides: The Waste Audit Workbook, The One-Swap Kitchen and The Plastic-Free
+            Bathroom Field Guide. The Swap Starter Set is all three together.{" "}
+            <Link href="/products" className="link text-foreground">See the guides</Link>.
+          </p>
+        ),
+      },
+      {
+        question: "Do you sell the checked swaps?",
+        answer: (
+          <p>
+            No. Those {SWAPS.length} pages are free, and they link to the shops of other brands. We
+            do not sell or ship those products.
+          </p>
+        ),
+      },
+      {
+        question: "How can I pay?",
+        answer: (
+          <p>
+            With a major credit card, through Stripe. Stripe handles your payment information, and we
+            never store your card details.
+          </p>
+        ),
+      },
+      {
+        question: "Do you ship anything?",
+        answer: (
+          <>
+            <p>Not today. Guides are downloads and have no shipping charge.</p>
+            <p className="mt-3!">
+              Printed items are not for sale right now. When they are, they ship to the United States
+              only, for {formatCurrency(5.99)} per order, and orders of{" "}
+              {formatCurrency(LIMITS.freeShippingThreshold)} or more ship free. Delivery in the U.S. is
+              usually 5&ndash;10 business days from the order. See the{" "}
+              <Link href="/shipping-policy" className="link text-foreground">shipping policy</Link>.
+            </p>
+          </>
+        ),
+      },
+    ],
+  },
+  {
+    title: "After you buy",
+    questions: [
+      {
+        question: "How do I get my guide?",
+        answer: (
+          <p>
+            Your download links are on the order confirmation page and in an email as soon as payment
+            goes through. Each link works for up to 10 downloads, so save the files after you
+            download them.
+          </p>
+        ),
+      },
+      {
+        question: "Where can I see my order?",
+        answer: (
+          <p>
+            In your account, on{" "}
+            <Link href="/account/orders" className="link text-foreground">Your orders</Link>. For
+            an earlier order of printed items, we email you a tracking number when they ship.
+          </p>
+        ),
+      },
+      {
+        question: "Can I get my money back?",
+        answer: (
+          <>
+            <p>Yes. Digital guides have a 30-day money-back refund: email us and we refund you.</p>
+            <p className="mt-3!">
+              Printed items are made to order, so we cannot take them back for size or change of mind.
+              If one arrives misprinted, damaged or defective, send us a photo within 30 days of
+              delivery and we will reprint it or refund you. Full details are in the{" "}
+              <Link href="/return-policy" className="link text-foreground">return policy</Link>.
+            </p>
+          </>
+        ),
+      },
+      {
+        question: "How do I reach a person?",
+        answer: (
+          <p>
+            Write to us through <SupportLink className="link text-foreground" />.
+          </p>
+        ),
+      },
+    ],
+  },
+]
+
+/** Nine short answers, so all of them are open: nothing to click, and the browser's own search works. */
 export default function FAQPage() {
   return (
-    <div className="container py-16">
-      <h1 className="mb-8 text-3xl font-bold">Frequently Asked Questions</h1>
-      <Accordion type="single" collapsible className="w-full">
-        <AccordionItem value="item-1">
-          <AccordionTrigger>What is Link Flame?</AccordionTrigger>
-          <AccordionContent>
-            Link Flame is a small shop for low-waste living. We sell our own PDF guides and a couple of
-            printed items. We do not resell other brands. Our Checked swaps pages link to the shops of
-            other brands. We do not sell or ship those products.
-          </AccordionContent>
-        </AccordionItem>
+    <div className="pb-20">
+      <h1>Questions, answered</h1>
 
-        <AccordionItem value="item-2">
-          <AccordionTrigger>What do you sell?</AccordionTrigger>
-          <AccordionContent>
-            Three PDF guides (The Waste Audit Workbook, The One-Swap Kitchen and The Plastic-Free Bathroom
-            Field Guide) and a bundle of all three called The Swap Starter Set. Our free checked swap pages
-            are about other brands&rsquo; products; we do not sell those products ourselves.
-          </AccordionContent>
-        </AccordionItem>
+      {GROUPS.map((group) => (
+        <section key={group.title} className="mt-12 grid gap-x-16 gap-y-4 lg:grid-cols-[1fr_2.4fr]">
+          <h2 className="lg:sticky lg:top-28 lg:self-start">{group.title}</h2>
+          <div className="border-t-2 border-foreground">
+            {group.questions.map((item) => (
+              <div
+                key={item.question}
+                className="grid gap-x-10 gap-y-2 border-b border-border py-6 md:grid-cols-[1fr_1.6fr]"
+              >
+                <h3 className="font-sans text-lg font-bold leading-snug">{item.question}</h3>
+                <div className="text-muted-foreground">{item.answer}</div>
+              </div>
+            ))}
+          </div>
+        </section>
+      ))}
 
-        <AccordionItem value="item-3">
-          <AccordionTrigger>How do the digital guides work?</AccordionTrigger>
-          <AccordionContent>
-            You get your download links on the order confirmation page and by email as soon as payment goes
-            through. Each link works for up to 10 downloads, so save the files after you download them.
-          </AccordionContent>
-        </AccordionItem>
-
-        <AccordionItem value="item-5">
-          <AccordionTrigger>What payment methods do you accept?</AccordionTrigger>
-          <AccordionContent>
-            We accept major credit cards through our payment processor, Stripe. Your payment information is
-            handled by Stripe, and we never store your card details.
-          </AccordionContent>
-        </AccordionItem>
-
-        <AccordionItem value="item-6">
-          <AccordionTrigger>How much is shipping, and where do you ship?</AccordionTrigger>
-          <AccordionContent>
-            {"Printed items ship to the United States only, for "}{formatCurrency(5.99)}{" per order. Orders of "}{formatCurrency(LIMITS.freeShippingThreshold)}{" or more ship free. Orders with only digital guides have no shipping charge. Delivery in the U.S. is usually 5–10 business days from the order. See the "}<Link href="/shipping-policy" className="text-primary hover:underline">shipping policy</Link>{"."}
-          </AccordionContent>
-        </AccordionItem>
-
-        <AccordionItem value="item-7">
-          <AccordionTrigger>What is your return policy?</AccordionTrigger>
-          <AccordionContent>
-            Digital guides have a 30-day money-back refund: email us and we refund you. Printed items are made
-            to order, so we cannot take them back for size or change of mind. If one arrives misprinted, damaged
-            or defective, send us a photo within 30 days of delivery and we will reprint it or refund you. Full
-            details are in the <Link href="/return-policy" className="text-primary hover:underline">return policy</Link>.
-          </AccordionContent>
-        </AccordionItem>
-
-        <AccordionItem value="item-8">
-          <AccordionTrigger>How can I track my order?</AccordionTrigger>
-          <AccordionContent>
-            We email you a tracking number when your printed items ship. You can also see your order in your
-            account under &ldquo;Order History.&rdquo;
-          </AccordionContent>
-        </AccordionItem>
-
-        <AccordionItem value="item-9">
-          <AccordionTrigger>How do I contact customer support?</AccordionTrigger>
-          <AccordionContent>
-            You can reach us at <SupportLink className="text-primary hover:underline" />. Or use the{" "}
-            <Link href="/contact" className="text-primary hover:underline">contact page</Link>.
-          </AccordionContent>
-        </AccordionItem>
-      </Accordion>
+      <section className="mt-16 flex flex-wrap items-center gap-x-10 gap-y-5">
+        <h2>Not on the list?</h2>
+        <Button asChild size="lg" variant="outline">
+          <Link href="/contact">Ask us</Link>
+        </Button>
+      </section>
     </div>
   )
 }

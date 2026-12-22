@@ -168,20 +168,17 @@ export function DiscountSection({
   };
 
   return (
-    <div className="space-y-4 rounded-lg border p-4">
-      <h3 className="text-base font-medium">Discounts</h3>
-
+    <div className="space-y-5">
       {availablePoints > 0 && (
-        <div className="space-y-3">
-          <div className="flex items-center justify-between">
+        <div>
+          <div className="flex items-baseline justify-between gap-4">
             <Label htmlFor="loyalty-points-slider">Loyalty points</Label>
-            <span className="text-xs text-muted-foreground">
-              {formatNumber(availablePoints)} available
-            </span>
+            <span>{formatNumber(availablePoints)} available</span>
           </div>
           <Slider
             id="loyalty-points-slider"
             thumbLabel="Loyalty points to redeem"
+            className="mt-3"
             disabled={disabled || maxRedeemablePoints <= 0}
             min={0}
             max={maxRedeemablePoints}
@@ -191,90 +188,77 @@ export function DiscountSection({
               setLoyaltyPointsToRedeem(value[0] ?? 0);
             }}
           />
-          <p className="text-sm text-muted-foreground">
-            Redeem {formatNumber(loyaltyPointsToRedeem)} points ={" "}
-            {formatPrice(loyaltyDiscountAmount)} off
+          <p className="mt-2! text-base text-muted-foreground">
+            Use {formatNumber(loyaltyPointsToRedeem)} points for {formatPrice(loyaltyDiscountAmount)} off
           </p>
         </div>
       )}
 
-      <div className={availablePoints > 0 ? "space-y-3 border-t pt-4" : "space-y-3"}>
-        <Label htmlFor="gift-card-code">Gift card</Label>
-        <div className="flex gap-2">
-          <Input name="giftCardCodeInput" autoComplete="off" spellCheck={false}
-            id="gift-card-code"
-            placeholder="XXXX-XXXX-XXXX-XXXX"
-            value={giftCardCodeInput}
-            disabled={disabled}
-            onChange={(event) => setGiftCardCodeInput(event.target.value)}
-          />
-          <Button
-            type="button"
-            variant="outline"
-            disabled={disabled || giftCardLoading}
-            onClick={applyGiftCard}
-          >
-            {giftCardLoading ? "Applying…" : "Apply"}
-          </Button>
-        </div>
-
-        {giftCardError && (
-          <p className="text-sm text-red-600 dark:text-red-400" role="alert">
-            {giftCardError}
-          </p>
-        )}
-
-        {appliedGiftCardCode && (
-          <div className="space-y-2 rounded-md bg-muted/50 p-3">
-            <p className="text-sm">
-              Applied: <span className="font-medium">{appliedGiftCardCode}</span>
-            </p>
-            <p className="text-sm text-muted-foreground">
-              Available balance: {formatPrice(giftCardBalance)}
-            </p>
-            <div className="space-y-1">
-              <Label htmlFor="gift-card-amount">Amount to use</Label>
-              <Input inputMode="decimal" name="giftCardAmount" autoComplete="off"
-                id="gift-card-amount"
-                type="number"
-                min={0}
-                step={0.01}
-                max={Math.min(giftCardBalance, maxGiftCardUsable)}
-                value={giftCardAmount}
-                disabled={disabled}
-                onChange={(event) =>
-                  setGiftCardAmount(Number(event.target.value || 0))
-                }
-              />
-            </div>
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
+      {appliedGiftCardCode ? (
+        <div className="rounded-md bg-muted p-4">
+          <p className="font-bold">Gift card {appliedGiftCardCode}</p>
+          <p className="mt-0.5! text-base">{formatPrice(giftCardBalance)} left on it</p>
+          <Label htmlFor="gift-card-amount" className="mt-3 block">
+            Amount to use
+          </Label>
+          <div className="mt-1.5 flex gap-2">
+            <Input inputMode="decimal" name="giftCardAmount" autoComplete="off"
+              id="gift-card-amount"
+              type="number"
+              min={0}
+              step={0.01}
+              max={Math.min(giftCardBalance, maxGiftCardUsable)}
+              value={giftCardAmount}
               disabled={disabled}
-              onClick={clearGiftCard}
-            >
-              Remove gift card
+              onChange={(event) =>
+                setGiftCardAmount(Number(event.target.value || 0))
+              }
+            />
+            <Button type="button" variant="outline" disabled={disabled} onClick={clearGiftCard}>
+              Remove<span className="sr-only"> gift card</span>
             </Button>
           </div>
-        )}
-      </div>
+        </div>
+      ) : (
+        <details className="group" open={giftCardError ? true : undefined}>
+          <summary className="link tap cursor-pointer list-none font-semibold [&::-webkit-details-marker]:hidden">
+            I have a gift card
+          </summary>
+          <div className="mt-3">
+            <Label htmlFor="gift-card-code">Gift card</Label>
+            <div className="mt-1.5 flex gap-2">
+              <Input name="giftCardCodeInput" autoComplete="off" spellCheck={false}
+                id="gift-card-code"
+                placeholder="XXXX-XXXX-XXXX-XXXX"
+                value={giftCardCodeInput}
+                disabled={disabled}
+                aria-invalid={!!giftCardError}
+                aria-describedby={giftCardError ? "gift-card-error" : undefined}
+                onChange={(event) => setGiftCardCodeInput(event.target.value)}
+              />
+              <Button
+                type="button"
+                variant="outline"
+                disabled={disabled || giftCardLoading}
+                onClick={applyGiftCard}
+              >
+                {giftCardLoading ? "Applying…" : "Apply"}
+              </Button>
+            </div>
+            {giftCardError && (
+              <p id="gift-card-error" className="mt-1.5! text-base font-semibold text-destructive" role="alert">
+                {giftCardError}
+              </p>
+            )}
+          </div>
+        </details>
+      )}
 
-      <div className="space-y-1 border-t pt-4 text-sm tabular-nums">
-        <div className="flex items-center justify-between">
-          <span>Loyalty discount</span>
-          <span>-{formatPrice(loyaltyDiscountAmount)}</span>
-        </div>
-        <div className="flex items-center justify-between">
-          <span>Gift card discount</span>
-          <span>-{formatPrice(normalizedGiftCardAmount)}</span>
-        </div>
-        <div className="flex items-center justify-between font-medium">
-          <span>Total discount</span>
-          <span>-{formatPrice(totalDiscount)}</span>
-        </div>
-      </div>
+      {totalDiscount > 0 && (
+        <p className="flex justify-between gap-4 font-bold">
+          Taken off <span className="tabular-nums">{formatPrice(totalDiscount)}</span>
+        </p>
+      )}
     </div>
   );
 }
-

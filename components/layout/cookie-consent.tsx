@@ -10,14 +10,14 @@ import {
   writeCookieConsent,
 } from "@/lib/cookie-consent"
 
-const CHOICE = "min-h-11 flex-1 sm:min-h-0 sm:flex-none"
+const CHOICE = "flex-1"
 
 /**
- * A hairline-topped strip of opaque paper at the foot of the viewport. Shown
- * until the visitor accepts or declines, and again from the footer's "Cookie
- * settings". Accept and Decline share one button style so neither is the
- * nudged choice. It is a region, not a modal: the page stays usable. The
- * layout renders it first in <body> so keyboard users reach it before the page.
+ * A small slip at the foot of the screen. Shown until the visitor accepts or
+ * declines, and again from the footer's "Cookie settings". Accept and Decline
+ * share one button style so neither is the nudged choice. It is a region, not
+ * a modal: the page stays usable. The layout renders it first in <body> so
+ * keyboard users reach it before the page.
  */
 export function CookieConsent() {
   const consent = useCookieConsent()
@@ -54,22 +54,17 @@ export function CookieConsent() {
       ref={regionRef}
       tabIndex={-1}
       aria-label="Cookies"
-      className="fixed inset-x-0 bottom-0 z-50 border-t border-border bg-background pb-[env(safe-area-inset-bottom)]"
+      className="fixed inset-x-0 bottom-0 z-50 border-t-[3px] border-foreground bg-background p-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:inset-x-auto sm:bottom-4 sm:right-4 sm:max-w-sm sm:rounded-md sm:border-[3px]"
     >
-      <div className="container flex flex-col gap-3 py-4 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
-        <div className="max-w-2xl space-y-1">
-          <p className="label-mono" aria-hidden="true">
-            Cookies
-          </p>
-          <p className="text-sm text-muted-foreground">
-            Google and Vercel Analytics count visits, and load only if you
-            accept. Cart and sign-in cookies are always on.{" "}
-            <Link href="/privacy" className="ink-underline text-foreground">
-              Privacy policy
-            </Link>
-          </p>
-        </div>
-        {/* 44px, half-width each on phones (thumb reach); the compact pair on wider screens. */}
+      <div className="flex flex-col gap-3">
+        <p className="text-sm leading-snug">
+          Google and Vercel Analytics count visits, and load only if you accept.
+          Cart and sign-in cookies are always on.{" "}
+          <Link href="/privacy" className="link">
+            Privacy policy
+          </Link>
+        </p>
+        {/* Same size, same style, half the width each. */}
         <div className="flex shrink-0 gap-2">
           <Button type="button" variant="outline" className={CHOICE} onClick={() => choose("declined")}>
             Decline

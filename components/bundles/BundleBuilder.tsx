@@ -2,13 +2,12 @@
 
 import { useState, useEffect } from "react"
 import Image from "next/image"
+import Link from "next/link"
 import { useRouter } from "next/navigation"
-import { Badge } from "@/components/ui/badge"
-import { BundleProgress } from "./BundleProgress"
 import { BundleProductSelector } from "./BundleProductSelector"
+import { pickCount } from "./BundleCard"
 import { BundleSummary } from "./BundleSummary"
 import { toast } from "sonner"
-import { formatPrice } from "@/lib/utils"
 import { apiErrorMessage, csrfHeaders, fetchCsrfToken } from "@/lib/csrf-client"
 
 interface Product {
@@ -119,7 +118,7 @@ export function BundleBuilder({ bundle }: BundleBuilderProps) {
         throw new Error(apiErrorMessage(data) ?? "Failed to add bundle to cart")
       }
 
-      toast.success(data.message || "Bundle added to cart!")
+      toast.success(data.message || "Bundle added to cart")
 
       // Optionally refresh or redirect
       router.refresh()
@@ -133,98 +132,42 @@ export function BundleBuilder({ bundle }: BundleBuilderProps) {
     }
   }
 
+  const pick = pickCount(bundle.minItems, bundle.maxItems)
+
   return (
-    <div className="container mx-auto px-4 py-8">
-      {/* Bundle Header */}
-      <div className="mb-8">
-        <div className="flex flex-col gap-6 lg:flex-row lg:items-start lg:gap-8">
-          {/* Bundle Image */}
-          {bundle.image && (
-            <div className="relative aspect-video w-full overflow-hidden rounded-xl lg:aspect-square lg:w-1/3">
-              <Image
-                src={bundle.image}
-                alt={bundle.title}
-                fill
-                className="object-cover"
-                priority
-                sizes="(max-width: 1024px) 100vw, 33vw"
-              />
-              <Badge className="absolute left-4 top-4 bg-green-700 px-4 py-1 text-lg text-white">
-                Save {bundle.discountPercent}%
-              </Badge>
-            </div>
-          )}
+    <div className="pb-20">
+      <Link href="/bundles" className="link tap mb-6 font-bold">
+        All bundles
+      </Link>
 
-          {/* Bundle Info */}
-          <div className="flex-1">
-            <h1 className="mb-2 text-3xl font-bold lg:text-4xl">{bundle.title}</h1>
-
-            {bundle.description && (
-              <p className="mb-4 text-lg text-muted-foreground">
-                {bundle.description}
-              </p>
-            )}
-
-            {/* Bundle Type Info */}
-            <div className="mb-6 flex flex-wrap gap-2">
-              <Badge variant="secondary">
-                {bundle.isCustomizable ? "Build Your Own" : "Fixed Bundle"}
-              </Badge>
-              {bundle.category && (
-                <Badge variant="outline">{bundle.category}</Badge>
-              )}
-              {bundle.minItems != null && bundle.minItems > 0 && (
-                <Badge variant="outline">
-                  Pick {bundle.minItems}
-                  {bundle.maxItems && bundle.maxItems !== bundle.minItems
-                    ? ` - ${bundle.maxItems}`
-                    : ""}{" "}
-                  items
-                </Badge>
-              )}
-            </div>
-
-            {/* Progress Indicator */}
-            {bundle.isCustomizable && (
-              <BundleProgress
-                currentItems={totalItems}
-                minItems={bundle.minItems}
-                maxItems={bundle.maxItems}
-                className="mb-6"
-              />
-            )}
-
-            {/* Pricing Preview */}
-            <div className="rounded-lg bg-muted p-4">
-              <div className="flex items-baseline gap-3">
-                <span className="text-3xl font-bold">
-                  {formatPrice(bundle.pricing.discountedPrice)}
-                </span>
-                <span className="text-lg text-muted-foreground line-through">
-                  {formatPrice(bundle.pricing.basePrice)}
-                </span>
-                <span className="text-lg font-medium text-green-700 dark:text-green-400">
-                  Save {formatPrice(bundle.pricing.savings)}
-                </span>
-              </div>
-              <p className="mt-1 text-sm text-muted-foreground">
-                Based on default selection. Your total may vary.
-              </p>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Main Content */}
-      <div className="grid gap-8 lg:grid-cols-3">
-        {/* Product Selector */}
-        <div className="lg:col-span-2">
-          <h2 className="mb-4 text-xl font-semibold">
+      <header className="grid items-center gap-x-14 gap-y-8 pb-10 md:grid-cols-[1.3fr_1fr]">
+        <div>
+          <h1>{bundle.title}</h1>
+          {bundle.description && <p className="mt-5 max-w-xl text-lg">{bundle.description}</p>}
+          <p className="mt-4 text-lg text-muted-foreground">
             {bundle.isCustomizable
-              ? "Choose Your Products"
-              : "Products Included"}
-          </h2>
+              ? `Choose ${pick ?? "what goes in"}, and the whole bundle is ${bundle.discountPercent}% off.`
+              : `${bundle.discountPercent}% off what these cost one by one.`}
+          </p>
+        </div>
+        {bundle.image && (
+          <Image
+            src={bundle.image}
+            alt=""
+            width={900}
+            height={600}
+            className="aspect-3/2 w-full rounded-md object-cover"
+            priority
+            sizes="(max-width: 768px) 100vw, 40vw"
+          />
+        )}
+      </header>
 
+      <div className="grid items-start gap-x-14 gap-y-10 lg:grid-cols-[1.7fr_1fr]">
+        <section aria-labelledby="bundle-items">
+          <h2 id="bundle-items" className="mb-5">
+            {bundle.isCustomizable ? "Choose what goes in" : "What is in it"}
+          </h2>
           <BundleProductSelector
             bundleProducts={bundle.products}
             availableProducts={bundle.isCustomizable ? bundle.availableProducts : []}
@@ -232,21 +175,17 @@ export function BundleBuilder({ bundle }: BundleBuilderProps) {
             onSelectionChange={setSelectedItems}
             maxItems={bundle.maxItems}
           />
-        </div>
+        </section>
 
-        {/* Summary Sidebar */}
-        <div className="lg:col-span-1">
-          <BundleSummary
-            bundleTitle={bundle.title}
-            discountPercent={bundle.discountPercent}
-            selectedItems={selectedItems}
-            products={allProducts}
-            minItems={bundle.minItems}
-            maxItems={bundle.maxItems}
-            isLoading={isAddingToCart}
-            onAddToCart={handleAddToCart}
-          />
-        </div>
+        <BundleSummary
+          discountPercent={bundle.discountPercent}
+          selectedItems={selectedItems}
+          products={allProducts}
+          minItems={bundle.minItems}
+          maxItems={bundle.maxItems}
+          isLoading={isAddingToCart}
+          onAddToCart={handleAddToCart}
+        />
       </div>
     </div>
   )

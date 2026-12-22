@@ -54,7 +54,7 @@ export function SearchSuggestions({
   return (
     <div
       className={cn(
-        'absolute left-0 top-full z-50 mt-2 w-full overflow-hidden rounded-lg border bg-popover shadow-lg',
+        'absolute left-0 top-full z-50 mt-2 w-full overflow-hidden rounded-lg border bg-popover',
         className
       )}
       role="region"
@@ -95,7 +95,7 @@ export function SearchSuggestions({
         {showRecentSearches && !isLoading && !error && (
           <div>
             <div className="flex items-center justify-between px-3 py-2">
-              <h3 className="text-xs font-semibold uppercase text-muted-foreground">
+              <h3 className="text-xs font-semibold text-muted-foreground">
                 Recent Searches
               </h3>
             </div>
@@ -141,7 +141,7 @@ export function SearchSuggestions({
             {/* Products */}
             {suggestions.products.length > 0 && (
               <div>
-                <h3 className="px-3 py-2 text-xs font-semibold uppercase text-muted-foreground">
+                <h3 className="px-3 py-2 text-xs font-semibold text-muted-foreground">
                   Products
                 </h3>
                 <div className="space-y-1">
@@ -163,7 +163,7 @@ export function SearchSuggestions({
             {/* Categories */}
             {suggestions.categories.length > 0 && (
               <div>
-                <h3 className="px-3 py-2 text-xs font-semibold uppercase text-muted-foreground">
+                <h3 className="px-3 py-2 text-xs font-semibold text-muted-foreground">
                   Categories
                 </h3>
                 <div className="space-y-1">
@@ -185,7 +185,7 @@ export function SearchSuggestions({
             {/* Blog Posts */}
             {suggestions.blogPosts.length > 0 && (
               <div>
-                <h3 className="px-3 py-2 text-xs font-semibold uppercase text-muted-foreground">
+                <h3 className="px-3 py-2 text-xs font-semibold text-muted-foreground">
                   Blog Posts
                 </h3>
                 <div className="space-y-1">

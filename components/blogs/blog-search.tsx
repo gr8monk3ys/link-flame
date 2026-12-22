@@ -1,216 +1,151 @@
 "use client"
 
-import { useState, useEffect } from "react"
-import { Search, X, Filter } from "lucide-react"
-import { Input } from "@/components/ui/input"
+import { type ReactNode, useEffect, useState } from "react"
+
+import { PostList } from "@/components/blogs/blog-card"
+import { tagName } from "@/components/blogs/post-label"
 import { Button } from "@/components/ui/button"
-import { BlogCard } from "@/components/blogs/blog-card"
+import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
 import type { BlogPost } from "@/lib/blog"
 
 interface BlogSearchProps {
   categories?: string[]
   tags?: string[]
+  /** The full list, shown until someone searches. */
+  children?: ReactNode
 }
 
-export function BlogSearch({ categories = [], tags = [] }: BlogSearchProps) {
+const selectClass = "input-field h-11 w-full rounded-md px-3 text-base"
+
+export function BlogSearch({ categories = [], tags = [], children }: BlogSearchProps) {
   const [query, setQuery] = useState("")
-  const [selectedCategory, setSelectedCategory] = useState<string>("")
-  const [selectedTag, setSelectedTag] = useState<string>("")
-  const [results, setResults] = useState<BlogPost[]>([])
-  const [isSearching, setIsSearching] = useState(false)
-  const [showFilters, setShowFilters] = useState(false)
+  const [selectedCategory, setSelectedCategory] = useState("")
+  const [selectedTag, setSelectedTag] = useState("")
+  const [results, setResults] = useState<BlogPost[] | null>(null)
+  const [failed, setFailed] = useState(false)
+
+  const isFiltering = Boolean(query.trim() || selectedCategory || selectedTag)
 
   useEffect(() => {
+    setFailed(false)
+    if (!isFiltering) {
+      setResults(null)
+      return
+    }
+
+    const controller = new AbortController()
     const timer = setTimeout(async () => {
-      if (query.trim() || selectedCategory || selectedTag) {
-        setIsSearching(true)
-        try {
-          // Build query string
-          const params = new URLSearchParams()
-          if (query.trim()) params.append('q', query.trim())
-          if (selectedCategory) params.append('category', selectedCategory)
-          if (selectedTag) params.append('tag', selectedTag)
+      try {
+        const params = new URLSearchParams()
+        if (query.trim()) params.append("q", query.trim())
+        if (selectedCategory) params.append("category", selectedCategory)
+        if (selectedTag) params.append("tag", selectedTag)
 
-          // Fetch from search API
-          const response = await fetch(`/api/blog/search?${params.toString()}`)
-          if (!response.ok) {
-            throw new Error('Search failed')
-          }
+        const response = await fetch(`/api/blog/search?${params.toString()}`, {
+          signal: controller.signal,
+        })
+        if (!response.ok) throw new Error("Search failed")
 
-          const data = await response.json()
-          setResults(data.data || [])
-        } catch (error) {
-          if (process.env.NODE_ENV === 'development') {
-            console.error('Error searching posts:', error)
-          }
-          setResults([])
-        } finally {
-          setIsSearching(false)
+        const data = await response.json()
+        setResults(data.data || [])
+      } catch (error) {
+        if (controller.signal.aborted) return
+        if (process.env.NODE_ENV === "development") {
+          console.error("Error searching posts:", error)
         }
-      } else {
-        setResults([])
+        setFailed(true)
       }
     }, 300)
 
-    return () => clearTimeout(timer)
-  }, [query, selectedCategory, selectedTag])
+    return () => {
+      clearTimeout(timer)
+      controller.abort()
+    }
+  }, [query, selectedCategory, selectedTag, isFiltering])
 
   const clearFilters = () => {
     setQuery("")
     setSelectedCategory("")
     setSelectedTag("")
-    setResults([])
   }
 
-  const hasActiveFilters = query.trim() || selectedCategory || selectedTag
-  const showFilterOptions = categories.length > 0 || tags.length > 0
-
   return (
-    <div className="w-full space-y-4">
-      {/* Search Input */}
-      <div className="flex gap-2">
-        <div className="relative flex-1">
-          <Search className="absolute left-3 top-3 size-4 text-muted-foreground" />
-          <Input aria-label="Search articles" name="query" autoComplete="off"
+    <>
+      <div className="mt-6 grid grid-cols-2 items-end gap-4 lg:grid-cols-[1.6fr_1fr_1fr_auto]">
+        <div className="col-span-2 lg:col-span-1">
+          <Label htmlFor="blog-query">Search articles</Label>
+          <Input
+            id="blog-query"
+            name="query"
+            autoComplete="off"
             type="search"
-            placeholder="Search articles…"
-            className="pl-10"
+            className="mt-1.5"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
           />
         </div>
-        {showFilterOptions && (
-          <Button aria-label="Toggle filters"
-            variant={showFilters ? "default" : "outline"}
-            size="icon"
-            onClick={() => setShowFilters((v) => !v)}
-            aria-expanded={showFilters}
-            title="Toggle filters"
-          >
-            <Filter className="size-4" />
-          </Button>
-        )}
-        {hasActiveFilters && (
-          <Button aria-label="Clear all filters"
-            variant="ghost"
-            size="icon"
-            onClick={clearFilters}
-            title="Clear all filters"
-          >
-            <X className="size-4" />
-          </Button>
-        )}
+        {categories.length > 0 ? (
+          <div>
+            <Label htmlFor="blog-category">Category</Label>
+            <select
+              id="blog-category"
+              name="selectedCategory"
+              value={selectedCategory}
+              onChange={(e) => setSelectedCategory(e.target.value)}
+              className={`${selectClass} mt-1.5`}
+            >
+              <option value="">All categories</option>
+              {categories.map((category) => (
+                <option key={category} value={category}>
+                  {category}
+                </option>
+              ))}
+            </select>
+          </div>
+        ) : null}
+        {tags.length > 0 ? (
+          <div>
+            <Label htmlFor="blog-tag">Tag</Label>
+            <select
+              id="blog-tag"
+              name="selectedTag"
+              value={selectedTag}
+              onChange={(e) => setSelectedTag(e.target.value)}
+              className={`${selectClass} mt-1.5`}
+            >
+              <option value="">All tags</option>
+              {tags.map((tag) => (
+                <option key={tag} value={tag}>
+                  {tagName(tag)}
+                </option>
+              ))}
+            </select>
+          </div>
+        ) : null}
+        <Button
+          variant="outline"
+          onClick={clearFilters}
+          disabled={!isFiltering}
+          className="col-span-2 max-lg:disabled:hidden lg:col-span-1"
+        >
+          Clear
+        </Button>
       </div>
 
-      {/* Filter Options */}
-      {showFilters && showFilterOptions && (
-        <div className="flex flex-wrap gap-4 rounded-lg border p-4">
-          {/* Category Filter */}
-          {categories.length > 0 && (
-            <div className="min-w-[200px] flex-1">
-              <label className="mb-2 block text-sm font-medium" htmlFor="blog-category">Category</label>
-              <select name="selectedCategory" id="blog-category"
-                value={selectedCategory}
-                onChange={(e) => setSelectedCategory(e.target.value)}
-                className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm text-foreground ring-offset-background focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-              >
-                <option value="">All Categories</option>
-                {categories.map((cat) => (
-                  <option key={cat} value={cat}>
-                    {cat}
-                  </option>
-                ))}
-              </select>
-            </div>
-          )}
+      <p role="status" className="mt-5! font-bold empty:hidden">
+        {!isFiltering
+          ? null
+          : failed
+            ? "The search did not go through. Change a word to try again."
+            : results === null
+              ? "Searching…"
+              : results.length === 0
+                ? "No results. Try one plain word, or clear the filters."
+                : `${results.length} ${results.length === 1 ? "article" : "articles"} found`}
+      </p>
 
-          {/* Tag Filter */}
-          {tags.length > 0 && (
-            <div className="min-w-[200px] flex-1">
-              <label className="mb-2 block text-sm font-medium" htmlFor="blog-tag">Tag</label>
-              <select name="selectedTag" id="blog-tag"
-                value={selectedTag}
-                onChange={(e) => setSelectedTag(e.target.value)}
-                className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm text-foreground ring-offset-background focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-              >
-                <option value="">All Tags</option>
-                {tags.map((tag) => (
-                  <option key={tag} value={tag}>
-                    {tag}
-                  </option>
-                ))}
-              </select>
-            </div>
-          )}
-        </div>
-      )}
-
-      {/* Active Filters Display */}
-      {hasActiveFilters && (
-        <div className="flex flex-wrap gap-2 text-sm">
-          <span className="text-muted-foreground">Active filters:</span>
-          {query.trim() && (
-            <span className="inline-flex max-w-64 items-center gap-1 rounded-full bg-primary/10 px-3 py-1" title={query}>
-              <span className="truncate">Query: &ldquo;{query}&rdquo;</span>
-              <button aria-label="Remove search filter"
-                onClick={() => setQuery("")}
-                className="hover:text-destructive"
-                title="Remove filter"
-              >
-                <X className="size-3" />
-              </button>
-            </span>
-          )}
-          {selectedCategory && (
-            <span className="inline-flex items-center gap-1 rounded-full bg-primary/10 px-3 py-1">
-              Category: {selectedCategory}
-              <button aria-label="Remove category filter"
-                onClick={() => setSelectedCategory("")}
-                className="hover:text-destructive"
-                title="Remove filter"
-              >
-                <X className="size-3" />
-              </button>
-            </span>
-          )}
-          {selectedTag && (
-            <span className="inline-flex items-center gap-1 rounded-full bg-primary/10 px-3 py-1">
-              Tag: {selectedTag}
-              <button aria-label="Remove tag filter"
-                onClick={() => setSelectedTag("")}
-                className="hover:text-destructive"
-                title="Remove filter"
-              >
-                <X className="size-3" />
-              </button>
-            </span>
-          )}
-        </div>
-      )}
-
-      {/* Search Results */}
-      {hasActiveFilters && (
-        <div className="space-y-4">
-          {isSearching ? (
-            <p className="py-8 text-center text-muted-foreground" role="status">Searching…</p>
-          ) : results.length > 0 ? (
-            <>
-              <h2 className="text-lg font-semibold">
-                Found {results.length} {results.length === 1 ? "result" : "results"}
-              </h2>
-              <div className="grid gap-6">
-                {results.map((post) => (
-                  <BlogCard key={post.slug} post={post} />
-                ))}
-              </div>
-            </>
-          ) : (
-            <p className="py-8 text-center text-muted-foreground">
-              No articles found matching your search criteria
-            </p>
-          )}
-        </div>
-      )}
-    </div>
+      <div className="mt-2">{isFiltering ? results ? <PostList posts={results} /> : null : children}</div>
+    </>
   )
 }

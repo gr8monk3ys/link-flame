@@ -3,14 +3,10 @@ import { Metadata } from "next";
 
 export const metadata: Metadata = {
   robots: { index: false, follow: false },
-  title: "Referral Program",
-  description: "Share your referral code with friends and earn rewards when they make their first purchase.",
+  title: "Your referral code",
+  description: "Your Link Flame referral code and link.",
 };
 
 export default function ReferralsPage() {
-  return (
-    <div className="container max-w-4xl py-10">
-      <ReferralDashboard />
-    </div>
-  );
+  return <ReferralDashboard />;
 }

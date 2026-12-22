@@ -1,9 +1,7 @@
-import * as React from 'react'
-import Image from 'next/image'
 import Link from 'next/link'
-import { cn, formatPrice } from '@/lib/utils'
-import { Badge } from '@/components/ui/badge'
-import { StarIcon, Leaf, ShoppingBag } from 'lucide-react'
+
+import { ProductThumb } from '@/components/matchbox/ProductThumb'
+import { formatNumber, formatPrice } from '@/lib/utils'
 
 export interface BrandProduct {
   id: string
@@ -26,149 +24,63 @@ export interface BrandProduct {
 export interface BrandProductsProps {
   products: BrandProduct[]
   brandName: string
-  className?: string
 }
 
-function ProductCard({ product }: { product: BrandProduct }) {
-  const isOnSale = product.salePrice != null && product.salePrice > 0 && product.salePrice < product.price
-  const displayPrice = product.salePrice || product.price
-  const isOutOfStock = product.inventory <= 0
-
-  return (
-    <Link
-      href={`/products/${product.id}`}
-      className="group block overflow-hidden rounded-lg border bg-card transition-shadow hover:shadow-md"
-    >
-      {/* Image */}
-      <div className="relative aspect-square bg-muted">
-        <Image
-          src={product.image}
-          alt={product.title}
-          fill
-          className="object-cover object-center transition-transform duration-300 group-hover:scale-105"
-          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
-        />
-
-        {/* Badges */}
-        <div className="absolute left-2 top-2 flex flex-col gap-1">
-          {product.featured && (
-            <Badge className="bg-primary text-xs text-primary-foreground">
-              Featured
-            </Badge>
-          )}
-          {isOnSale && (
-            <Badge variant="destructive" className="text-xs">
-              Sale
-            </Badge>
-          )}
-        </div>
-
-        {/* Eco badges */}
-        <div className="absolute right-2 top-2 flex flex-col gap-1">
-          {product.isPlasticFree && (
-            <Badge variant="outline" className="bg-card/90 text-xs">
-              Plastic-Free
-            </Badge>
-          )}
-          {product.isVegan && (
-            <Badge variant="outline" className="bg-card/90 text-xs">
-              <Leaf className="mr-1 size-3" />
-              Vegan
-            </Badge>
-          )}
-        </div>
-
-        {isOutOfStock && (
-          <div className="absolute inset-0 flex items-center justify-center bg-black/40">
-            <span className="font-semibold text-white">Out of Stock</span>
-          </div>
-        )}
-      </div>
-
-      {/* Content */}
-      <div className="p-4">
-        <p className="text-xs uppercase tracking-wide text-muted-foreground">
-          {product.category}
-        </p>
-
-        <h3 className="mt-1 line-clamp-2 font-medium text-foreground transition-colors group-hover:text-primary">
-          {product.title}
-        </h3>
-
-        {/* Rating */}
-        {product.averageRating != null && product.averageRating > 0 && (
-          <div className="mt-2 flex items-center gap-1">
-            <div className="flex items-center">
-              {[0, 1, 2, 3, 4].map((star) => (
-                <StarIcon
-                  key={star}
-                  className={cn(
-                    'size-3',
-                    star < Math.round(product.averageRating!)
-                      ? 'fill-yellow-400 text-yellow-400'
-                      : 'text-muted-foreground/40'
-                  )}
-                />
-              ))}
-            </div>
-            <span className="text-xs text-muted-foreground">
-              ({product.reviewCount})
-            </span>
-          </div>
-        )}
-
-        {/* Price */}
-        <div className="mt-2 flex items-baseline gap-2">
-          <span className="font-semibold text-foreground">
-            {formatPrice(displayPrice)}
-          </span>
-          {isOnSale && (
-            <span className="text-sm text-muted-foreground line-through">
-              {formatPrice(product.price)}
-            </span>
-          )}
-        </div>
-      </div>
-    </Link>
-  )
+function facts(product: BrandProduct): string {
+  return [
+    product.inventory <= 0 && 'out of stock',
+    product.isPlasticFree && 'plastic-free',
+    product.isVegan && 'vegan',
+    product.isCrueltyFree && 'cruelty-free',
+    product.isOrganicCertified && 'certified organic',
+    product.averageRating &&
+      `${formatNumber(product.averageRating, 1)} out of 5 from ${product.reviewCount} ${product.reviewCount === 1 ? 'review' : 'reviews'}`,
+  ]
+    .filter(Boolean)
+    .join(', ')
 }
 
-export function BrandProducts({ products, brandName, className }: BrandProductsProps) {
-  if (products.length === 0) {
-    return (
-      <section className={cn('py-12', className)}>
-        <h2 className="mb-8 text-2xl font-bold">
-          Products from {brandName}
-        </h2>
-        <div className="rounded-lg border bg-muted py-12 text-center">
-          <ShoppingBag className="mx-auto size-12 text-muted-foreground" />
-          <p className="mt-4 text-muted-foreground">
-            No products available from this brand yet.
-          </p>
-          <p className="mt-2 text-sm text-muted-foreground">
-            Check back soon for new arrivals!
-          </p>
-        </div>
-      </section>
-    )
-  }
-
+export function BrandProducts({ products, brandName }: BrandProductsProps) {
   return (
-    <section className={cn('py-12', className)}>
-      <div className="mb-8 flex items-center justify-between">
-        <h2 className="text-2xl font-bold">
-          Products from {brandName}
-        </h2>
-        <p className="text-muted-foreground">
-          {products.length} product{products.length !== 1 ? 's' : ''}
-        </p>
-      </div>
-
-      <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-        {products.map((product) => (
-          <ProductCard key={product.id} product={product} />
-        ))}
-      </div>
+    <section aria-labelledby="brand-products" className="border-t-2 border-foreground pt-10">
+      <h2 id="brand-products">
+        {products.length > 0 ? `From ${brandName}, in the shop` : `We sell nothing from ${brandName} yet`}
+      </h2>
+      {products.length === 0 ? (
+        <Link href="/swaps" className="link tap mt-5 font-bold">
+          See the swaps we checked from other brands
+        </Link>
+      ) : (
+        <ul className="mt-6 divide-y divide-border">
+          {products.map((product) => {
+            const now = product.salePrice || product.price
+            return (
+              <li key={product.id}>
+                <Link
+                  href={`/products/${product.id}`}
+                  className="group grid grid-cols-[6rem_1fr_auto] items-center gap-x-5 py-5 sm:grid-cols-[8rem_1fr_auto] sm:gap-x-8"
+                >
+                  <ProductThumb title={product.title} image={product.image} className="w-full" />
+                  <span>
+                    <span className="block text-xl font-bold leading-snug underline-offset-4 group-hover:underline">
+                      {product.title}
+                    </span>
+                    <span className="block text-muted-foreground first-letter:uppercase">{facts(product) || product.category}</span>
+                  </span>
+                  <span data-voice="display" className="text-right font-display text-[1.625rem] leading-none text-primary">
+                    {formatPrice(now)}
+                    {now < product.price && (
+                      <s className="mt-1 block font-sans text-base font-normal text-muted-foreground">
+                        {formatPrice(product.price)}
+                      </s>
+                    )}
+                  </span>
+                </Link>
+              </li>
+            )
+          })}
+        </ul>
+      )}
     </section>
   )
 }

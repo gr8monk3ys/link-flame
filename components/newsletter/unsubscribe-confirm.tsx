@@ -31,7 +31,7 @@ export function UnsubscribeConfirm() {
   if (!id || !token) {
     return (
       <div>
-        <p className="label-mono mb-4">Link not complete</p>
+        <p className="meta mb-4">Link not complete</p>
         <p className="mb-8 text-lg text-muted-foreground">
           This page needs the full unsubscribe link from one of our emails. Open
           the most recent email from us and use the link at the bottom.
@@ -46,7 +46,7 @@ export function UnsubscribeConfirm() {
   if (status === "done") {
     return (
       <div>
-        <p className="label-mono mb-4">Done</p>
+        <p className="meta mb-4">Done</p>
         <p className="mb-8 text-lg text-foreground" role="status">
           You are unsubscribed. We will not email this address again.
         </p>

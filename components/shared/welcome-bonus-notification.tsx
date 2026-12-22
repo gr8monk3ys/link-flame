@@ -57,10 +57,10 @@ export function WelcomeBonusNotification() {
         isClosing ? "translate-y-full opacity-0" : "translate-y-0 opacity-100"
       }`}
     >
-      <div className="relative overflow-hidden rounded-lg border border-green-200 bg-card p-4 shadow-lg dark:border-green-900/50">
+      <div className="relative overflow-hidden rounded-lg border border-success/40 bg-card p-4">
         {/* Confetti-like decoration */}
-        <div className="absolute -right-2 -top-2 size-20 rotate-12 rounded-full bg-linear-to-br from-green-100 to-green-50 opacity-50 dark:from-green-900/30 dark:to-green-950/40" />
-        <div className="absolute -bottom-4 -left-4 size-16 -rotate-12 rounded-full bg-linear-to-tr from-yellow-100 to-yellow-50 opacity-50 dark:from-yellow-900/30 dark:to-yellow-950/40" />
+        <div className="absolute -right-2 -top-2 size-20 rotate-12 rounded-full bg-muted opacity-50" />
+        <div className="absolute -bottom-4 -left-4 size-16 -rotate-12 rounded-full bg-muted opacity-50" />
 
         <button
           onClick={handleDismiss}
@@ -71,24 +71,21 @@ export function WelcomeBonusNotification() {
         </button>
 
         <div className="relative flex gap-4">
-          <div className="flex size-12 shrink-0 items-center justify-center rounded-full bg-green-100 dark:bg-green-900/30">
-            <Gift className="size-6 text-green-700 dark:text-green-400" />
-          </div>
 
           <div className="flex-1 pr-6">
             <div className="flex items-center gap-2">
               <h3 className="font-semibold text-foreground">Welcome to Link Flame!</h3>
-              <Sparkles className="size-4 text-yellow-500" />
+              <Sparkles className="size-4 text-warning" />
             </div>
             <p className="mt-1 text-sm text-muted-foreground">
-              You have earned <span className="font-bold text-green-700 dark:text-green-400">{bonusPoints} bonus points</span> for joining our community!
+              You have earned <span className="font-bold text-success">{bonusPoints} bonus points</span> for joining our community!
             </p>
             <p className="mt-1 text-xs text-muted-foreground">
               Use your points for discounts on eco-friendly products.
             </p>
 
             <div className="mt-3 flex gap-2">
-              <Button size="sm" className="bg-green-700 hover:bg-green-800" asChild>
+              <Button size="sm" className="bg-success hover:bg-success/85" asChild>
                 <Link href="/account/loyalty">
                   View My Points
                 </Link>

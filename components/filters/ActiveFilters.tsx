@@ -254,23 +254,21 @@ export function ActiveFilters({ className, queryString, initialValues }: ActiveF
 
   return (
     <div className={cn('flex flex-wrap items-center gap-2', className)}>
-      <span className="mr-1 text-sm text-muted-foreground">Active filters:</span>
+      <span className="mr-1 font-bold">Showing only</span>
 
       {activeFilters.map((filter) => (
         <span
           key={`${filter.type}-${filter.label}`}
-          className="inline-flex max-w-64 items-center gap-1 rounded-full bg-muted px-2.5 py-1 text-sm text-foreground"
+          className="inline-flex max-w-72 items-center rounded-md bg-sulphur pl-3 font-semibold text-ink"
           title={filter.label}
         >
           <span className="truncate">{filter.label}</span>
           <button
             onClick={filter.onRemove}
-            className="ml-1 rounded-full p-0.5 transition-colors hover:bg-muted focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
+            className="ml-1 inline-flex size-11 shrink-0 items-center justify-center text-xl"
             aria-label={`Remove ${filter.label} filter`}
           >
-            <svg aria-hidden="true" className="size-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-            </svg>
+            <span aria-hidden="true">×</span>
           </button>
         </span>
       ))}
@@ -278,7 +276,7 @@ export function ActiveFilters({ className, queryString, initialValues }: ActiveF
       {activeFilters.length > 1 && (
         <button
           onClick={clearAllFilters}
-          className="ml-2 text-sm text-muted-foreground underline hover:text-foreground"
+          className="link tap ml-2 font-bold"
         >
           Clear all
         </button>

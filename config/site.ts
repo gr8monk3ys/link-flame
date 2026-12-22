@@ -10,86 +10,45 @@ export const siteConfig = {
   description: "Practical guides for wasting less at home, and a few things we make ourselves.",
   url: baseUrl,
   mainNav: [
+    { title: "Guides", href: "/products" },
+    { title: "Checked swaps", href: "/swaps" },
+    { title: "Find your swap", href: "/quiz" },
     {
-      title: "Shop",
+      title: "Learn",
       items: [
         {
-          title: "All Products",
-          href: "/products",
-          description: "Our own PDF guides",
-        },
-        {
-          title: "Guides",
-          href: "/collections?category=Guides",
-          description: "Printable PDF guides for wasting less at home",
-        },
-        {
-          title: "Free guide",
-          href: "/free-guide",
-          description: "The First Count: a one-day tally sheet, free PDF",
-        },
-        {
-          title: "Checked swaps",
-          href: "/swaps",
-          description: "Other brands' products, with what is proven and what is not",
-        },
-      ],
-    },
-    {
-      title: "Company",
-      items: [
-        {
-          title: "About us",
-          href: "/about-us",
-          description: "Learn more about our story and values",
-        },
-        {
-          title: "Blog",
-          href: "/blogs",
-          description: "Read our latest eco-friendly news and insights",
-        },
-        {
-          title: "Guides & Tips",
-          href: "/guides-and-tips",
-          description: "Sustainable living tips and guides",
-        },
-        {
-          title: "FAQ",
-          href: "/faq",
-          description: "Frequently asked questions about eco-friendly products and services",
-        },
-      ],
-    },
-    {
-      title: "Eco Living",
-      items: [
-        {
-          title: "Green Home & Garden",
+          title: "Green home and garden",
           href: "/guides-and-tips/green-home",
-          description: "Sustainable home solutions and eco-friendly gardening tips",
+          description: "Energy, water, and what grows on a windowsill",
         },
         {
-          title: "Fashion & Beauty",
-          href: "/guides-and-tips/fashion-beauty",
-          description: "Sustainable fashion and natural beauty products",
-        },
-        {
-          title: "Zero Waste",
+          title: "Zero waste",
           href: "/guides-and-tips/zero-waste",
-          description: "Tips and products for a zero-waste lifestyle",
+          description: "Kitchen, bathroom and shopping habits",
         },
         {
-          title: "Clean Transportation",
+          title: "Fashion and beauty",
+          href: "/guides-and-tips/fashion-beauty",
+          description: "Clothes and bathroom shelves that last",
+        },
+        {
+          title: "Getting around",
           href: "/guides-and-tips/clean-transport",
-          description: "Lower-impact travel, EV basics, and charging guides",
+          description: "Bikes, buses, EVs and charging",
         },
         {
-          title: "Sustainable Travel",
+          title: "Travel",
           href: "/guides-and-tips/sustainable-travel",
-          description: "Pack lighter, waste less, and support local communities",
+          description: "Pack lighter and waste less on the road",
+        },
+        {
+          title: "The blog",
+          href: "/blogs",
+          description: "Longer reads and news from the shop",
         },
       ],
     },
+    { title: "About", href: "/about-us" },
   ],
   links: {
     twitter: "https://twitter.com/linkflame",

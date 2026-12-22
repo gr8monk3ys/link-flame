@@ -428,25 +428,10 @@ test.describe('Product Browsing', () => {
       // Should be on product detail page
       expect(page.url()).toMatch(/\/products\/[a-zA-Z0-9-]+/)
 
-      // Check for expected elements
-      const hasTitle = await page
-        .locator('h1')
-        .isVisible({ timeout: 5000 })
-        .catch(() => false)
-
-      const hasPrice = await page
-        .locator('text=/\\$[0-9]+/')
-        .first()
-        .isVisible({ timeout: 3000 })
-        .catch(() => false)
-
-      const hasImage = await page
-        .locator('img')
-        .first()
-        .isVisible({ timeout: 3000 })
-        .catch(() => false)
-
-      expect(hasTitle || hasPrice || hasImage).toBeTruthy()
+      // Wait for the page rather than looking once: the skeleton may still be
+      // up. By role, because React streams the page into a hidden block first.
+      await expect(page.getByRole('heading', { level: 1 })).toBeVisible({ timeout: 10000 })
+      await expect(page.locator('text=/\\$[0-9]+/').first()).toBeVisible({ timeout: 10000 })
     })
 
     test('product detail shows stock status', async ({ page }) => {

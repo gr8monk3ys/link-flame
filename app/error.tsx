@@ -3,6 +3,9 @@
 import { useEffect } from 'react'
 import Link from 'next/link'
 
+import { StatusPage } from '@/components/layout/status-page'
+import { Button } from '@/components/ui/button'
+
 export default function Error({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
   useEffect(() => {
     if (process.env.NODE_ENV === 'development') {
@@ -11,13 +14,20 @@ export default function Error({ error, reset }: { error: Error & { digest?: stri
   }, [error])
 
   return (
-    <div className="flex min-h-[50vh] flex-col items-center justify-center px-4">
-      <h1 className="mb-2 text-xl font-semibold">Something went wrong</h1>
-      <p className="mb-6 text-muted-foreground">An unexpected error occurred. Please try again.</p>
-      <div className="flex gap-3">
-        <button onClick={() => reset()} className="rounded-md bg-green-700 px-4 py-2 text-sm text-white hover:bg-green-800">Try again</button>
-        <Link href="/" className="rounded-md bg-muted px-4 py-2 text-sm text-foreground hover:bg-muted/80">Go home</Link>
+    <StatusPage title="Something went wrong" tone="red">
+      <p className="mt-4 max-w-lg text-lg text-muted-foreground">
+        This page broke on our side. Trying again often fixes it. If it keeps happening,{' '}
+        <Link href="/contact" className="link text-foreground">
+          tell us
+        </Link>
+        {error.digest ? <> and give this code: <code className="font-mono text-foreground">{error.digest}</code></> : null}.
+      </p>
+      <div className="mt-7 flex flex-wrap gap-3">
+        <Button size="lg" onClick={() => reset()}>Try again</Button>
+        <Button asChild size="lg" variant="outline">
+          <Link href="/">Go to the home page</Link>
+        </Button>
       </div>
-    </div>
+    </StatusPage>
   )
 }

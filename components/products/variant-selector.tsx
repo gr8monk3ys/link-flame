@@ -148,7 +148,7 @@ export function VariantSelector({
                     relative min-w-12 rounded-md border px-4 py-2 text-sm font-medium
                     transition-colors duration-150
                     ${isSelected
-                      ? "border-green-600 bg-green-700 text-white"
+                      ? "border-success bg-success text-white"
                       : isAvailable
                         ? "border-border bg-card text-foreground hover:border-primary/40"
                         : "cursor-not-allowed border-border bg-muted text-muted-foreground/40"
@@ -189,7 +189,7 @@ export function VariantSelector({
                   disabled={!isAvailable}
                   className={`
                     relative flex items-center justify-center rounded-full
-                    ${isSelected ? "ring-2 ring-green-600 ring-offset-2" : ""}
+                    ${isSelected ? "outline-3 outline-offset-3 outline-foreground" : ""}
                     ${!isAvailable ? "cursor-not-allowed opacity-40" : "cursor-pointer"}
                   `}
                   title={value as string}
@@ -207,7 +207,7 @@ export function VariantSelector({
                     <span className={`
                       rounded-full border px-3 py-1 text-sm
                       ${isSelected
-                        ? "border-green-600 bg-green-700 text-white"
+                        ? "border-success bg-success text-white"
                         : "border-border bg-card text-foreground"
                       }
                     `}>
@@ -216,7 +216,7 @@ export function VariantSelector({
                   )}
                   {!isAvailable && (
                     <span className="absolute inset-0 flex items-center justify-center">
-                      <span className="absolute h-px w-8 rotate-45 bg-gray-400" />
+                      <span className="absolute h-px w-8 rotate-45 bg-input" />
                     </span>
                   )}
                 </button>
@@ -251,7 +251,7 @@ export function VariantSelector({
                     relative rounded-md border px-4 py-2 text-sm font-medium
                     transition-colors duration-150
                     ${isSelected
-                      ? "border-green-600 bg-green-700 text-white"
+                      ? "border-success bg-success text-white"
                       : isAvailable
                         ? "border-border bg-card text-foreground hover:border-primary/40"
                         : "cursor-not-allowed border-border bg-muted text-muted-foreground/40"

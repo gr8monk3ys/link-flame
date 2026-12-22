@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
-import { Search, ExternalLink, Eye, Gift, RefreshCw } from 'lucide-react';
+import { Search, Gift, RefreshCw } from 'lucide-react';
 import { formatPrice, formatDate } from "@/lib/utils";
 import { csrfHeaders, fetchCsrfToken } from "@/lib/csrf-client";
 
@@ -190,14 +190,14 @@ export default function AdminOrdersPage() {
   function getPaymentStatusBadge(status: string): string {
     switch (status) {
       case 'paid':
-        return 'bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-200';
+        return 'bg-success-muted text-success';
       case 'failed':
-        return 'bg-red-100 dark:bg-red-900/30 text-red-800 dark:text-red-200';
+        return 'bg-destructive-muted text-destructive';
       case 'refunded':
-        return 'bg-purple-100 dark:bg-purple-900/30 text-purple-800 dark:text-purple-200';
+        return 'bg-info-muted text-info';
       case 'pending':
       default:
-        return 'bg-yellow-100 dark:bg-yellow-900/30 text-yellow-800 dark:text-yellow-200';
+        return 'bg-warning-muted text-warning';
     }
   }
 
@@ -241,12 +241,12 @@ export default function AdminOrdersPage() {
     <div className="space-y-6">
       {/* Header */}
       <div>
-        <h1 className="text-3xl font-bold text-foreground">Orders</h1>
-        <p className="mt-2 text-muted-foreground">Manage customer orders and shipping</p>
+        <h1>Orders</h1>
+        <p className="mt-3! text-muted-foreground">Manage customer orders and shipping</p>
       </div>
 
       {/* Filters */}
-      <div className="rounded-lg bg-card p-4 shadow-sm">
+      <div>
         <div className="flex flex-col gap-4">
           <div className="relative">
             <Search className="absolute left-3 top-1/2 size-5 -translate-y-1/2 text-muted-foreground" />
@@ -255,14 +255,14 @@ export default function AdminOrdersPage() {
               placeholder="Search by customer name, email, or order ID…"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="w-full rounded-lg border border-border py-2 pl-10 pr-4 focus-visible:border-transparent focus-visible:ring-2 focus-visible:ring-ring"
+              className="input-field h-11 w-full rounded-md pl-10 pr-4"
             />
           </div>
-          <div className="flex gap-4">
+          <div className="flex flex-col gap-4 sm:flex-row">
             <select aria-label="Filter by payment status" name="statusFilter"
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
-              className="flex-1 rounded-lg border border-border bg-background px-4 py-2 text-foreground focus-visible:border-transparent focus-visible:ring-2 focus-visible:ring-ring"
+              className="input-field h-11 w-full rounded-md px-3 sm:flex-1"
             >
               <option value="all">All Payment Statuses</option>
               <option value="pending">Pending</option>
@@ -273,7 +273,7 @@ export default function AdminOrdersPage() {
             <select aria-label="Filter by shipping status" name="shippingFilter"
               value={shippingFilter}
               onChange={(e) => setShippingFilter(e.target.value)}
-              className="flex-1 rounded-lg border border-border bg-background px-4 py-2 text-foreground focus-visible:border-transparent focus-visible:ring-2 focus-visible:ring-ring"
+              className="input-field h-11 w-full rounded-md px-3 sm:flex-1"
             >
               <option value="all">All Shipping Statuses</option>
               <option value="pending">Pending</option>
@@ -289,40 +289,40 @@ export default function AdminOrdersPage() {
       </div>
 
       {/* Orders Table */}
-      <div className="overflow-x-auto rounded-lg bg-card shadow-sm">
-        <table className="min-w-full divide-y divide-border tabular-nums">
-          <thead className="bg-muted">
+      <div className="overflow-x-auto">
+        <table className="min-w-full tabular-nums">
+          <thead className="border-b-2 border-foreground">
             <tr>
-              <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-muted-foreground">
+              <th className="px-2 py-3 text-left font-bold first:pl-0">
                 Order ID
               </th>
-              <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-muted-foreground">
+              <th className="px-2 py-3 text-left font-bold first:pl-0">
                 Customer
               </th>
-              <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-muted-foreground">
+              <th className="px-2 py-3 text-left font-bold first:pl-0">
                 Total
               </th>
-              <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-muted-foreground">
+              <th className="px-2 py-3 text-left font-bold first:pl-0">
                 Payment
               </th>
-              <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-muted-foreground">
+              <th className="px-2 py-3 text-left font-bold first:pl-0">
                 Shipping
               </th>
-              <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-muted-foreground">
+              <th className="px-2 py-3 text-left font-bold first:pl-0">
                 Tracking
               </th>
-              <th className="px-6 py-3 text-center text-xs font-medium uppercase tracking-wider text-muted-foreground">
+              <th className="px-2 py-3 text-center font-bold">
                 Gift
               </th>
-              <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-muted-foreground">
+              <th className="px-2 py-3 text-left font-bold first:pl-0">
                 Date
               </th>
-              <th className="px-6 py-3 text-right text-xs font-medium uppercase tracking-wider text-muted-foreground">
+              <th className="py-3 pl-3 text-right font-bold">
                 Actions
               </th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-border bg-card">
+          <tbody className="divide-y divide-border">
             {filteredOrders.length === 0 ? (
               <tr>
                 <td
@@ -334,35 +334,35 @@ export default function AdminOrdersPage() {
               </tr>
             ) : (
               filteredOrders.map((order) => (
-                <tr key={order.id} className="hover:bg-muted">
-                  <td className="whitespace-nowrap px-6 py-4 text-sm font-medium text-foreground">
+                <tr key={order.id}>
+                  <td className="whitespace-nowrap px-2 py-3 first:pl-0 font-medium text-foreground">
                     #{order.id}
                   </td>
-                  <td className="whitespace-nowrap px-6 py-4">
-                    <div className="text-sm font-medium text-foreground">
+                  <td className="whitespace-nowrap px-2 py-3 first:pl-0">
+                    <div className="font-bold">
                       {order.customerName}
                     </div>
-                    <div className="text-sm text-muted-foreground">
+                    <div className="text-muted-foreground">
                       {order.customerEmail}
                     </div>
                   </td>
-                  <td className="whitespace-nowrap px-6 py-4 text-sm text-foreground">
+                  <td className="whitespace-nowrap px-2 py-3 first:pl-0 text-foreground">
                     {formatPrice(order.amount)}
                   </td>
-                  <td className="whitespace-nowrap px-6 py-4">
+                  <td className="whitespace-nowrap px-2 py-3 first:pl-0">
                     <span
-                      className={`inline-flex rounded-full px-2 py-1 text-xs font-semibold leading-5 ${getPaymentStatusBadge(order.status)}`}
+                      className={`inline-flex rounded-sm px-2 py-0.5 font-semibold ${getPaymentStatusBadge(order.status)}`}
                     >
                       {order.status}
                     </span>
                   </td>
-                  <td className="whitespace-nowrap px-6 py-4">
+                  <td className="whitespace-nowrap px-2 py-3 first:pl-0">
                     <select aria-label={`Shipping status for order ${order.id}`} name="shippingStatus"
                       value={order.shippingStatus || 'pending'}
                       onChange={(e) =>
                         updateShippingStatus(order.id, e.target.value)
                       }
-                      className="rounded border border-border bg-background px-2 py-1 text-sm text-foreground focus-visible:border-transparent focus-visible:ring-2 focus-visible:ring-ring"
+                      className="input-field h-11 rounded-md px-2"
                     >
                       <option value="pending">Pending</option>
                       <option value="processing">Processing</option>
@@ -373,7 +373,7 @@ export default function AdminOrdersPage() {
                       <option value="cancelled">Cancelled</option>
                     </select>
                   </td>
-                  <td className="px-6 py-4">
+                  <td className="px-2 py-3 first:pl-0">
                     {shouldShowTracking(order.shippingStatus) ? (
                       <div className="flex flex-col gap-1">
                         <select name="shippingCarrier" aria-label={`Shipping carrier for order ${order.id}`}
@@ -387,7 +387,7 @@ export default function AdminOrdersPage() {
                               e.target.value
                             )
                           }
-                          className="w-28 rounded border border-border bg-background p-1 text-xs text-foreground focus-visible:border-transparent focus-visible:ring-2 focus-visible:ring-ring"
+                          className="input-field h-11 w-36 rounded-md px-2"
                         >
                           {CARRIER_OPTIONS.map((opt) => (
                             <option key={opt.value} value={opt.value}>
@@ -424,23 +424,23 @@ export default function AdminOrdersPage() {
                               );
                             }
                           }}
-                          className="w-36 rounded border border-border px-2 py-1 text-xs focus-visible:border-transparent focus-visible:ring-2 focus-visible:ring-ring"
+                          className="input-field h-11 w-40 rounded-md px-2"
                         />
                       </div>
                     ) : (
-                      <span className="text-xs text-muted-foreground">-</span>
+                      <span className="text-muted-foreground">-</span>
                     )}
                   </td>
-                  <td className="whitespace-nowrap px-6 py-4 text-center">
+                  <td className="whitespace-nowrap px-2 py-3 first:pl-0 text-center">
                     {order.isGift ? (
                       <div className="group relative inline-block">
-                        <span className="inline-flex items-center gap-1 rounded-full bg-pink-100 px-2 py-1 text-xs font-medium text-pink-800 dark:bg-pink-900/30 dark:text-pink-200">
+                        <span className="inline-flex items-center gap-1 rounded-md bg-muted px-2 py-0.5 font-semibold">
                           <Gift className="size-3" />
                           Gift
                         </span>
                         {/* Tooltip with gift details */}
                         {(order.giftRecipientName || order.giftMessage) && (
-                          <div className="absolute left-1/2 z-10 mt-2 hidden w-64 -translate-x-1/2 rounded-lg bg-gray-900 p-3 text-xs text-white shadow-lg group-hover:block">
+                          <div className="absolute left-1/2 z-10 mt-2 hidden w-64 -translate-x-1/2 rounded-lg bg-foreground p-3 text-background group-hover:block">
                             {order.giftRecipientName && (
                               <div className="mb-1">
                                 <span className="font-semibold">To: </span>
@@ -453,11 +453,11 @@ export default function AdminOrdersPage() {
                               </div>
                             )}
                             {order.hidePrice && (
-                              <div className="mt-1 text-gray-300">
+                              <div className="mt-1">
                                 Prices hidden on packing slip
                               </div>
                             )}
-                            <div className="absolute -top-2 left-1/2 size-0 -translate-x-1/2 border-x-8 border-b-8 border-transparent border-b-gray-900" />
+                            <div className="absolute -top-2 left-1/2 size-0 -translate-x-1/2 border-x-8 border-b-8 border-transparent border-b-border" />
                           </div>
                         )}
                       </div>
@@ -465,23 +465,22 @@ export default function AdminOrdersPage() {
                       <span className="text-muted-foreground">-</span>
                     )}
                   </td>
-                  <td className="whitespace-nowrap px-6 py-4 text-sm text-muted-foreground">
+                  <td className="whitespace-nowrap px-2 py-3 first:pl-0 text-muted-foreground">
                     {formatDate(order.createdAt)}
                   </td>
-                  <td className="whitespace-nowrap px-6 py-4 text-right text-sm font-medium">
-                    <div className="flex items-center justify-end gap-2">
+                  <td className="whitespace-nowrap px-2 py-3 first:pl-0 text-right font-medium">
+                    <div className="flex items-center justify-end gap-3">
                       <Link
                         href={`/account/orders/${order.id}`}
-                        className="inline-flex items-center gap-1 text-blue-600 hover:text-blue-900 dark:text-blue-400"
+                        className="link tap"
                       >
-                        <Eye className="size-4" />
                         View
                       </Link>
                       {order.status === 'paid' && (
                         <button
                           onClick={() => handleRefund(order.id)}
                           disabled={refundingOrderId === order.id}
-                          className="inline-flex items-center gap-1 rounded bg-red-50 px-2 py-1 text-xs font-medium text-red-700 hover:bg-red-100 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-red-950/40 dark:text-red-300"
+                          className="cta-secondary h-11 gap-1 rounded-md px-3"
                         >
                           {refundingOrderId === order.id ? (
                             <>
@@ -503,43 +502,40 @@ export default function AdminOrdersPage() {
       </div>
 
       {/* Stats */}
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-6">
-        <div className="rounded-lg bg-card p-4 shadow-sm">
-          <p className="text-sm text-muted-foreground">Total Orders</p>
-          <p className="mt-1 text-2xl font-bold text-foreground">
+      <div className="grid grid-cols-2 gap-4 border-t-2 border-foreground pt-4 sm:grid-cols-3 md:grid-cols-6">
+        <div>
+          <p className="text-muted-foreground">Total Orders</p>
+          <p className="mt-0! text-2xl font-bold text-foreground">
             {orders.length}
           </p>
         </div>
-        <div className="rounded-lg bg-card p-4 shadow-sm">
-          <p className="text-sm text-muted-foreground">Pending</p>
-          <p className="mt-1 text-2xl font-bold text-yellow-600 dark:text-yellow-400">
+        <div>
+          <p className="text-muted-foreground">Pending</p>
+          <p className="mt-0! text-2xl font-bold text-warning">
             {orders.filter((o) => !o.shippingStatus || o.shippingStatus === 'processing').length}
           </p>
         </div>
-        <div className="rounded-lg bg-card p-4 shadow-sm">
-          <p className="text-sm text-muted-foreground">Shipped</p>
-          <p className="mt-1 text-2xl font-bold text-blue-600 dark:text-blue-400">
+        <div>
+          <p className="text-muted-foreground">Shipped</p>
+          <p className="mt-0! text-2xl font-bold text-info">
             {orders.filter((o) => o.shippingStatus === 'shipped' || o.shippingStatus === 'in_transit').length}
           </p>
         </div>
-        <div className="rounded-lg bg-card p-4 shadow-sm">
-          <p className="text-sm text-muted-foreground">Delivered</p>
-          <p className="mt-1 text-2xl font-bold text-green-700 dark:text-green-400">
+        <div>
+          <p className="text-muted-foreground">Delivered</p>
+          <p className="mt-0! text-2xl font-bold text-success">
             {orders.filter((o) => o.shippingStatus === 'delivered').length}
           </p>
         </div>
-        <div className="rounded-lg bg-card p-4 shadow-sm">
-          <p className="text-sm text-muted-foreground">Refunded</p>
-          <p className="mt-1 text-2xl font-bold text-muted-foreground">
+        <div>
+          <p className="text-muted-foreground">Refunded</p>
+          <p className="mt-0! text-2xl font-bold text-muted-foreground">
             {orders.filter((o) => o.status === 'refunded').length}
           </p>
         </div>
-        <div className="rounded-lg bg-card p-4 shadow-sm">
-          <div className="flex items-center gap-2">
-            <Gift className="size-4 text-pink-600 dark:text-pink-400" />
-            <p className="text-sm text-muted-foreground">Gift Orders</p>
-          </div>
-          <p className="mt-1 text-2xl font-bold text-pink-600 dark:text-pink-400">
+        <div>
+          <p className="text-muted-foreground">Gift Orders</p>
+          <p className="mt-0! text-2xl font-bold">
             {orders.filter((o) => o.isGift).length}
           </p>
         </div>

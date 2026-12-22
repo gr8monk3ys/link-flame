@@ -1,6 +1,7 @@
 'use client';
 
 import React, { Component, ErrorInfo, ReactNode, useEffect } from 'react';
+import { StatusPage } from '@/components/layout/status-page';
 import { Button } from '@/components/ui/button';
 import { logger } from '@/lib/logger';
 
@@ -66,77 +67,41 @@ class ErrorBoundaryClass extends Component<Props, State> {
       // Compact fallback UI for non-critical components
       if (this.props.compact) {
         return (
-          <div className="rounded-md border border-red-200 bg-red-50 p-4 dark:border-red-900/50 dark:bg-red-950/40">
-            <div className="flex">
-              <div className="shrink-0">
-                <svg aria-hidden="true" className="size-5 text-red-400" viewBox="0 0 20 20" fill="currentColor">
-                  <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clipRule="evenodd" />
-                </svg>
-              </div>
-              <div className="ml-3">
-                <h3 className="text-sm font-medium text-red-800 dark:text-red-200">Error loading component</h3>
-                <div className="mt-2 text-sm text-red-700 dark:text-red-300">
-                  <p>We encountered an error loading this section.</p>
-                  <Button 
-                    variant="outline" 
-                    size="sm" 
-                    className="mt-2"
-                    onClick={this.handleReset}
-                  >
-                    Try again
-                  </Button>
-                </div>
-              </div>
-            </div>
+          <div className="border-2 border-destructive p-5" role="alert">
+            <p className="font-bold">This part of the page did not load.</p>
+            <p className="mt-1! text-muted-foreground">The rest of the page still works.</p>
+            <Button variant="outline" className="mt-4" onClick={this.handleReset}>
+              Try again
+            </Button>
           </div>
         );
       }
 
-      // Default fallback UI
+      // Default fallback UI. It can replace the whole layout, header included,
+      // so it brings its own page margins.
       return (
-        <div className="flex h-[70vh] w-full flex-col items-center justify-center p-4 text-center">
-          <div className="mb-4 rounded-full bg-red-100 p-3 text-red-600 dark:bg-red-900/30 dark:text-red-400">
-            <svg aria-hidden="true"
-              xmlns="http://www.w3.org/2000/svg"
-              width="24"
-              height="24"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              className="size-8"
-            >
-              <circle cx="12" cy="12" r="10" />
-              <line x1="12" y1="8" x2="12" y2="12" />
-              <line x1="12" y1="16" x2="12.01" y2="16" />
-            </svg>
-          </div>
-          <h2 className="mb-2 text-2xl font-bold">Something went wrong</h2>
-          <p className="mb-4 max-w-md text-muted-foreground">
-            We&rsquo;re sorry, but there was an error loading this page. Please try again or contact support if the problem persists.
-          </p>
-          <div className="space-x-2">
-            <Button onClick={this.handleReset}>Try Again</Button>
-            <Button variant="outline" onClick={this.handleReload}>
-              Reload Page
-            </Button>
-            {/* A plain link on purpose: a full document load is what clears a crashed tree. */}
-            <Button variant="outline" asChild>
-              <a href="/">Go to Homepage</a>
-            </Button>
-          </div>
-          {process.env.NODE_ENV === 'development' && this.state.error && (
-            <div className="mt-6 max-w-lg overflow-auto rounded-md bg-muted p-4 text-left text-sm">
-              <p className="font-mono font-bold">{this.state.error.toString()}</p>
-              {this.state.errorInfo && (
-                <pre className="mt-2 text-xs text-muted-foreground">
-                  {this.state.errorInfo.componentStack}
-                </pre>
-              )}
+        <div className="container px-4 pt-8 sm:px-6 lg:px-8">
+          <StatusPage title="Something went wrong" tone="red">
+            <p className="mt-4 max-w-lg text-lg text-muted-foreground">
+              This page broke on our side. Try again, or reload it.
+            </p>
+            <div className="mt-7 flex flex-wrap items-center gap-3">
+              <Button size="lg" onClick={this.handleReset}>Try again</Button>
+              <Button size="lg" variant="outline" onClick={this.handleReload}>
+                Reload the page
+              </Button>
+              {/* A plain link on purpose: a full document load is what clears a crashed tree. */}
+              <a href="/" className="link tap px-2 font-bold">Go to the home page</a>
             </div>
-          )}
+            {process.env.NODE_ENV === 'development' && this.state.error && (
+              <div className="mt-8 max-w-2xl overflow-auto bg-muted p-4 text-sm">
+                <p className="font-mono font-bold">{this.state.error.toString()}</p>
+                {this.state.errorInfo && (
+                  <pre className="mt-2">{this.state.errorInfo.componentStack}</pre>
+                )}
+              </div>
+            )}
+          </StatusPage>
         </div>
       );
     }

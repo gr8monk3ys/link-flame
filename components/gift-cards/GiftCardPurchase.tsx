@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { Textarea } from '@/components/ui/textarea'
 import { toast } from 'sonner'
 import { cn, formatPrice } from '@/lib/utils'
 
@@ -75,7 +76,7 @@ export function GiftCardPurchase({ onPurchaseComplete, className }: GiftCardPurc
         }
         const giftCard: PurchasedGiftCard = data.data
         setPurchasedCard(giftCard)
-        toast.success('Gift card purchased successfully!')
+        toast.success('Paid. Here is your gift card.')
         onPurchaseComplete?.(giftCard)
       } catch (error) {
         toast.error(error instanceof Error ? error.message : 'Could not confirm your gift card payment')
@@ -201,215 +202,140 @@ export function GiftCardPurchase({ onPurchaseComplete, className }: GiftCardPurc
   // Show success state after purchase
   if (purchasedCard) {
     return (
-      <div className={cn('rounded-lg border bg-card p-6', className)}>
-        <div className="space-y-4 text-center">
-          <div className="mx-auto flex size-16 items-center justify-center rounded-full bg-green-100 dark:bg-green-900/30">
-            <svg aria-hidden="true"
-              className="size-8 text-green-700 dark:text-green-400"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M5 13l4 4L19 7"
-              />
-            </svg>
-          </div>
-          <h3 className="text-lg font-semibold text-foreground">Gift Card Purchased!</h3>
-          <p className="text-sm text-muted-foreground">
-            Your gift card is ready to use or share.
-          </p>
-
-          <div className="mt-6 space-y-3 rounded-lg bg-muted p-4">
-            <div>
-              <p className="text-xs uppercase tracking-wide text-muted-foreground">Gift Card Code</p>
-              <p className="mt-1 font-mono text-xl font-bold tracking-wider text-foreground" translate="no">
-                {purchasedCard.code}
-              </p>
-            </div>
-            <div>
-              <p className="text-xs uppercase tracking-wide text-muted-foreground">Amount</p>
-              <p className="mt-1 text-2xl font-bold text-green-700 dark:text-green-400">
-                {formatPrice(purchasedCard.amount)}
-              </p>
-            </div>
-            {purchasedCard.expiresAt && (
-              <div>
-                <p className="text-xs uppercase tracking-wide text-muted-foreground">Expires</p>
-                <p className="mt-1 text-sm text-foreground">
-                  {new Date(purchasedCard.expiresAt).toLocaleDateString('en-US', {
-                    year: 'numeric',
-                    month: 'long',
-                    day: 'numeric',
-                  })}
-                </p>
-              </div>
-            )}
-          </div>
-
-          <div className="flex flex-col gap-2 pt-4">
-            <Button
-              onClick={() => {
-                navigator.clipboard.writeText(purchasedCard.code)
-                toast.success('Gift card code copied to clipboard!')
-              }}
-              variant="outline"
-            >
-              Copy Code
-            </Button>
-            <Button onClick={handlePurchaseAnother} variant="ghost">
-              Purchase Another
-            </Button>
-          </div>
+      <section role="status" className={cn('tone-yellow rounded-md p-6 sm:p-10', className)}>
+        <h2>Your gift card is ready</h2>
+        <p className="mt-3 text-lg">Copy the code now, and send it to whoever it is for.</p>
+        <p className="mt-6! font-mono text-2xl font-bold break-all" translate="no">
+          {purchasedCard.code}
+        </p>
+        <p className="mt-2! text-lg">
+          Worth {formatPrice(purchasedCard.amount)}
+          {purchasedCard.expiresAt && (
+            <>
+              , until{' '}
+              {new Date(purchasedCard.expiresAt).toLocaleDateString('en-US', {
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric',
+              })}
+            </>
+          )}
+        </p>
+        <div className="mt-6 flex flex-wrap gap-3">
+          <Button
+            onClick={() => {
+              navigator.clipboard.writeText(purchasedCard.code)
+              toast.success('Code copied')
+            }}
+          >
+            Copy the code
+          </Button>
+          <Button onClick={handlePurchaseAnother} variant="outline">
+            Buy another
+          </Button>
         </div>
-      </div>
+      </section>
     )
   }
 
-  return (
-    <div className={cn('rounded-lg border bg-card p-6', className)}>
-      <h3 className="mb-4 text-lg font-semibold text-foreground">Purchase a Gift Card</h3>
+  const amount = getEffectiveAmount()
 
-      <form onSubmit={handleSubmit} className="space-y-6">
-        {/* Amount Selection */}
-        <div className="space-y-3">
-          <Label id="amount-label">Select Amount</Label>
-          <div className="grid grid-cols-3 gap-2 sm:grid-cols-5">
-            {PRESET_AMOUNTS.map((amount) => (
-              <Button aria-pressed={selectedAmount === amount && !isCustom}
-                key={amount}
+  return (
+    <section aria-labelledby="buy-gift-card" className={cn('border-2 border-foreground p-5 sm:p-8', className)}>
+      <h2 id="buy-gift-card">Buy one</h2>
+
+      <form onSubmit={handleSubmit} className="mt-6 space-y-6">
+        <div role="group" aria-labelledby="amount-label">
+          <Label id="amount-label">Amount</Label>
+          <div className="mt-2 grid grid-cols-3 gap-2 sm:grid-cols-5">
+            {PRESET_AMOUNTS.map((preset) => (
+              <Button
+                key={preset}
                 type="button"
-                variant={selectedAmount === amount && !isCustom ? 'default' : 'outline'}
-                onClick={() => handleAmountSelect(amount)}
-                className="h-12"
+                aria-pressed={selectedAmount === preset && !isCustom}
+                variant={selectedAmount === preset && !isCustom ? 'default' : 'outline'}
+                onClick={() => handleAmountSelect(preset)}
               >
-                ${amount}
+                ${preset}
               </Button>
             ))}
           </div>
 
-          <div className="relative mt-3">
-            <Label htmlFor="customAmount" className="sr-only">
-              Custom Amount
-            </Label>
-            <div className="relative">
-              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground">$</span>
-              <Input name="customAmount" autoComplete="off"
-                id="customAmount"
-                type="text"
-                inputMode="decimal"
-                placeholder="e.g. 75"
-                value={customAmount}
-                onChange={handleCustomAmountChange}
-                onFocus={handleCustomAmountFocus}
-                className={cn(
-                  'pl-8',
-                  isCustom && customAmount && 'ring-2 ring-primary'
-                )}
-              />
-            </div>
-            <p className="mt-1 text-xs text-muted-foreground">
-              Min ${MIN_CUSTOM_AMOUNT} - Max ${MAX_CUSTOM_AMOUNT}
-            </p>
+          <div className="mt-4">
+            <Label htmlFor="customAmount">Or another amount, ${MIN_CUSTOM_AMOUNT} to ${MAX_CUSTOM_AMOUNT}</Label>
+            <Input
+              id="customAmount"
+              name="customAmount"
+              type="text"
+              inputMode="decimal"
+              autoComplete="off"
+              placeholder="75"
+              value={customAmount}
+              onChange={handleCustomAmountChange}
+              onFocus={handleCustomAmountFocus}
+              className="mt-2 max-w-40"
+            />
           </div>
         </div>
 
-        {/* Recipient Details (Optional) */}
-        <div className="space-y-4 border-t pt-4">
-          <h4 className="text-sm font-medium text-foreground">
-            Recipient Details <span className="text-muted-foreground">(Optional)</span>
-          </h4>
-
-          <div className="space-y-2">
-            <Label htmlFor="recipientName">Recipient Name</Label>
-            <Input name="recipientName" autoComplete="off"
-              id="recipientName"
-              type="text"
-              placeholder="e.g. Jane Doe"
-              value={recipientName}
-              onChange={(e) => setRecipientName(e.target.value)}
-              maxLength={100}
-              disabled={isLoading}
-            />
+        <fieldset className="space-y-4 border-t border-border pt-5">
+          <legend className="sr-only">Who it is for (optional)</legend>
+          <p className="text-muted-foreground">The rest is optional.</p>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div>
+              <Label htmlFor="recipientName">Their name</Label>
+              <Input
+                id="recipientName"
+                name="recipientName"
+                type="text"
+                autoComplete="off"
+                value={recipientName}
+                onChange={(e) => setRecipientName(e.target.value)}
+                maxLength={100}
+                disabled={isLoading}
+                className="mt-2"
+              />
+            </div>
+            <div>
+              <Label htmlFor="recipientEmail">Their email</Label>
+              <Input
+                id="recipientEmail"
+                name="recipientEmail"
+                type="email"
+                autoComplete="off"
+                spellCheck={false}
+                value={recipientEmail}
+                onChange={(e) => setRecipientEmail(e.target.value)}
+                maxLength={254}
+                disabled={isLoading}
+                className="mt-2"
+              />
+            </div>
           </div>
-
-          <div className="space-y-2">
-            <Label htmlFor="recipientEmail">Recipient Email</Label>
-            <Input name="recipientEmail" autoComplete="off" spellCheck={false}
-              id="recipientEmail"
-              type="email"
-              placeholder="recipient@example.com"
-              value={recipientEmail}
-              onChange={(e) => setRecipientEmail(e.target.value)}
-              maxLength={254}
-              disabled={isLoading}
-            />
-            <p className="text-xs text-muted-foreground">
-              We will send the gift card code to this email
-            </p>
-          </div>
-
-          <div className="space-y-2">
-            <Label htmlFor="message">Personal Message</Label>
-            <textarea name="message" autoComplete="off"
+          <div>
+            <Label htmlFor="message">A message for them</Label>
+            <Textarea
               id="message"
-              placeholder="Write a message for the recipient…"
+              name="message"
+              autoComplete="off"
               value={message}
               onChange={(e) => setMessage(e.target.value)}
               maxLength={500}
               disabled={isLoading}
               rows={3}
-              className="flex w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+              className="mt-2"
             />
-            <p className="text-right text-xs text-muted-foreground">
-              {message.length}/500 characters
-            </p>
           </div>
-        </div>
+          {/* There is no gift card email yet (see GIFT_CARD_SALES_OPEN), so do not promise one. */}
+          <p className="text-muted-foreground">
+            You get the code on this page after you pay. We do not email it to them.
+          </p>
+        </fieldset>
 
-        {/* Submit Button */}
-        <Button
-          type="submit"
-          className="h-12 w-full text-base"
-          disabled={isLoading || !getEffectiveAmount()}
-        >
-          {isLoading ? (
-            <span className="flex items-center">
-              <span className="mr-2 inline-flex shrink-0 animate-spin" aria-hidden="true"><svg
-                className="size-4"
-                viewBox="0 0 24 24"
-                aria-hidden="true"
-              >
-                <circle
-                  className="opacity-25"
-                  cx="12"
-                  cy="12"
-                  r="10"
-                  stroke="currentColor"
-                  strokeWidth="4"
-                  fill="none"
-                />
-                <path
-                  className="opacity-75"
-                  fill="currentColor"
-                  d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
-                />
-              </svg></span>
-              Processing…
-            </span>
-          ) : (
-            <>
-              Purchase Gift Card
-              {getEffectiveAmount() && (
-                <span className="ml-2">- {formatPrice(getEffectiveAmount() ?? 0)}</span>
-              )}
-            </>
-          )}
+        <Button type="submit" size="lg" className="w-full" disabled={isLoading || !amount}>
+          {isLoading ? 'Opening Stripe…' : amount ? `Pay ${formatPrice(amount)} with Stripe` : 'Choose an amount'}
         </Button>
       </form>
-    </div>
+    </section>
   )
 }

@@ -56,14 +56,14 @@ export function PlasticFreeTag({
     return (
       <div
         className={cn(
-          "flex items-center justify-center rounded-full bg-green-100 p-1 dark:bg-green-900/50",
+          "flex items-center justify-center rounded-full bg-success-muted p-1",
           className
         )}
         title="Plastic-Free Product"
         role="img"
         aria-label="Plastic-Free"
       >
-        <PlasticFreeIcon className={cn(config.icon, "text-green-700 dark:text-green-400")} />
+        <PlasticFreeIcon className={cn(config.icon, "text-success")} />
       </div>
     );
   }
@@ -72,7 +72,7 @@ export function PlasticFreeTag({
     return (
       <span
         className={cn(
-          "inline-flex items-center font-medium text-green-700 dark:text-green-400",
+          "inline-flex items-center font-medium text-success",
           config.label,
           className
         )}
@@ -88,7 +88,7 @@ export function PlasticFreeTag({
     return (
       <div
         className={cn(
-          "absolute -right-8 top-4 rotate-45 bg-green-700 text-center font-semibold leading-tight text-white shadow-xs",
+          "absolute -right-8 top-4 rotate-45 bg-success text-center font-semibold leading-tight text-white",
           config.corner,
           className
         )}
@@ -108,7 +108,7 @@ export function PlasticFreeTag({
     <Badge
       variant="outline"
       className={cn(
-        "border-green-200 bg-green-50 text-green-700 dark:border-green-700 dark:bg-green-900/30 dark:text-green-300",
+        "border-success/40 bg-success-muted text-success",
         "inline-flex items-center font-medium",
         config.badge,
         className
@@ -145,14 +145,14 @@ export function SustainabilityTags({
     tags.push({
       label: "Plastic-Free",
       icon: <PlasticFreeIcon className={sizeConfig[size].icon} />,
-      color: "bg-green-50 text-green-700 border-green-200 dark:border-green-900/50 dark:bg-green-900/30 dark:text-green-300",
+      color: "bg-success-muted text-success border-success/40",
     });
   }
   if (isVegan) {
     tags.push({
       label: "Vegan",
       icon: <LeafIcon className={sizeConfig[size].icon} />,
-      color: "bg-lime-50 text-lime-700 border-lime-200 dark:border-lime-900/50 dark:bg-lime-900/30 dark:text-lime-300",
+      color: "bg-success-muted text-success border-success/40",
     });
   }
   if (isCrueltyFree) {
@@ -163,7 +163,7 @@ export function SustainabilityTags({
           <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" />
         </svg>
       ),
-      color: "bg-pink-50 text-pink-700 border-pink-200 dark:border-pink-900/50 dark:bg-pink-900/30 dark:text-pink-300",
+      color: "bg-muted text-primary border-primary/40",
     });
   }
   if (isOrganicCertified) {
@@ -175,7 +175,7 @@ export function SustainabilityTags({
           <path d="M9 12l2 2 4-4" />
         </svg>
       ),
-      color: "bg-amber-50 text-amber-700 border-amber-200 dark:border-amber-900/50 dark:bg-amber-900/30 dark:text-amber-300",
+      color: "bg-warning-muted text-warning border-warning/40",
     });
   }
 

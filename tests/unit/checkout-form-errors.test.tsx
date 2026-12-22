@@ -41,7 +41,7 @@ describe('CheckoutForm', () => {
     fireEvent.change(screen.getByLabelText('Email'), { target: { value: 'demo@example.com' } })
     fireEvent.change(screen.getByLabelText('First name'), { target: { value: 'Alex' } })
     fireEvent.change(screen.getByLabelText('Last name'), { target: { value: 'Rivera' } })
-    fireEvent.click(screen.getByRole('button', { name: 'Complete Order' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Pay with Stripe' }))
 
     expect(await screen.findByRole('alert')).toHaveTextContent(
       'Failed to create checkout session. Please try again.'

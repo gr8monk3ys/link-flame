@@ -1,9 +1,5 @@
-// Imperfect Product Components
-// Components for the "Perfectly Imperfect" collection feature
-// Promotes waste reduction through discounted items with minor cosmetic issues
+// Imperfect products: items sold for less because something about them is not quite right.
 
-export { ImperfectBadge, ImperfectLabel, ImperfectSavingsBadge } from './ImperfectBadge';
-export { ImperfectBanner } from './ImperfectBanner';
-export { ImperfectReasonTooltip, ImperfectReasonBadge } from './ImperfectReasonTooltip';
-export { ImperfectProductCard, ImperfectProductGrid } from './ImperfectProductCard';
-export { ImperfectExplainer } from './ImperfectExplainer';
+export { ImperfectBadge, ImperfectSavingsBadge } from './ImperfectBadge';
+export { ImperfectReason } from './ImperfectReason';
+export { ImperfectProductCard, type ImperfectProduct } from './ImperfectProductCard';

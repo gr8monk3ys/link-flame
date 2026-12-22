@@ -68,13 +68,13 @@ const certificationIcons: Record<string, React.ReactNode> = {
 
 // Colors for different certifications
 const certificationColors: Record<string, string> = {
-  "1% for the Planet": "bg-blue-100 text-blue-800 border-blue-200 dark:border-blue-900/50 dark:bg-blue-900/30 dark:text-blue-300",
-  "B Corp Certified": "bg-emerald-100 text-emerald-800 border-emerald-200 dark:border-emerald-900/50 dark:bg-emerald-900/30 dark:text-emerald-300",
-  "Climate Neutral": "bg-teal-100 text-teal-800 border-teal-200 dark:border-teal-900/50 dark:bg-teal-900/30 dark:text-teal-300",
-  "Plastic Free": "bg-green-100 text-green-800 border-green-200 dark:border-green-900/50 dark:bg-green-900/30 dark:text-green-300",
-  "Vegan": "bg-lime-100 text-lime-800 border-lime-200 dark:border-lime-900/50 dark:bg-lime-900/30 dark:text-lime-300",
-  "Cruelty Free": "bg-pink-100 text-pink-800 border-pink-200 dark:border-pink-900/50 dark:bg-pink-900/30 dark:text-pink-300",
-  "USDA Organic": "bg-amber-100 text-amber-800 border-amber-200 dark:border-amber-900/50 dark:bg-amber-900/30 dark:text-amber-300",
+  "1% for the Planet": "bg-info-muted text-info border-info/40",
+  "B Corp Certified": "bg-success-muted text-success border-success/40",
+  "Climate Neutral": "bg-info-muted text-info border-info/40",
+  "Plastic Free": "bg-success-muted text-success border-success/40",
+  "Vegan": "bg-success-muted text-success border-success/40",
+  "Cruelty Free": "bg-muted text-primary border-primary/40",
+  "USDA Organic": "bg-warning-muted text-warning border-warning/40",
 };
 
 const sizeClasses = {

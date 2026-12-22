@@ -1,31 +1,18 @@
 #!/usr/bin/env node
 /* global console, process */
 /**
- * check-design-system.mjs — make DESIGN.md fail the build the way TypeScript does.
+ * check-design-system.mjs: make DESIGN.md fail the build the way TypeScript does.
  *
- * DESIGN.md (the Stock Ledger) documents named rules: The One Pen Rule, The
- * Flat Paper Rule, The Two Sheets Rule, The Serif Speaks Rule, … Prose does
- * not fail CI, so the rules that are mechanically checkable are checked here.
- * Zero dependencies, plain Node, one pass over app/, components/, lib/ and
- * hooks/ `*.tsx`.
+ * DESIGN.md (the matchbox labels) has rules a machine can check: no raw palette
+ * hue, no shadow, no gradient, no blur, no entrance animation, no all-caps.
+ * They are checked here over app/, components/, lib/ and hooks/ `*.tsx`, with
+ * no dependencies and in one pass.
  *
  *   node scripts/check-design-system.mjs          human-readable report
  *   node scripts/check-design-system.mjs --json   machine output
  *
- * Exit 0 when clean, 1 when any rule fires or the ratchet moves.
- *
- * Two kinds of finding:
- *
- *   HARD    a rule hit that is not covered by LEGACY. The first one fails.
- *   RATCHET the aurora-era names (raw palette hues, shadows, gradients, blur,
- *           entrance animations, font-serif) still in the tree. Each has a
- *           baseline measured on the branch that introduced this script
- *           (design/notebook-tokens, 2026-10-19). The count may only fall: a
- *           count above its baseline fails (something came back), and a count
- *           below it also fails until the baseline is lowered in the same PR,
- *           so the table always says what is true. Delete an entry when it
- *           reaches zero; its names then fail as plain violations of the rule
- *           that replaced them.
+ * Exit 0 when clean, 1 when any rule fires. The ratchet that counted the old
+ * system's class names down reached zero and is gone.
  */
 import { readdirSync, readFileSync, statSync } from "node:fs"
 import { dirname, join, relative, resolve } from "node:path"
@@ -36,13 +23,15 @@ const SCAN_DIRS = ["app", "components", "lib", "hooks"]
 
 /* ------------------------------------------------------------------ policy */
 
-/**
- * Every Tailwind hue is off-system. DESIGN.md → Colors → The One Pen Rule:
- * colour goes through the tokens, and status goes through text-success /
- * text-warning / text-info / text-destructive — never `green-500`.
- */
-const STATUS_FAMILIES = ["red", "orange", "amber", "yellow", "lime", "green", "emerald"]
-const OTHER_FAMILIES = [
+/** Every Tailwind hue is off-system: colour goes through the tokens and tones. */
+const PALETTE_FAMILIES = [
+  "red",
+  "orange",
+  "amber",
+  "yellow",
+  "lime",
+  "green",
+  "emerald",
   "slate",
   "gray",
   "zinc",
@@ -59,8 +48,6 @@ const OTHER_FAMILIES = [
   "pink",
   "rose",
 ]
-const PALETTE_FAMILIES = [...STATUS_FAMILIES, ...OTHER_FAMILIES]
-
 const PALETTE_PREFIXES =
   "bg|text|border|from|to|via|ring|shadow|placeholder|divide|outline|fill|stroke|decoration|accent|caret"
 
@@ -85,124 +72,40 @@ const ALLOWLIST = [
     // Dev-only breakpoint badge; returns null in production, never ships to a user.
     why: "dev-only breakpoint indicator, returns null in production",
   },
-  {
-    rule: "flat-paper",
-    file: "components/site-header.tsx",
-    limit: 1,
-    // DESIGN.md → Elevation → The Two Sheets Rule: the header sheet is one of the two sanctioned shadows.
-    why: "the sticky header sheet, one of the two sanctioned shadows",
-  },
-  {
-    rule: "one-glass",
-    file: "components/site-header.tsx",
-    limit: 1,
-    // DESIGN.md → Shapes: glass is for chrome that sits over itself; the header is the instance.
-    why: "the sticky header is the one glass surface",
-  },
 ]
-
-/**
- * The ratchet. `re` is the sub-pattern of the rule's hits that is legacy;
- * `baseline` is the count on this branch when the entry was written. Counts
- * may only fall. `note` entries are reminders with nothing to count.
- *
- * Baselines measured on design/notebook-tokens at the commit that added this
- * file (PR (b) of the notebook: tokens, fonts, primitives, shells). The page
- * PRs (c: storefront and marketing, d: account, admin, cart, checkout) drive
- * each one to zero.
- */
-const LEGACY = {
-  "status-hue": {
-    rule: "palette",
-    re: paletteRe(STATUS_FAMILIES),
-    baseline: 1224,
-    fix: "text-success / text-warning / text-destructive and their -muted washes, or a mono wall label where the hue was encoding data",
-  },
-  palette: {
-    rule: "palette",
-    re: paletteRe(OTHER_FAMILIES),
-    baseline: 236,
-    // The brief made `palette` a hard rule for these families; 300 sites is
-    // too many to fix in the tokens PR, so they ratchet like the status hues.
-    fix: "the paper / ink / hairline tokens (bg-card, text-muted-foreground, border-border)",
-  },
-  shadow: {
-    rule: "flat-paper",
-    re: /(?<![\w-])(?:[\w-]+:)*shadow-(?:2xs|xs|sm|md|lg|xl|2xl|\[[^\]]*\])(?![\w-])/g,
-    baseline: 93,
-    fix: "a hairline and a tint shift; nothing lifts (The Flat Paper Rule)",
-  },
-  "shadow-warm": {
-    rule: "flat-paper",
-    re: /(?<![\w-])(?:[\w-]+:)*shadow-warm(?:-(?:sm|md|lg))?(?![\w-])/g,
-    baseline: 3,
-    // The --shadow-warm-* theme tokens are gone, so these classes already
-    // render no shadow; they are dead names waiting to be deleted.
-    fix: "delete the class; the brown-shadow vocabulary is retired",
-  },
-  "backdrop-blur": {
-    rule: "one-glass",
-    re: /(?<![\w-])(?:[\w-]+:)*backdrop-blur(?:-[\w]+)?(?![\w-])/g,
-    baseline: 9,
-    fix: "an opaque popover / card surface, or overlay-scrim for a modal",
-  },
-  "gradient-utility": {
-    rule: "no-gradient",
-    re: /(?<![\w-])(?:[\w-]+:)*(?:bg-linear-|bg-radial|bg-conic)[\w-]*/g,
-    baseline: 26,
-    fix: "a flat token fill (bg-muted, bg-card) or no fill at all",
-  },
-  entrance: {
-    rule: "no-entrance",
-    re: /(?<![\w-])(?:[\w-]+:)*(?:animate-in|fade-in(?:-\d+)?|slide-in-from-[\w-]+|animate-\[(?:fadeIn|slideUp|scale)[^\]]*\])(?![\w-])/g,
-    baseline: 22,
-    fix: "render the content; hover, focus and loading indicators are the only things that move",
-  },
-  "font-serif": {
-    rule: "serif-speaks",
-    re: /(?<![\w-])(?:[\w-]+:)*font-serif(?![\w-])/g,
-    baseline: 38,
-    // `--font-serif` is kept in @theme as an alias of the display face only
-    // while these sites migrate; delete the alias with the last call site.
-    fix: "font-display on a heading (the base layer already sets it on h1–h6), or drop the class",
-  },
-  "v3-palette": {
-    note: "styles/tailwind-v3-palette.css (and its @import in styles/globals.css) holds v3's raw palette values for the status-hue and palette sites above. Delete both when those two entries reach zero.",
-  },
-}
 
 const RULES = {
   palette: {
-    title: "Hardcoded Tailwind palette utilities",
-    doc: "DESIGN.md → Colors → The One Pen Rule. Route every colour through the tokens; status is text-success / text-warning / text-info / text-destructive.",
+    title: "Raw Tailwind palette colour",
+    doc: "DESIGN.md, Colour: use a token, or put a tone-red / tone-yellow / tone-teal / tone-white class around the block.",
   },
-  "flat-paper": {
-    title: "Shadow on a content surface",
-    doc: "DESIGN.md → Elevation → The Flat Paper Rule and The Two Sheets Rule: only the header sheet and cta-primary's ledge cast a shadow.",
+  shadow: {
+    title: "Shadow",
+    doc: "DESIGN.md, Shape and depth: a rule, a 2px edge or overlay-scrim separates things. Nothing lifts.",
   },
-  "no-gradient": {
-    title: "Gradient fill or text",
-    doc: "DESIGN.md → Colors → The One Pen Rule: ink marks action and emphasis, never area. No gradient anywhere.",
+  gradient: {
+    title: "Gradient",
+    doc: "DESIGN.md, Colour: print is flat.",
   },
-  "one-glass": {
-    title: "backdrop-blur outside the header",
-    doc: "DESIGN.md → Shapes: glass is for chrome that sits over itself, not for content.",
+  blur: {
+    title: "backdrop-blur",
+    doc: "DESIGN.md, Shape and depth: an opaque surface, or overlay-scrim for a dialog.",
   },
-  "serif-speaks": {
-    title: "Display font outside a heading",
-    doc: 'DESIGN.md → Typography → The Serif Speaks Rule: Fraunces on h1–h6, the type-scale utilities and the wordmark only. Mark a deliberate exception with data-voice="display".',
+  display: {
+    title: "Display lettering outside a heading",
+    doc: 'DESIGN.md, Type: Londrina Solid is for headings, box lettering and prices. Mark a deliberate exception with data-voice="display".',
   },
   "tiny-font": {
-    title: "Literal font size below the 12px label step",
-    doc: "DESIGN.md → Typography → Label: the wall label is the only thing under 12px, and it is a utility, not a literal.",
+    title: "Literal font size below 12px",
+    doc: "DESIGN.md, Type: use `meta` or `text-sm`.",
   },
-  "no-entrance": {
+  entrance: {
     title: "Content animates itself in",
-    doc: "DESIGN.md → Motion: content does not animate itself in. Hover, focus and loading indicators move; the page does not.",
+    doc: "DESIGN.md, Motion: a box's tray, a colour under the cursor and a loading indicator are the only things that move.",
   },
-  ratchet: {
-    title: "Legacy ratchet moved",
-    doc: "The LEGACY table at the top of scripts/check-design-system.mjs: counts may only fall, and a lower count must lower its baseline in the same PR.",
+  caps: {
+    title: "All-caps or letterspaced text",
+    doc: "DESIGN.md, Type: sentence case, and no kicker above a heading.",
   },
 }
 
@@ -309,27 +212,6 @@ function isAllowed(rule, file, line, lines) {
   return null
 }
 
-/* ----------------------------------------------------------------- ratchet */
-
-const legacyCounts = Object.fromEntries(
-  Object.entries(LEGACY)
-    .filter(([, entry]) => entry.re)
-    .map(([name]) => [name, 0])
-)
-
-/** If `match` is a legacy name for `rule`, count it against the ratchet. */
-function isLegacy(rule, match) {
-  for (const [name, entry] of Object.entries(LEGACY)) {
-    if (!entry.re || entry.rule !== rule) continue
-    entry.re.lastIndex = 0
-    if (entry.re.test(match)) {
-      legacyCounts[name]++
-      return true
-    }
-  }
-  return false
-}
-
 /* ------------------------------------------------------------------- utils */
 
 function* matchLines(lines, regex) {
@@ -362,81 +244,53 @@ function scan(rule, re, { transform } = {}) {
       const keep = transform ? transform(hit) : hit.match
       if (!keep) continue
       if (isAllowed(rule, file, hit.line, lines)) continue
-      if (isLegacy(rule, hit.match)) continue
       report(rule, file, hit.line, `${keep}  —  ${hit.text}`)
     }
   }
 }
 
-// palette — The One Pen Rule.
 scan("palette", paletteRe(PALETTE_FAMILIES))
 
-// flat-paper — The Flat Paper Rule and The Two Sheets Rule. `shadow-warm-*`
-// no longer has a theme token behind it, so it renders nothing; it is still
-// the retired vocabulary and still counts.
-scan("flat-paper", /(?<![\w-])(?:[\w-]+:)*shadow-(?:2xs|xs|sm|md|lg|xl|2xl|\[[^\]]*\])(?![\w-])/g)
-scan("flat-paper", /(?<![\w-])(?:[\w-]+:)*shadow-warm(?:-(?:sm|md|lg))?(?![\w-])/g)
-
-// no-gradient — utilities and raw CSS functions in markup.
 scan(
-  "no-gradient",
+  "shadow",
+  /(?<![\w-])(?:[\w-]+:)*shadow-(?:2xs|xs|sm|md|lg|xl|2xl|warm(?:-\w+)?|\[[^\]]*\])(?![\w-])/g
+)
+
+// Utilities, and raw CSS functions in markup.
+scan(
+  "gradient",
   /(?<![\w-])(?:[\w-]+:)*(?:bg-linear-|bg-radial|bg-conic)[\w-]*|(?:linear|radial|conic)-gradient\(/g
 )
 
-// one-glass — glass is for chrome that sits over itself; the header is the instance.
-scan("one-glass", /(?<![\w-])(?:[\w-]+:)*backdrop-blur(?:-[\w]+)?(?![\w-])/g)
+scan("blur", /(?<![\w-])(?:[\w-]+:)*backdrop-blur(?:-[\w]+)?(?![\w-])/g)
 
-// serif-speaks — `font-display` on anything that is not a heading, and the
-// transitional `font-serif` alias.
-scan("serif-speaks", /<([A-Za-z][\w.]*)\b[^>]*\bfont-display\b/g, {
+// `font-display` on anything that is not a heading.
+scan("display", /<([A-Za-z][\w.]*)\b[^>]*\bfont-display\b/g, {
   transform(hit) {
     const tag = hit.match.match(/^<([A-Za-z][\w.]*)/)[1]
-    // h1–h6, and the Radix/shadcn *Title primitives, which render headings.
+    // h1 to h6, and the Radix *Title primitives, which render headings.
     if (/^h[1-6]$/.test(tag) || /Title$/.test(tag)) return null
     if (/data-voice=["']display["']/.test(hit.text)) return null
     return `<${tag}> font-display`
   },
 })
-scan("serif-speaks", /(?<![\w-])(?:[\w-]+:)*font-serif(?![\w-])/g)
+scan("display", /(?<![\w-])(?:[\w-]+:)*font-serif(?![\w-])/g)
 
-// tiny-font — literal font sizes below the 12px label step.
 scan("tiny-font", /text-\[([0-9]+(?:\.[0-9]+)?)px\]/g, {
   transform(hit) {
     return Number(hit.match.match(/([0-9.]+)px/)[1]) < 12 ? hit.match : null
   },
 })
 
-// no-entrance — framer-motion mount reveals (hard: the dependency is gone),
-// the retired custom keyframes (by their animate-[…] spelling), and the
-// tw-animate-css entrance names.
-scan("no-entrance", /initial=\{\{\s*opacity:\s*0/g)
+// framer-motion mount reveals, custom keyframes, and tw-animate-css names.
+scan("entrance", /initial=\{\{\s*opacity:\s*0/g)
 scan(
-  "no-entrance",
+  "entrance",
   /(?<![\w-])(?:[\w-]+:)*(?:animate-in|fade-in(?:-\d+)?|slide-in-from-[\w-]+|animate-\[(?:fadeIn|slideUp|scale|shimmer|floating)[^\]]*\])(?![\w-])/g
 )
 
-// ratchet — compare the legacy counts with their baselines.
-const ratchet = Object.entries(LEGACY)
-  .filter(([, entry]) => entry.re)
-  .map(([name, entry]) => ({ name, rule: entry.rule, baseline: entry.baseline, count: legacyCounts[name], fix: entry.fix }))
-
-for (const row of ratchet) {
-  if (row.count > row.baseline) {
-    report(
-      "ratchet",
-      "scripts/check-design-system.mjs",
-      0,
-      `${row.name}: ${row.count} > baseline ${row.baseline} — something came back. Fix: ${row.fix}`
-    )
-  } else if (row.count < row.baseline) {
-    report(
-      "ratchet",
-      "scripts/check-design-system.mjs",
-      0,
-      `${row.name}: ${row.count} < baseline ${row.baseline} — lower LEGACY["${row.name}"].baseline to ${row.count}`
-    )
-  }
-}
+// `first-letter:uppercase` is sentence case, so it passes.
+scan("caps", /(?<![\w-:])(?!first-letter:)(?:[\w-]+:)*(?:uppercase(?!["']?\s*$)|tracking-wide(?:r|st)?|tracking-\[0?\.[\w.]+\])(?![\w-])/g)
 
 /* ------------------------------------------------------------------ output */
 
@@ -459,12 +313,6 @@ if (process.argv.includes("--json")) {
         rules: order,
         byRule,
         violations,
-        ratchet,
-        notes: Object.fromEntries(
-          Object.entries(LEGACY)
-            .filter(([, entry]) => entry.note)
-            .map(([name, entry]) => [name, entry.note])
-        ),
         allowlist: ALLOWLIST.map((entry) => ({
           rule: entry.rule,
           file: entry.file,
@@ -482,23 +330,8 @@ if (process.argv.includes("--json")) {
   process.exit(violations.length === 0 ? 0 : 1)
 }
 
-function printRatchet() {
-  console.log("")
-  console.log("Legacy ratchet (count / baseline — may only fall):")
-  for (const row of ratchet) {
-    const mark = row.count === row.baseline ? " " : row.count < row.baseline ? "↓" : "↑"
-    console.log(
-      `   ${mark} ${String(row.count).padStart(5)} / ${String(row.baseline).padEnd(5)} ${row.name.padEnd(18)} (${row.rule})`
-    )
-  }
-  for (const [name, entry] of Object.entries(LEGACY)) {
-    if (entry.note) console.log(`     note  ${name}: ${entry.note}`)
-  }
-}
-
 if (violations.length === 0) {
   console.log(`design-system: OK — ${files.length} .tsx files, 0 violations`)
-  printRatchet()
   process.exit(0)
 }
 
@@ -519,11 +352,10 @@ for (const rule of order) {
   console.log(`   ${String(count).padStart(3)}  ${rule}`)
 }
 console.log(`   ${String(violations.length).padStart(3)}  total`)
-printRatchet()
 console.log("")
 console.log(
-  `Genuine data and sanctioned singletons belong in ALLOWLIST at the top of ${rel(
+  `Genuine data belongs in ALLOWLIST at the top of ${rel(
     fileURLToPath(import.meta.url)
-  )} — one entry, one reason.`
+  )}: one entry, one reason.`
 )
 process.exit(1)

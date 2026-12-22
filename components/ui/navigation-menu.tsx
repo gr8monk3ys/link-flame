@@ -46,7 +46,7 @@ const NavigationMenuItem = NavigationMenuPrimitive.Item
 // hover, focus and on the current page (DESIGN.md → Components → Navigation).
 // No fill, no ring: the global :focus-visible outline is the ring.
 const navigationMenuTriggerStyle = cva(
-  "ink-underline group inline-flex h-10 w-max items-center justify-center text-sm font-medium text-foreground transition-colors duration-150 hover:text-primary focus-visible:text-primary disabled:pointer-events-none disabled:opacity-50 data-active:text-primary data-[state=open]:text-primary"
+  "quiet-link group inline-flex h-11 w-max items-center justify-center text-base font-bold text-foreground disabled:pointer-events-none disabled:opacity-50"
 )
 
 const NavigationMenuTrigger = React.forwardRef<
@@ -80,8 +80,7 @@ NavigationMenuContent.displayName = NavigationMenuPrimitive.Content.displayName
 
 const NavigationMenuLink = NavigationMenuPrimitive.Link
 
-// The dropdown panel: opaque popover paper inside a hairline, 18px corners,
-// no shadow, no entrance animation.
+// The dropdown panel: opaque, with an ink edge.
 const NavigationMenuViewport = React.forwardRef<
   React.ElementRef<typeof NavigationMenuPrimitive.Viewport>,
   React.ComponentPropsWithoutRef<typeof NavigationMenuPrimitive.Viewport>
@@ -89,7 +88,7 @@ const NavigationMenuViewport = React.forwardRef<
   <div className={cn("absolute left-0 top-full flex justify-center")}>
     <NavigationMenuPrimitive.Viewport
       className={cn(
-        "origin-top-center relative mt-3 h-(--radix-navigation-menu-viewport-height) w-full overflow-hidden rounded-xl border border-border bg-popover text-popover-foreground md:w-(--radix-navigation-menu-viewport-width)",
+        "origin-top-center relative mt-3 h-(--radix-navigation-menu-viewport-height) w-full overflow-hidden rounded-md border-2 border-foreground bg-popover text-popover-foreground md:w-(--radix-navigation-menu-viewport-width)",
         className
       )}
       ref={ref}

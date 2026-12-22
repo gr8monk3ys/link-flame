@@ -4,29 +4,26 @@ import { cva, type VariantProps } from "class-variance-authority"
 
 import { cn } from "@/lib/utils"
 
-// The notebook has one filled button (cta-primary, one per view) and paper-card
-// buttons for everything else. Focus is the global :focus-visible outline in
-// styles/globals.css, so no ring stack here. The honey `accent` button of the
-// aurora era is gone: the quiz CTA is a `default` button like any other
-// primary action. See DESIGN.md → Components → Buttons.
+// One filled button per view (`default`), a solid keyline for the rest. Focus is
+// the global :focus-visible outline in styles/globals.css, so no ring here.
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap text-sm font-medium transition-colors duration-150 disabled:pointer-events-none disabled:opacity-60 [&_svg]:shrink-0",
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-base font-bold transition-colors duration-150 disabled:pointer-events-none [&_svg]:shrink-0",
   {
     variants: {
       variant: {
-        default: "cta-primary rounded-xl",
-        destructive: "cta-secondary rounded-xl text-destructive hover:text-destructive",
-        outline: "cta-secondary rounded-xl",
-        secondary: "cta-secondary rounded-xl",
+        default: "cta-primary",
+        destructive: "cta-secondary border-destructive text-destructive",
+        outline: "cta-secondary",
+        secondary: "cta-secondary",
         ghost:
-          "rounded-xl border border-transparent text-foreground hover:border-border hover:bg-card hover:text-primary",
-        link: "ink-underline h-auto px-0 text-primary",
+          "text-foreground hover:bg-accent",
+        link: "link h-auto px-0",
       },
       size: {
-        default: "h-10 px-4 py-2",
-        sm: "h-9 rounded-lg px-3",
-        lg: "h-12 rounded-xl px-8 text-base",
-        icon: "size-10 rounded-xl",
+        default: "h-11 px-5",
+        sm: "h-10 px-3.5",
+        lg: "h-14 px-7 text-lg",
+        icon: "size-11",
       },
     },
     defaultVariants: {

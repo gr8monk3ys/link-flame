@@ -1,29 +1,26 @@
 import Link from "next/link";
 import { signOut } from "@/auth";
+import { AuthPage } from "@/components/account/AuthPage";
 import { Button } from "@/components/ui/button";
 
 export default function SignOutPage() {
   return (
-    <div className="container flex min-h-[60vh] flex-col items-center justify-center gap-4 py-12 text-center">
-      <h1 className="text-2xl font-semibold">Ready to sign out?</h1>
-      <p className="text-sm text-muted-foreground">
-        Click below to end your session.
-      </p>
-      <div className="flex items-center gap-2">
+    <AuthPage art="home" title="Sign out?" intro="Your orders and downloads stay in your account.">
+      <div className="flex flex-wrap gap-3">
         <form
           action={async () => {
             "use server";
             await signOut({ redirectTo: "/" });
           }}
         >
-          <Button type="submit" variant="default">
-            Sign Out
+          <Button type="submit" size="lg">
+            Sign out
           </Button>
         </form>
-        <Button asChild variant="ghost">
-          <Link href="/">Go home</Link>
+        <Button asChild size="lg" variant="outline">
+          <Link href="/account">Stay signed in</Link>
         </Button>
       </div>
-    </div>
+    </AuthPage>
   );
 }

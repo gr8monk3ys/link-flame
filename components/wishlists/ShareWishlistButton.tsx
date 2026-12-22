@@ -1,8 +1,8 @@
 'use client';
 
 import { useState } from 'react';
-import { Share2, Copy, Check, ExternalLink } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 import {
   Dialog,
   DialogContent,
@@ -63,53 +63,34 @@ export function ShareWishlistButton({
   return (
     <>
       <Button variant={variant} size={size} onClick={handleShare}>
-        <Share2 className="mr-2 size-4" />
-        Share
+        Share this list
       </Button>
 
       <Dialog open={isOpen} onOpenChange={setIsOpen}>
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
-            <DialogTitle>Share Wishlist</DialogTitle>
+            <DialogTitle>Share this list</DialogTitle>
             <DialogDescription>
-              Anyone with this link can view your &ldquo;{wishlistName}&rdquo; wishlist
+              Anyone with this link can see &ldquo;{wishlistName}&rdquo;.
             </DialogDescription>
           </DialogHeader>
 
-          <div className="space-y-4">
-            <div className="flex items-center gap-2">
-              <input aria-label="Share link" translate="no" name="shareUrl" autoComplete="off" spellCheck={false}
-                type="text"
-                value={shareUrl}
-                readOnly
-                className="flex-1 rounded-md border bg-muted px-3 py-2 text-sm"
-              />
-              <Button size="icon" onClick={handleCopy} aria-label={copied ? "Link copied" : "Copy link"}>
-                {copied ? (
-                  <Check className="size-4 text-green-500" />
-                ) : (
-                  <Copy className="size-4" />
-                )}
-              </Button>
-            </div>
-
-            <div className="flex gap-2">
-              <Button variant="outline" className="flex-1" onClick={handleCopy}>
-                <Copy className="mr-2 size-4" />
-                Copy Link
-              </Button>
-              <Button variant="outline" className="w-full" asChild>
-                <a
-                href={shareUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex-1"
-              >
-                  <ExternalLink className="mr-2 size-4" />
-                  Preview
-                </a>
-              </Button>
-            </div>
+          <Input
+            aria-label="Share link"
+            translate="no"
+            name="shareUrl"
+            autoComplete="off"
+            spellCheck={false}
+            value={shareUrl}
+            readOnly
+          />
+          <div className="flex flex-wrap gap-3">
+            <Button onClick={handleCopy}>{copied ? 'Copied' : 'Copy link'}</Button>
+            <Button variant="outline" asChild>
+              <a href={shareUrl} target="_blank" rel="noopener noreferrer">
+                Preview
+              </a>
+            </Button>
           </div>
         </DialogContent>
       </Dialog>

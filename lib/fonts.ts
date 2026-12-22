@@ -1,59 +1,35 @@
 import localFont from "next/font/local"
 
-// Three voices, all self-hosted from the @fontsource packages so the build
-// never fetches a font. Fraunces speaks (headings, the wordmark, product
-// names), Instrument Sans reads (body), IBM Plex Mono catalogues (the wall
-// label: brand · certification · impact). See DESIGN.md → Typography.
+// Two voices, self-hosted from the @fontsource packages so the build never
+// fetches a font. Londrina Solid is the block-print lettering on the labels
+// and headings; Familjen Grotesk is everything you read. See DESIGN.md.
 // tests/unit/fonts.test.ts checks the files exist and that nothing under app/,
 // components/, lib/ or hooks/ loads a font from Google.
+//
+// next/font can only adjust Arial, which Android and most Linux machines do
+// not have. The "Stand-in" faces in styles/globals.css are fonts those
+// machines do have, scaled to take the same space, so nothing moves when the
+// real font arrives.
 
 export const fontDisplay = localFont({
-  src: "../node_modules/@fontsource-variable/fraunces/files/fraunces-latin-wght-normal.woff2",
-  weight: "100 900",
+  src: "../node_modules/@fontsource/londrina-solid/files/londrina-solid-latin-900-normal.woff2",
+  weight: "900",
   style: "normal",
   display: "swap",
-  // Headings are not on the critical path the way body copy is; one preload
-  // (the body) keeps the font budget where the Lighthouse floors want it.
-  preload: false,
+  // The hero heading is the largest thing on most pages.
+  preload: true,
   variable: "--font-display",
-  fallback: ["ui-serif", "Georgia", "serif"],
   adjustFontFallback: false,
+  fallback: ["Display Stand-in", "Impact", "sans-serif"],
 })
 
 export const fontBody = localFont({
-  src: "../node_modules/@fontsource-variable/instrument-sans/files/instrument-sans-latin-wght-normal.woff2",
+  src: "../node_modules/@fontsource-variable/familjen-grotesk/files/familjen-grotesk-latin-wght-normal.woff2",
   weight: "400 700",
   style: "normal",
   display: "swap",
+  preload: true,
   variable: "--font-body",
-  fallback: ["ui-sans-serif", "system-ui", "Segoe UI", "Arial", "sans-serif"],
-})
-
-export const fontMono = localFont({
-  src: [
-    {
-      path: "../node_modules/@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-400-normal.woff2",
-      weight: "400",
-    },
-    {
-      path: "../node_modules/@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-500-normal.woff2",
-      weight: "500",
-    },
-    {
-      path: "../node_modules/@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-600-normal.woff2",
-      weight: "600",
-    },
-  ],
-  style: "normal",
-  // `optional`, not `swap`: the mono voice only ever paints small uppercase
-  // labels, and a swap there flips a metadata row between one line and two.
-  // The sibling site measured 0.135 CLS from exactly that.
-  display: "optional",
-  preload: false,
-  variable: "--font-mono",
-  fallback: ["ui-monospace", "SFMono-Regular", "Menlo", "monospace"],
-  // Without this next/font puts a metric-adjusted Arial face ahead of the
-  // fallback list, so a load that misses the `optional` window painted every
-  // wall label in sans. The fallback for a mono label is a mono font.
   adjustFontFallback: false,
+  fallback: ["Body Stand-in", "ui-sans-serif", "system-ui", "sans-serif"],
 })

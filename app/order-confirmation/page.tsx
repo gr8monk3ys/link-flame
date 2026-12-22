@@ -4,16 +4,10 @@ import { useEffect, useState, Suspense, useCallback } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useCart } from "@/lib/providers/CartProvider";
-import { Gift, Check, Download } from "lucide-react";
+import { GuideBand } from "@/components/account/AccountParts";
+import { DownloadList, type DownloadItem } from "@/components/account/DownloadList";
+import { Button } from "@/components/ui/button";
 import { formatDate } from "@/lib/utils";
-
-interface OrderDownload {
-  url: string;
-  productTitle: string;
-  filename: string;
-  sizeBytes: number;
-  downloadsLeft: number;
-}
 
 interface OrderDetails {
   id: string;
@@ -31,7 +25,7 @@ interface OrderDetails {
   hidePrice: boolean;
   itemCount: number;
   shipsSomething: boolean;
-  downloads: OrderDownload[];
+  downloads: DownloadItem[];
 }
 
 // Stripe redirects here as soon as the payment succeeds; the webhook that
@@ -39,12 +33,6 @@ interface OrderDetails {
 // later. Poll briefly instead of showing an empty order.
 const POLL_ATTEMPTS = 8;
 const POLL_INTERVAL_MS = 2000;
-
-function formatSize(bytes: number): string {
-  return bytes >= 1024 * 1024
-    ? `${(bytes / 1024 / 1024).toFixed(1)} MB`
-    : `${Math.max(1, Math.round(bytes / 1024))} KB`;
-}
 
 function OrderConfirmationContent() {
   const { clearCart } = useCart();
@@ -99,7 +87,7 @@ function OrderConfirmationContent() {
   }, [clearCart, fetchOrderDetails, sessionId]);
 
   const orderDate = formatDate(orderDetails?.createdAt ?? new Date());
-  const shipsSomething = orderDetails?.shipsSomething ?? true;
+  const shipsSomething = orderDetails?.shipsSomething ?? false;
   const downloads = orderDetails?.downloads ?? [];
   const estimatedDelivery = orderDetails?.estimatedDelivery
     ? formatDate(orderDetails.estimatedDelivery)
@@ -128,132 +116,89 @@ function OrderConfirmationContent() {
 
   const orderId = orderDetails?.id ? `#${orderDetails.id.slice(0, 8)}` : "N/A";
 
+  const guide = downloads[0]?.productTitle;
+
   const lead = !orderDetails
     ? "Thank you for your purchase."
     : shipsSomething && downloads.length > 0
       ? "Thank you. Your guides are ready below. Printed items are made to order and usually ship within 2–5 business days."
       : shipsSomething
         ? "Thank you. Your items are printed to order and usually ship within 2–5 business days. We email you the tracking number."
-        : "Thank you. Your guides are ready to download below.";
+        : downloads.length === 1
+          ? "Thank you. Your guide is ready to download below."
+          : "Thank you. Your guides are ready to download below.";
 
   return (
-    <div className="container py-12">
-      <div className="mx-auto max-w-lg space-y-8">
-        <div className="rounded-lg border border-border bg-card p-8">
-          <div className="mb-6 flex flex-col items-center space-y-4 text-center">
-            <div className="rounded-full border border-primary p-3 text-primary">
-              <Check className="size-8" aria-hidden="true" />
-            </div>
-            <h1 className="font-display text-3xl font-semibold">Order confirmed</h1>
-            <p className="text-muted-foreground">{lead}</p>
-          </div>
-
-          <dl className="mb-6 font-mono text-sm">
-            <div className="flex justify-between border-b border-border py-2">
-              <dt className="label-mono">Order number</dt>
-              <dd>{orderId}</dd>
-            </div>
-            <div className="flex justify-between border-b border-border py-2">
-              <dt className="label-mono">Order date</dt>
-              <dd suppressHydrationWarning>{orderDate}</dd>
-            </div>
-            {shipsSomething && (
-              <div className="flex justify-between border-b border-border py-2">
-                <dt className="label-mono">Estimated delivery</dt>
-                <dd suppressHydrationWarning>{estimatedDelivery}</dd>
-              </div>
-            )}
-          </dl>
-
-          {downloads.length > 0 && (
-            <section aria-labelledby="downloads-heading" className="mb-6">
-              <h2 id="downloads-heading" className="mb-3 font-display text-xl font-semibold">
-                Your downloads
-              </h2>
-              <ul className="divide-y divide-border border-y border-border">
-                {downloads.map((download) => (
-                  <li key={download.url} className="flex items-center justify-between gap-4 py-3">
-                    <div className="min-w-0">
-                      <p className="truncate font-medium">{download.productTitle}</p>
-                      <p className="font-mono text-xs text-muted-foreground">
-                        {download.filename} · {formatSize(download.sizeBytes)} ·{" "}
-                        {download.downloadsLeft} downloads left
-                      </p>
-                    </div>
-                    <a
-                      href={download.url}
-                      className="cta-secondary inline-flex shrink-0 items-center gap-2"
-                      download
-                    >
-                      <Download className="size-4" aria-hidden="true" />
-                      PDF
-                    </a>
-                  </li>
-                ))}
-              </ul>
-              <p className="mt-2 text-xs text-muted-foreground">
-                The same links are in your confirmation email.
-              </p>
-            </section>
-          )}
-
-          {loading && downloads.length === 0 && (
-            <p role="status" className="mb-6 text-center text-sm text-muted-foreground">
+    <div className="pb-20">
+      {guide ? (
+        <GuideBand guide={guide}>
+          <h1>Order confirmed</h1>
+          <p className="mt-4! max-w-xl text-lg">{lead}</p>
+          <section aria-labelledby="downloads-heading" className="mt-6">
+            <h2 id="downloads-heading" className="mb-3 text-card-title">
+              Your downloads
+            </h2>
+            <DownloadList downloads={downloads} />
+            <p className="mt-3!">The same links are in your confirmation email.</p>
+          </section>
+        </GuideBand>
+      ) : (
+        <>
+          <h1>Order confirmed</h1>
+          <p className="mt-4! max-w-xl text-lg">{lead}</p>
+          {loading && (
+            <p role="status" className="flex items-center gap-3 text-lg font-bold">
+              <span className="loading-spinner shrink-0" aria-hidden="true" />
               Confirming your payment…
             </p>
           )}
+        </>
+      )}
 
-          {orderDetails?.isGift && (
-            <div className="mb-6 space-y-3 rounded-lg border border-border bg-muted p-4">
-              <div className="flex items-center gap-2 text-primary">
-                <Gift className="size-5" aria-hidden="true" />
-                <span className="font-medium">Gift order</span>
-              </div>
-
-              {orderDetails.giftRecipientName && (
-                <div className="text-sm">
-                  <span className="font-medium">Recipient: </span>
-                  <span>{orderDetails.giftRecipientName}</span>
-                </div>
-              )}
-
-              {orderDetails.giftMessage && (
-                <div className="text-sm">
-                  <span className="mb-1 block font-medium">Gift message:</span>
-                  <p className="rounded border border-border bg-card p-3 italic text-muted-foreground">
-                    &ldquo;{orderDetails.giftMessage}&rdquo;
-                  </p>
-                </div>
-              )}
-
-              {orderDetails.hidePrice && (
-                <div className="flex items-center gap-2 text-sm">
-                  <Check className="size-4 text-primary" aria-hidden="true" />
-                  <span>Prices will be hidden on the packing slip</span>
-                </div>
-              )}
-
-              {orderDetails.giftRecipientEmail && (
-                <div className="flex items-center gap-2 text-sm">
-                  <Check className="size-4 text-primary" aria-hidden="true" />
-                  <span>Gift recipient will be notified when shipped</span>
-                </div>
-              )}
+      <div className="max-w-xl pt-10">
+        <dl className="divide-y divide-border border-y-2 border-foreground">
+          <div className="flex justify-between gap-6 py-3">
+            <dt>Order number</dt>
+            <dd className="font-bold" translate="no">{orderId}</dd>
+          </div>
+          <div className="flex justify-between gap-6 py-3">
+            <dt>Order date</dt>
+            <dd className="font-bold" suppressHydrationWarning>{orderDate}</dd>
+          </div>
+          {shipsSomething && (
+            <div className="flex justify-between gap-6 py-3">
+              <dt>Estimated delivery</dt>
+              <dd className="font-bold" suppressHydrationWarning>{estimatedDelivery}</dd>
             </div>
           )}
+        </dl>
 
-          <p className="mb-6 text-center text-sm text-muted-foreground">
-            A confirmation email is on its way with the details of your order.
-          </p>
+        {orderDetails?.isGift && (
+          <section aria-labelledby="gift-heading" className="mt-8">
+            <h2 id="gift-heading" className="text-card-title">
+              {orderDetails.giftRecipientName ? `A gift for ${orderDetails.giftRecipientName}` : "Gift order"}
+            </h2>
+            {orderDetails.giftMessage && (
+              <blockquote className="mt-2 wrap-break-word text-lg">&ldquo;{orderDetails.giftMessage}&rdquo;</blockquote>
+            )}
+            {orderDetails.hidePrice && (
+              <p className="mt-2! text-muted-foreground">Prices will be hidden on the packing slip.</p>
+            )}
+            {orderDetails.giftRecipientEmail && (
+              <p className="mt-1! text-muted-foreground">The gift recipient will be notified when it ships.</p>
+            )}
+          </section>
+        )}
 
-          <div className="flex flex-col gap-3 sm:flex-row">
-            <Link href="/collections" className="cta-primary flex-1 text-center">
-              Continue shopping
-            </Link>
-            <Link href="/account/orders" className="cta-secondary flex-1 text-center">
-              View all orders
-            </Link>
-          </div>
+        <p>A confirmation email is on its way with the details of your order.</p>
+
+        <div className="mt-6 flex flex-wrap gap-3">
+          <Button asChild variant="outline">
+            <Link href="/account/orders">View all orders</Link>
+          </Button>
+          <Button asChild variant="outline">
+            <Link href="/products">Continue shopping</Link>
+          </Button>
         </div>
       </div>
     </div>
@@ -264,7 +209,7 @@ export default function OrderConfirmationPage() {
   return (
     <Suspense
       fallback={
-        <div className="container py-12 text-center" role="status">
+        <div className="py-12" role="status">
           Loading order details…
         </div>
       }

@@ -14,8 +14,7 @@ const DialogPortal = DialogPrimitive.Portal
 
 const DialogClose = DialogPrimitive.Close
 
-// A modal separates with a scrim, not a shadow (DESIGN.md → Elevation → The
-// Scrim Rule): ink at 25% on paper, 55% at night.
+// A dialog separates with a scrim, not a shadow (DESIGN.md, Shape and depth).
 const DialogOverlay = React.forwardRef<
   React.ElementRef<typeof DialogPrimitive.Overlay>,
   React.ComponentPropsWithoutRef<typeof DialogPrimitive.Overlay>
@@ -28,8 +27,7 @@ const DialogOverlay = React.forwardRef<
 ))
 DialogOverlay.displayName = DialogPrimitive.Overlay.displayName
 
-// Opaque popover paper inside a hairline, 18px corners, no shadow and no
-// entrance animation. A bottom sheet below `sm`.
+// An opaque panel with an ink edge. A bottom sheet below `sm`.
 const DialogContent = React.forwardRef<
   React.ElementRef<typeof DialogPrimitive.Content>,
   React.ComponentPropsWithoutRef<typeof DialogPrimitive.Content> & {
@@ -41,7 +39,7 @@ const DialogContent = React.forwardRef<
     <DialogPrimitive.Content
       ref={ref}
       className={cn(
-        "fixed left-1/2 top-1/2 z-50 grid max-h-[90dvh] w-full max-w-lg -translate-x-1/2 -translate-y-1/2 gap-4 overflow-y-auto overscroll-contain border border-border bg-popover p-6 text-popover-foreground sm:rounded-xl",
+        "fixed left-1/2 top-1/2 z-50 grid max-h-[90dvh] w-full max-w-lg -translate-x-1/2 -translate-y-1/2 gap-4 overflow-y-auto overscroll-contain border-2 border-foreground bg-popover p-6 text-popover-foreground sm:rounded-xl",
         className
       )}
       {...props}

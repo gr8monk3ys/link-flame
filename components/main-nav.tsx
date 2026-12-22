@@ -31,25 +31,22 @@ export function MainNav({ className, items }: MainNavProps) {
   const [showMobileMenu, setShowMobileMenu] = React.useState(false);
 
   return (
-    <div className={cn("flex items-center gap-3 sm:gap-6 md:gap-10", className)}>
-      {/* The horizontal lockup: the leaf-flame plate beside "Link Flame" in
-          Fraunces, the mark as tall as the wordmark's capitals. A step smaller
-          below sm so the lockup, the menu pill and the three header pills fit
-          a 390px row. */}
-      <Link href="/" className="flex items-center">
-        <Logo size={18} className="sm:hidden" />
-        <Logo size={22} className="hidden sm:inline-flex" />
-      </Link>
+    <div className={cn("flex items-center gap-2 min-[360px]:gap-3 lg:gap-8", className)}>
       <button
         type="button"
-        className="cta-secondary size-8 rounded-full sm:size-9 md:hidden"
+        className="cta-secondary size-11 rounded-md lg:hidden"
         onClick={() => setShowMobileMenu((v) => !v)}
         aria-label={showMobileMenu ? "Close menu" : "Open menu"}
         aria-expanded={showMobileMenu}
       >
         <Menu className="size-5" aria-hidden="true" />
       </button>
-      <div className="hidden md:flex">
+      <Link href="/" className="flex items-center">
+        <Logo size={15} className="min-[360px]:hidden" />
+        <Logo size={19} className="hidden min-[360px]:inline-flex sm:hidden" />
+        <Logo size={24} className="hidden sm:inline-flex" />
+      </Link>
+      <div className="hidden lg:flex">
         {items ? (
           <NavigationMenu>
             <NavigationMenuList>
@@ -66,21 +63,17 @@ export function MainNav({ className, items }: MainNavProps) {
                   <NavigationMenuItem key={item.title}>
                     <NavigationMenuTrigger>{item.title}</NavigationMenuTrigger>
                     <NavigationMenuContent>
-                      <ul className="grid w-[400px] gap-2 p-4 md:w-[500px] lg:w-[600px] lg:grid-cols-2">
+                      <ul className="grid w-[600px] grid-cols-2 gap-1 p-3">
                         {item.items.map((subitem) =>
                           subitem.href ? (
                             <li key={subitem.title}>
                               <NavigationMenuLink asChild>
                                 <Link
                                   href={subitem.href}
-                                  className="block select-none space-y-1 rounded-lg border border-transparent p-3 leading-none transition-colors duration-150 hover:border-border hover:bg-accent focus:bg-accent"
+                                  className="block select-none rounded-sm p-3 hover:bg-accent"
                                 >
-                                  <div className="text-sm font-medium leading-none">
-                                    {subitem.title}
-                                  </div>
-                                  <p className="line-clamp-2 text-sm leading-snug text-muted-foreground">
-                                    {subitem.description}
-                                  </p>
+                                  <span className="block font-bold">{subitem.title}</span>
+                                  <span className="meta block">{subitem.description}</span>
                                 </Link>
                               </NavigationMenuLink>
                             </li>

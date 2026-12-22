@@ -1,6 +1,9 @@
 import type { Metadata } from "next"
 import Link from "next/link"
+
 import { FreeGuideForm } from "@/components/free-guide/free-guide-form"
+import { TallySheet } from "@/components/free-guide/tally-sheet"
+import { SmallLabel } from "@/components/matchbox/Matchbox"
 import { Button } from "@/components/ui/button"
 import { FREE_GUIDE } from "@/config/free-guide"
 
@@ -16,36 +19,30 @@ export const metadata: Metadata = {
   },
 }
 
+// The PDF's own chapters, in order.
 const CHAPTERS = [
   {
-    label: "Part 1",
     title: "Read this first",
     description: "What one day of counting can tell you, and what it cannot.",
   },
   {
-    label: "Part 2",
     title: "How to count",
     description:
       "Four rules: mark at the moment you throw it away, count items, count every bin, count the whole household.",
   },
   {
-    label: "Part 3",
     title: "Your one-day tally",
-    description:
-      "The sheet itself. Eight rows, from food packaging to takeout. Print it or fill it in on a tablet.",
+    description: "The sheet itself. Print it, or fill it in on a tablet.",
   },
   {
-    label: "Part 4",
     title: "Read your day",
     description: "Find your two biggest rows and ask three questions about the top one.",
   },
   {
-    label: "Part 5",
     title: "One thing to try this week",
     description: "A seven-day trial that starts with what you already own.",
   },
   {
-    label: "Part 6",
     title: "What a full week adds",
     description: "Why seven days of counting is a better sample than one.",
   },
@@ -58,116 +55,96 @@ const LIMITS = [
 ] as const
 
 const NEEDS = [
-  { label: "The sheet", value: "Printed, or open on a tablet" },
-  { label: "A pen", value: "Kept where the trash is" },
-  { label: "One day", value: "A day that looks roughly normal" },
+  { label: "The sheet", value: "printed, or open on a tablet" },
+  { label: "A pen", value: "kept where the trash is" },
+  { label: "One day", value: "that looks roughly normal" },
 ] as const
 
 export default function FreeGuidePage() {
   return (
-    <div className="container py-16">
-      <div className="mx-auto max-w-2xl">
-        <p className="label-mono mb-4">
-          Free guide · PDF · {FREE_GUIDE.pages} pages
-        </p>
-        <h1 className="mb-6 text-page-title">{FREE_GUIDE.title}</h1>
-        <p className="mb-4 text-lg text-muted-foreground">
-          Most people begin a low-waste routine by buying something. This guide
-          does the opposite. You count first. You buy later, and only if the
-          count says to.
-        </p>
-        <p className="mb-10 text-muted-foreground">
-          The method takes one day and a pen. Each time something goes into the
-          trash, the recycling or the compost, you make one mark on the sheet.
-          You do not sort through garbage. You do not weigh anything. A mark
-          takes about five seconds.
-        </p>
+    <div className="pb-20">
+      <section className="bleed tone-yellow -mt-8">
+        <div className="grid gap-x-16 gap-y-12 py-10 sm:py-14 lg:grid-cols-[1fr_1.05fr] lg:items-center lg:py-16">
+          <div>
+            <h1>{FREE_GUIDE.title}</h1>
+            <p className="mt-5 text-xl leading-normal">
+              Most people begin a low-waste routine by buying something. This free{" "}
+              <span className="whitespace-nowrap">{FREE_GUIDE.pages}-page</span> PDF does the opposite: you count for a day, and buy only if the count says to.
+            </p>
+            <FreeGuideForm />
+          </div>
+          <TallySheet />
+        </div>
+      </section>
 
-        <FreeGuideForm />
-
-        <hr className="gallery-rule my-16" />
-
-        <section aria-labelledby="inside-heading">
-          <p className="label-mono mb-4">Contents</p>
-          <h2 id="inside-heading" className="mb-6 text-section-title">
-            What is inside
-          </h2>
-          <ol className="border-t border-border">
-            {CHAPTERS.map((chapter) => (
-              <li key={chapter.title} className="border-b border-border py-5">
-                <p className="label-mono mb-1">{chapter.label}</p>
-                <h3 className="text-base font-semibold text-foreground">
-                  {chapter.title}
-                </h3>
-                <p className="mt-1 text-sm text-muted-foreground">
-                  {chapter.description}
-                </p>
-              </li>
-            ))}
-          </ol>
-        </section>
-
-        <hr className="gallery-rule my-16" />
-
-        <section aria-labelledby="needs-heading">
-          <p className="label-mono mb-4">Before you start</p>
-          <h2 id="needs-heading" className="mb-6 text-section-title">
-            What you need
-          </h2>
-          <dl className="font-mono text-sm">
-            {NEEDS.map((need) => (
-              <div
-                key={need.label}
-                className="flex justify-between gap-6 border-b border-border py-2"
-              >
-                <dt className="label-mono">{need.label}</dt>
-                <dd className="text-right">{need.value}</dd>
-              </div>
-            ))}
-          </dl>
-        </section>
-
-        <hr className="gallery-rule my-16" />
-
-        <section aria-labelledby="limits-heading">
-          <p className="label-mono mb-4">Limits</p>
-          <h2 id="limits-heading" className="mb-6 text-section-title">
-            What one day cannot tell you
-          </h2>
-          <ul className="border-t border-border">
-            {LIMITS.map((limit) => (
-              <li
-                key={limit}
-                className="border-b border-border py-4 text-muted-foreground"
-              >
-                {limit}
-              </li>
-            ))}
-          </ul>
-          <p className="mt-6 text-muted-foreground">
-            One day shows you which kinds of items repeat. That is enough to
-            pick one thing to try this week.
+      <section aria-labelledby="how-heading" className="grid gap-x-16 gap-y-8 py-16 lg:grid-cols-[1.7fr_1fr] lg:py-24">
+        <div>
+          <h2 id="how-heading">One day and a pen</h2>
+          <p className="mt-5 max-w-xl text-lg">
+            Each time something goes into the trash, the recycling or the compost, you make one mark
+            on the sheet. You do not sort through garbage, and you do not weigh anything. A mark
+            takes about five seconds.
           </p>
-        </section>
+        </div>
+        <dl className="divide-y divide-border self-start border-y-2 border-foreground">
+          {NEEDS.map((need) => (
+            <div key={need.label} className="grid grid-cols-[6rem_1fr] gap-4 py-3.5">
+              <dt className="font-bold">{need.label}</dt>
+              <dd className="text-muted-foreground">{need.value}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
 
-        <hr className="gallery-rule my-16" />
+      <section aria-labelledby="inside-heading">
+        <h2 id="inside-heading">What is inside</h2>
+        <ol className="mt-7 border-t-2 border-foreground">
+          {CHAPTERS.map((chapter) => (
+            <li
+              key={chapter.title}
+              className="grid gap-x-12 gap-y-1 border-b border-border py-5 md:grid-cols-[1fr_1.7fr] md:items-baseline"
+            >
+              <h3>{chapter.title}</h3>
+              <p className="mt-0! max-w-xl text-lg text-muted-foreground">{chapter.description}</p>
+            </li>
+          ))}
+        </ol>
+      </section>
 
-        <section aria-labelledby="next-heading">
-          <p className="label-mono mb-4">After the first count</p>
-          <h2 id="next-heading" className="mb-6 text-section-title">
-            Want the full week?
-          </h2>
-          <p className="mb-8 text-muted-foreground">
-            The Waste Audit Workbook is the paid follow-up. It has seven daily
-            tally sheets, a weekly summary, a ranking worksheet and a page for
-            a second audit 90 days later. You do not need it to use the free
-            guide.
+      <section aria-labelledby="limits-heading" className="bleed mt-16 bg-muted lg:mt-24">
+        <div className="grid gap-x-16 gap-y-6 py-14 lg:grid-cols-[1fr_1.7fr] lg:py-20">
+          <h2 id="limits-heading">What one day cannot tell you</h2>
+          <div className="max-w-2xl text-lg">
+            <ul className="list-disc space-y-3 pl-5 marker:text-primary">
+              {LIMITS.map((limit) => (
+                <li key={limit}>{limit}</li>
+              ))}
+            </ul>
+            <p className="mt-6 font-bold">
+              It does show you which kinds of items repeat. That is enough to pick one thing to try
+              this week.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section
+        aria-labelledby="next-heading"
+        className="grid items-center gap-x-16 gap-y-7 pt-16 sm:grid-cols-[minmax(0,14rem)_1fr] lg:pt-24"
+      >
+        <SmallLabel art="tally" tone="yellow" className="w-full max-w-44 sm:max-w-none" />
+        <div>
+          <h2 id="next-heading">Want the full week?</h2>
+          <p className="mt-4 max-w-xl text-lg text-muted-foreground">
+            The Waste Audit Workbook is the paid follow-up: seven daily tally sheets, a weekly
+            summary, a ranking worksheet and a page for a second audit 90 days later. You do not need
+            it to use the free guide.
           </p>
-          <Button asChild variant="outline">
+          <Button asChild variant="outline" size="lg" className="mt-6">
             <Link href="/collections?category=Guides">See the paid guides</Link>
           </Button>
-        </section>
-      </div>
+        </div>
+      </section>
     </div>
   )
 }
