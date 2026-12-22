@@ -23,8 +23,6 @@ export default async function AdminLayout({
     { name: 'Dashboard', href: '/admin' },
     { name: 'Products', href: '/admin/products' },
     { name: 'Orders', href: '/admin/orders' },
-    { name: 'Users', href: '/admin/users' },
-    { name: 'Settings', href: '/admin/settings' },
   ];
 
   return (

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
+import { PICKS } from '@/config/picks'
 import { SWAP_CATEGORIES, SWAPS, type Swap } from '@/config/swaps'
 import {
   formatCheckedDate,
@@ -164,5 +165,19 @@ describe('swap helpers', () => {
     expect(sourceHost('https://www.bcorporation.net/en-us/find-a-b-corp/')).toBe('bcorporation.net')
     expect(sourceHost('https://data.epa.gov/efservice/x')).toBe('data.epa.gov')
     expect(sourceHost('not a url')).toBe('not a url')
+  })
+})
+
+describe('a product on both a guide and a swap page', () => {
+  const amount = (price: string) => price.match(/\$\d+(?:\.\d{2})?/)?.[0]
+
+  it('shows the same price on both, as read from the same seller page', () => {
+    const shared = PICKS.flatMap((pick) =>
+      SWAPS.filter((swap) => swap.url === pick.url).map((swap) => ({ pick, swap }))
+    )
+    expect(shared.length).toBeGreaterThan(0)
+    for (const { pick, swap } of shared) {
+      expect(amount(swap.price), swap.slug).toBe(amount(pick.price))
+    }
   })
 })

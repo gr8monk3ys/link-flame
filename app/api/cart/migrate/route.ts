@@ -4,7 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { Prisma } from "@prisma/client";
 import { getExistingGuestSessionId, clearGuestSession } from "@/lib/session";
 import { handleApiError, unauthorizedResponse, errorResponse, rateLimitErrorResponse } from "@/lib/api-response";
-import { checkStrictRateLimit, getIdentifier } from "@/lib/rate-limit";
+import { checkStrictRateLimit, getIdentifier, getRateLimitKey, RATE_LIMIT_NAMESPACES } from "@/lib/rate-limit";
 import { validateCsrfToken } from "@/lib/csrf";
 import { logger } from "@/lib/logger";
 
@@ -36,8 +36,10 @@ export async function POST(request: Request) {
       return unauthorizedResponse("Must be logged in to migrate cart");
     }
 
-    // Apply strict rate limiting for cart migration (5 req/min) - sensitive operation
-    const identifier = getIdentifier(request, userId);
+    // Strict limit (5 req/min) in its own bucket: the cart provider calls this
+    // on every full page load, and sharing checkout's bucket locked shoppers
+    // out of paying after a few reloads.
+    const identifier = getRateLimitKey(RATE_LIMIT_NAMESPACES.CART_MIGRATE, getIdentifier(request, userId));
     const { success, reset } = await checkStrictRateLimit(identifier);
 
     if (!success) {
