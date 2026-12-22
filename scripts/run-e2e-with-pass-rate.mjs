@@ -11,7 +11,7 @@ const jsonOutputPath = resolve(process.cwd(), 'test-results/e2e-results.json');
 mkdirSync(dirname(jsonOutputPath), { recursive: true });
 
 const playwrightResult = spawnSync(
-  process.platform === 'win32' ? 'npx.cmd' : 'npx',
+  'bunx',
   ['playwright', 'test', '--reporter=json'],
   {
     stdio: 'inherit',

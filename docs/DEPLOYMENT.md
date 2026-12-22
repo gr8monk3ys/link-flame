@@ -21,10 +21,10 @@ This guide covers deploying Link Flame to production environments including Verc
 Before deploying to production:
 
 ### Code Readiness
-- [ ] All tests pass: `npm test`
-- [ ] Build succeeds: `npm run build`
-- [ ] No TypeScript errors: `npx tsc --noEmit`
-- [ ] No ESLint errors: `npm run lint`
+- [ ] All tests pass: `bun run test`
+- [ ] Build succeeds: `bun run build`
+- [ ] No TypeScript errors: `bunx tsc --noEmit`
+- [ ] No ESLint errors: `bun run lint`
 - [ ] Git working directory is clean
 
 ### Database
@@ -114,16 +114,16 @@ Choose a provider:
 export DATABASE_URL="postgresql://..."
 
 # Run migrations
-npx prisma migrate deploy
+bunx prisma migrate deploy
 
 # Verify
-npx prisma db pull
+bunx prisma db pull
 ```
 
 ### 3. Seed Initial Data (Optional)
 
 ```bash
-npx prisma db seed
+bunx prisma db seed
 ```
 
 See [POSTGRESQL_MIGRATION.md](./POSTGRESQL_MIGRATION.md) for detailed database setup.
@@ -151,7 +151,7 @@ See [POSTGRESQL_MIGRATION.md](./POSTGRESQL_MIGRATION.md) for detailed database s
 #### 1. Install Vercel CLI (Optional)
 
 ```bash
-npm i -g vercel
+bun add -g vercel
 ```
 
 #### 2. Connect Repository
@@ -161,9 +161,9 @@ npm i -g vercel
 2. Import your Git repository
 3. Configure project:
    - Framework Preset: Next.js
-   - Build Command: `npm run build`
+   - Build Command: `bun run build`
    - Output Directory: `.next`
-   - Install Command: `npm install`
+   - Install Command: `bun install`
 
 **Option B: Via CLI**
 ```bash
@@ -182,13 +182,13 @@ In Vercel Dashboard:
 
 Add to project settings:
 - **Build Command**: `prisma generate && prisma migrate deploy && next build`
-- **Install Command**: `npm ci`
+- **Install Command**: `bun install --frozen-lockfile`
 
 Or add `vercel.json`:
 ```json
 {
   "buildCommand": "prisma generate && prisma migrate deploy && next build",
-  "installCommand": "npm ci",
+  "installCommand": "bun install --frozen-lockfile",
   "framework": "nextjs"
 }
 ```
@@ -270,10 +270,10 @@ Add `railway.json` (optional):
 {
   "build": {
     "builder": "NIXPACKS",
-    "buildCommand": "npm run build"
+    "buildCommand": "bun run build"
   },
   "deploy": {
-    "startCommand": "npm start",
+    "startCommand": "bun run start",
     "restartPolicyType": "ON_FAILURE",
     "restartPolicyMaxRetries": 10
   }
@@ -289,7 +289,7 @@ Railway auto-deploys on push to main branch.
 Manual deploy:
 ```bash
 # Install Railway CLI
-npm i -g @railway/cli
+bun add -g @railway/cli
 
 # Login
 railway login
@@ -323,14 +323,16 @@ railway up
 Create `Dockerfile`:
 ```dockerfile
 FROM node:24-alpine AS base
+COPY --from=oven/bun:1.4.5-alpine /usr/local/bin/bun /usr/local/bin/bun
+RUN ln -s bun /usr/local/bin/bunx
 
 # Install dependencies only when needed
 FROM base AS deps
 RUN apk add --no-cache libc6-compat
 WORKDIR /app
 
-COPY package.json package-lock.json* ./
-RUN npm ci
+COPY package.json bun.lock* ./
+RUN bun install --frozen-lockfile
 
 # Rebuild the source code only when needed
 FROM base AS builder
@@ -339,11 +341,11 @@ COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 
 # Generate Prisma Client
-RUN npx prisma generate
+RUN bunx prisma generate
 
 # Build Next.js
 ENV NEXT_TELEMETRY_DISABLED 1
-RUN npm run build
+RUN bun run build
 
 # Production image, copy all the files and run next
 FROM base AS runner
@@ -432,7 +434,7 @@ docker build -t link-flame:latest .
 docker-compose up -d
 
 # Run migrations
-docker-compose exec app npx prisma migrate deploy
+docker-compose exec app bunx prisma migrate deploy
 
 # View logs
 docker-compose logs -f app
@@ -570,7 +572,7 @@ prisma generate && next build
 **Error: "Cannot find module '@prisma/client'"**
 ```bash
 # Ensure postinstall runs
-npm run postinstall
+bun run postinstall
 ```
 
 ### Database Connection Issues
@@ -683,7 +685,7 @@ Optional:
 
 **Self-hosted:** Install sharp
 ```bash
-npm install sharp
+bun add sharp
 ```
 
 ### Caching Headers

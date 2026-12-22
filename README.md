@@ -24,14 +24,14 @@ NextAuth v5 (split Edge/Node config), Stripe checkout + webhooks, Tailwind v4
 (`styles/globals.css` holds the whole theme under `@theme inline`; there is no
 `tailwind.config.js`). The design system is `DESIGN.md` ("The Stock Ledger":
 paper, Moss ink, Fraunces / Instrument Sans / IBM Plex Mono self-hosted from
-`@fontsource`), enforced by `npm run design:check`.
-Package manager is npm; CI, Vercel, and the Dockerfile all run `npm ci`.
+`@fontsource`), enforced by `bun run design:check`.
+Package manager is bun; CI, Vercel, and the Dockerfile all run `bun install --frozen-lockfile`.
 
 ## Run
 
 ```bash
 git clone https://github.com/gr8monk3ys/link-flame.git && cd link-flame
-npm ci
+bun install --frozen-lockfile
 cp .env.example .env
 ```
 
@@ -48,18 +48,18 @@ Stripe, Upstash Redis (rate limiting), Resend (email), and Sentry are
 optional and switch off when unset.
 
 ```bash
-npx prisma migrate dev   # schema
-npx prisma db seed       # sample products, brands, posts, impact data
-npm run dev              # http://localhost:3000
+bunx prisma migrate dev   # schema
+bunx prisma db seed       # sample products, brands, posts, impact data
+bun run dev              # http://localhost:3000
 ```
 
 ## Test
 
 ```bash
-npm run lint
-npx tsc --noEmit
-npx vitest run           # unit, ~500 tests
-npx playwright test      # E2E, ~140 tests, runs against `next build && next start`
+bun run lint
+bunx tsc --noEmit
+bunx vitest run           # unit, ~500 tests
+bunx playwright test      # E2E, ~140 tests, runs against `next build && next start`
 ```
 
 Set `PLAYWRIGHT_DEV_SERVER=true` to run E2E against the dev server instead
@@ -68,7 +68,7 @@ of a production build.
 ## Deploy
 
 ```bash
-npm run preflight:production   # env check + Stripe config check + lint + unit + build
+bun run preflight:production   # env check + Stripe config check + lint + unit + build
 ```
 
 Production additionally needs `STRIPE_SECRET_KEY`,

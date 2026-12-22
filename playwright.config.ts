@@ -65,8 +65,8 @@ export default defineConfig({
   // no longer matches what CI runs.
   webServer: {
     command: process.env.PLAYWRIGHT_DEV_SERVER === 'true'
-      ? 'node scripts/e2e-setup-db.mjs && npm run dev'
-      : 'node scripts/e2e-setup-db.mjs && npx next build && npx next start -p 4010',
+      ? 'node scripts/e2e-setup-db.mjs && bun run dev'
+      : 'node scripts/e2e-setup-db.mjs && bunx next build && bunx next start -p 4010',
     url: 'http://localhost:4010',
     // Default to isolated, deterministic runs.
     // Opt-in to reuse an existing server with PLAYWRIGHT_REUSE_SERVER=true.

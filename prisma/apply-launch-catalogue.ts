@@ -2,9 +2,9 @@
  * Puts the launch catalogue into a live database without the seed's
  * deletes. Safe to re-run.
  *
- *   npm run catalogue:apply                         # dry run: prints the plan
- *   npm run catalogue:apply -- --apply              # create/update launch products
- *   npm run catalogue:apply -- --apply --remove-placeholders
+ *   bun run catalogue:apply                         # dry run: prints the plan
+ *   bun run catalogue:apply -- --apply              # create/update launch products
+ *   bun run catalogue:apply -- --apply --remove-placeholders
  *
  * --apply                 creates each launch product (matched by title) or
  *                         updates it in place, and upserts the tee's sizes by SKU.
@@ -118,7 +118,7 @@ async function main() {
   console.log(APPLY ? 'Applying launch catalogue' : 'Dry run (pass --apply to write)');
   await upsertLaunchProducts();
   if (REMOVE) await removePlaceholders();
-  console.log('Done. Next: npm run catalogue:upload-assets -- --dir <folder with the guide PDFs> --apply');
+  console.log('Done. Next: bun run catalogue:upload-assets -- --dir <folder with the guide PDFs> --apply');
 }
 
 main()

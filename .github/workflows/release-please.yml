@@ -9,7 +9,7 @@
 # for events that token creates, so the checks main requires never report on
 # it. Merging it needs `gh pr merge --admin`, which bypasses those checks: do it
 # only after confirming the PR's diff is exactly CHANGELOG.md plus the version
-# field in package.json (and package-lock.json), and nothing else. To give
+# field in package.json, and nothing else. To give
 # release PRs a real CI run instead, add a fine-grained PAT (contents: write,
 # pull-requests: write) as the RELEASE_PLEASE_TOKEN secret and pass it as
 # `token:` below.

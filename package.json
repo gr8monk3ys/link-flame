@@ -2,15 +2,14 @@
   "name": "link-flame",
   "version": "0.6.0",
   "private": true,
-  "packageManager": "npm@11.21.0",
+  "packageManager": "bun@1.4.5",
   "engines": {
-    "node": "24.x",
-    "npm": ">=11.0.0"
+    "node": "24.x"
   },
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "build:release": "npm run check:prod-env && npm run check:stripe-config && next build",
+    "build:release": "bun run check:prod-env && bun run check:stripe-config && next build",
     "start": "next start",
     "lint": "eslint . --max-warnings=0",
     "depcruise": "depcruise app components hooks lib proxy.ts auth.ts auth.config.ts --config .dependency-cruiser.cjs",
@@ -20,10 +19,10 @@
     "check:prod-env": "node scripts/check-production-env.mjs",
     "check:stripe-config": "node scripts/check-stripe-config.mjs",
     "check:csp-hashes": "node scripts/check-csp-hashes.mjs",
-    "preflight:production": "npm run check:prod-env && npm run check:stripe-config && npm run lint && npm run test:unit && npm run build && npm run check:csp-hashes",
+    "preflight:production": "bun run check:prod-env && bun run check:stripe-config && bun run lint && bun run test:unit && bun run build && bun run check:csp-hashes",
     "prepare": "simple-git-hooks",
     "postinstall": "prisma generate",
-    "test": "npm run test:unit && npm run test:e2e",
+    "test": "bun run test:unit && bun run test:e2e",
     "test:unit": "vitest run",
     "test:unit:watch": "vitest",
     "test:unit:ui": "vitest --ui",
@@ -149,7 +148,7 @@
     "vite": "^7.3.8"
   },
   "simple-git-hooks": {
-    "pre-commit": "npx lint-staged && npx tsc --noEmit"
+    "pre-commit": "bunx lint-staged && bunx tsc --noEmit"
   },
   "lint-staged": {
     "*.{js,jsx,ts,tsx,mjs}": "eslint --max-warnings=0"

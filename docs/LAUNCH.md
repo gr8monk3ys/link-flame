@@ -32,7 +32,7 @@ The guide PDFs and manuscripts are paid products. They are **not** in this publi
 ### 1. Accounts and keys
 
 - [ ] **Stripe live mode.** Put the live keys in Vercel: `STRIPE_SECRET_KEY`, `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY`.
-- [ ] **Stripe webhooks.** Create two endpoints and give each its own secret (`npm run preflight:production` refuses a shared one):
+- [ ] **Stripe webhooks.** Create two endpoints and give each its own secret (`bun run preflight:production` refuses a shared one):
   - `https://<domain>/api/webhook` → `STRIPE_WEBHOOK_SECRET`
   - `https://<domain>/api/subscriptions/webhook` → `STRIPE_SUBSCRIPTION_WEBHOOK_SECRET`
 - [ ] **Stripe Tax.** Checkout runs with `automatic_tax` on. Turn on Stripe Tax and add a registration for each state where you must collect sales tax. Without a registration, Stripe charges $0 tax. Digital goods are taxable in some states.
@@ -49,7 +49,7 @@ The guide PDFs and manuscripts are paid products. They are **not** in this publi
 - [ ] **Email (Resend).** Verify a sending domain in Resend. Set `RESEND_API_KEY`, `EMAIL_FROM` (on that domain) and `ADMIN_EMAIL`. If `EMAIL_FROM` is empty, no mail is sent. Download links still show on the confirmation page and the account page.
 - [ ] **Support address.** Set `NEXT_PUBLIC_SUPPORT_EMAIL` to a mailbox you read. Policies and emails show it. The production preflight requires it.
 - [ ] **Domain.** The shop runs on `link-flame.lscaturchio.xyz`. Set `NEXT_PUBLIC_APP_URL` and `NEXTAUTH_URL` to the domain you will sell on. The download links and Printful print-file URLs are built from it. `linkflame.com` is not owned.
-- [ ] Run `npm run preflight:production` against the production env and fix what it reports.
+- [ ] Run `bun run preflight:production` against the production env and fix what it reports.
 
 ### 2. Database, around the merge
 
@@ -69,15 +69,15 @@ powershell -ExecutionPolicy Bypass -File ops\1-backup-and-migrate.ps1   # pg_dum
 powershell -ExecutionPolicy Bypass -File ops\2-load-catalogue.ps1       # prints the plan, asks you to type APPLY
 ```
 
-Both scripts run the npm commands in the main checkout of this repository (`link-flame`, on `main`). Fast-forward it and run `npm ci` there first. To replace a guide PDF, run `2-load-catalogue.ps1` again: the upload overwrites the file in place, and links already sent serve the new version.
+Both scripts run the package scripts in the main checkout of this repository (`link-flame`, on `main`). Fast-forward it and run `bun install --frozen-lockfile` there first. To replace a guide PDF, run `2-load-catalogue.ps1` again: the upload overwrites the file in place, and links already sent serve the new version.
 
 By hand, the same steps are:
 
 ```bash
-DATABASE_URL=<prod> DIRECT_URL=<prod direct> npx prisma migrate deploy
-DATABASE_URL=<prod> npm run catalogue:apply -- --remove-placeholders            # dry run: read the plan
-DATABASE_URL=<prod> npm run catalogue:apply -- --apply --remove-placeholders
-DATABASE_URL=<prod> npm run catalogue:upload-assets -- --dir ../link-flame-products/dist --apply
+DATABASE_URL=<prod> DIRECT_URL=<prod direct> bunx prisma migrate deploy
+DATABASE_URL=<prod> bun run catalogue:apply -- --remove-placeholders            # dry run: read the plan
+DATABASE_URL=<prod> bun run catalogue:apply -- --apply --remove-placeholders
+DATABASE_URL=<prod> bun run catalogue:upload-assets -- --dir ../link-flame-products/dist --apply
 ```
 
 `--remove-placeholders` deletes the old demo products that no order references, then deletes bundles and brands left empty. A demo product that an order references is kept, set to zero stock and printed in the output.

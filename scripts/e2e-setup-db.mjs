@@ -101,7 +101,7 @@ BEGIN
 END $$;
 `.trim()
 
-  run('npx', ['prisma', 'db', 'execute', '--stdin'], {
+  run('bunx', ['prisma', 'db', 'execute', '--stdin'], {
     env,
     input: sql,
     stdio: ['pipe', 'inherit', 'inherit'],

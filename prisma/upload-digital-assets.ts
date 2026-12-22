@@ -3,7 +3,7 @@
  * download route serves them from. The PDFs are paid products and are not
  * kept in this public repository.
  *
- *   npm run catalogue:upload-assets -- --dir <folder with the PDFs> [--apply]
+ *   bun run catalogue:upload-assets -- --dir <folder with the PDFs> [--apply]
  *
  * Each launch product lists the filenames its buyers receive
  * (prisma/seed-data/launch-catalogue.ts, `assetFiles`); the folder must hold

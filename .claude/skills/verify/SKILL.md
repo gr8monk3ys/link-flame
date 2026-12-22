@@ -5,9 +5,9 @@ description: Boots the Link Flame storefront with `next dev` against a throwaway
 
 # Verify Link Flame
 
-Needs Node 24 / npm 11 and Docker. Never point this at Neon: step 2 pushes the schema and seeds.
+Needs Node 24, bun and Docker. Never point this at Neon: step 2 pushes the schema and seeds.
 
-1. Install: `npm ci` (under an older npm it installs nothing; `npx -y npm@11 ci` works).
+1. Install: `bun install --frozen-lockfile`.
 
 2. Throwaway Postgres, schema and seed. The exports win over any `.env`:
 
@@ -17,10 +17,10 @@ Needs Node 24 / npm 11 and Docker. Never point this at Neon: step 2 pushes the s
    export DATABASE_URL=postgresql://linkflame:linkflame@127.0.0.1:55432/linkflame_test
    export DIRECT_URL=$DATABASE_URL NEXTAUTH_URL=http://localhost:3000
    export NEXTAUTH_SECRET=$(openssl rand -base64 32)
-   npx prisma db push && npx prisma db seed
+   bunx prisma db push && bunx prisma db seed
    ```
 
-3. Start it in the same shell: `npm run dev` (http://localhost:3000).
+3. Start it in the same shell: `bun run dev` (http://localhost:3000).
 
 4. Check the running app:
 

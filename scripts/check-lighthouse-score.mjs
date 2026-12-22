@@ -160,9 +160,8 @@ try {
 
 function runLighthouse(url, reportPath) {
   const result = spawnSync(
-    "npx",
+    "bunx",
     [
-      "-y",
       "lighthouse",
       url,
       "--preset=desktop",

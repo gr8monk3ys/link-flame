@@ -27,7 +27,7 @@ tests/
 
 1. **Install dependencies:**
    ```bash
-   npm install
+   bun install
    ```
 
 2. **Set up environment:**
@@ -37,44 +37,44 @@ tests/
 
 3. **Initialize database:**
    ```bash
-   npx prisma migrate dev
-   npx prisma db seed  # Optional: seed with sample data
+   bunx prisma migrate dev
+   bunx prisma db seed  # Optional: seed with sample data
    ```
 
 ### Test Commands
 
 **Run All Tests:**
 ```bash
-npm test                    # Run all tests (unit + E2E)
+bun run test                    # Run all tests (unit + E2E)
 ```
 
 **Unit Tests (Vitest):**
 ```bash
-npm run test:unit           # Run all unit tests
-npm run test:unit:watch     # Watch mode (re-run on file changes)
-npm run test:unit:ui        # Interactive UI mode
-npm run test:unit:coverage  # With coverage report
+bun run test:unit           # Run all unit tests
+bun run test:unit:watch     # Watch mode (re-run on file changes)
+bun run test:unit:ui        # Interactive UI mode
+bun run test:unit:coverage  # With coverage report
 
 # Run specific test file
-npx vitest tests/unit/csrf.test.ts
+bunx vitest tests/unit/csrf.test.ts
 
 # Run tests matching a pattern
-npx vitest --grep "token generation"
+bunx vitest --grep "token generation"
 ```
 
 **E2E Tests (Playwright):**
 ```bash
-npm run test:e2e            # Run all E2E tests (headless)
-npm run test:e2e:ui         # Interactive UI mode
-npm run test:e2e:headed     # Run with visible browser
-npm run test:e2e:debug      # Debug mode
-npm run test:e2e:report     # View test report (after running tests)
+bun run test:e2e            # Run all E2E tests (headless)
+bun run test:e2e:ui         # Interactive UI mode
+bun run test:e2e:headed     # Run with visible browser
+bun run test:e2e:debug      # Debug mode
+bun run test:e2e:report     # View test report (after running tests)
 
 # Run specific test file
-npx playwright test tests/e2e/auth.spec.ts
+bunx playwright test tests/e2e/auth.spec.ts
 
 # Run tests matching a pattern
-npx playwright test --grep "sign up"
+bunx playwright test --grep "sign up"
 ```
 
 ## Test Suites
@@ -268,7 +268,7 @@ Key configuration options:
     screenshot: 'only-on-failure',
   },
   webServer: {
-    command: 'npm run dev',      // Starts dev server before tests
+    command: 'bun run dev',      // Starts dev server before tests
     url: 'http://localhost:3000',
     reuseExistingServer: !process.env.CI,
   },
@@ -329,17 +329,17 @@ test.describe('Feature Name', () => {
 
 ### View test in browser
 ```bash
-npm run test:headed
+bun run test:headed
 ```
 
 ### Debug specific test
 ```bash
-npx playwright test --debug tests/e2e/auth.spec.ts
+bunx playwright test --debug tests/e2e/auth.spec.ts
 ```
 
 ### View trace
 ```bash
-npx playwright show-trace trace.zip
+bunx playwright show-trace trace.zip
 ```
 
 ### Screenshots on failure
@@ -364,16 +364,16 @@ jobs:
           node-version: 18
 
       - name: Install dependencies
-        run: npm ci
+        run: bun install --frozen-lockfile
 
       - name: Install Playwright
-        run: npx playwright install --with-deps chromium
+        run: bunx playwright install --with-deps chromium
 
       - name: Set up database
-        run: npx prisma migrate deploy
+        run: bunx prisma migrate deploy
 
       - name: Run tests
-        run: npm test
+        run: bun run test
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
           NEXTAUTH_SECRET: ${{ secrets.NEXTAUTH_SECRET }}
@@ -420,7 +420,7 @@ Current test coverage:
 ## Troubleshooting
 
 ### Tests fail with "Timeout waiting for page"
-- Ensure dev server is running: `npm run dev`
+- Ensure dev server is running: `bun run dev`
 - Check that port 3000 is available
 - Increase timeout in `playwright.config.ts`
 
@@ -430,7 +430,7 @@ Current test coverage:
 - This is expected behavior (graceful degradation)
 
 ### Database errors during tests
-- Run migrations: `npx prisma migrate dev`
+- Run migrations: `bunx prisma migrate dev`
 - Check DATABASE_URL in `.env`
 - Ensure SQLite file has write permissions
 

@@ -2,7 +2,7 @@
  * The launch catalogue: Link Flame's own products only.
  *
  * - Guides are PDFs delivered by download link ("digital"). Their files are
- *   not in this public repo; load them with `npm run catalogue:upload-assets`.
+ *   not in this public repo; load them with `bun run catalogue:upload-assets`.
  * - The tote and tee are printed per order by Printful ("printful"). Variant
  *   ids are Printful catalog variant ids (checked against the public catalog
  *   API, November 2026): Econscious EC8000 tote (product 367, Oyster) and

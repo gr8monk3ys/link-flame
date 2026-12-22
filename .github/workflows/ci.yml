@@ -37,7 +37,7 @@ jobs:
           echo "Environment validation passed"
 
       - name: Check for security vulnerabilities
-        run: npm audit --audit-level=high || true
+        run: bun audit --audit-level=high || true
 
   # Linting and type checking
   lint:
@@ -55,7 +55,7 @@ jobs:
 
       # eslint, design-system check (DESIGN.md rules + legacy ratchet), tsc.
       - name: Verify (lint)
-        run: npm run verify -- lint
+        run: bun run verify -- lint
 
   # Unit tests
   unit-tests:
@@ -86,7 +86,7 @@ jobs:
           node-version: ${{ env.NODE_VERSION }}
 
       - name: Verify (unit)
-        run: npm run verify -- unit
+        run: bun run verify -- unit
         env:
           DATABASE_URL: postgresql://linkflame:linkflame@localhost:5432/linkflame_test?schema=public
           DIRECT_URL: postgresql://linkflame:linkflame@localhost:5432/linkflame_test?schema=public
@@ -127,11 +127,11 @@ jobs:
           node-version: ${{ env.NODE_VERSION }}
 
       - name: Install Playwright browsers
-        run: npx playwright install --with-deps chromium
+        run: bunx playwright install --with-deps chromium
 
       # prisma db push + seed, then Playwright against a production build.
       - name: Verify (e2e)
-        run: npm run verify -- e2e
+        run: bun run verify -- e2e
         env:
           DATABASE_URL: postgresql://linkflame:linkflame@localhost:5432/linkflame_test?schema=public
           DIRECT_URL: postgresql://linkflame:linkflame@localhost:5432/linkflame_test?schema=public
@@ -174,7 +174,7 @@ jobs:
       # next build, then the inline-script CSP hashes against what that build
       # serves (next-themes' script text comes from the minified server bundle).
       - name: Verify (build)
-        run: npm run verify -- build
+        run: bun run verify -- build
         env:
           DATABASE_URL: postgresql://linkflame:linkflame@localhost:5432/linkflame_test?schema=public
           DIRECT_URL: postgresql://linkflame:linkflame@localhost:5432/linkflame_test?schema=public
@@ -232,7 +232,7 @@ jobs:
       # prisma db push + seed, next build, next start on :3000, score floors.
       # The server is started and stopped (log printed on failure) by verify.
       - name: Verify (lighthouse)
-        run: npm run verify -- lighthouse
+        run: bun run verify -- lighthouse
 
       - name: Upload Lighthouse artifacts
         if: always()
@@ -259,7 +259,7 @@ jobs:
 
       - name: Check for pending migrations
         run: |
-          npx prisma migrate diff \
+          bunx prisma migrate diff \
             --from-config-datasource \
             --to-schema prisma/schema.prisma \
             --exit-code || echo "Schema changes detected - migration may be needed"

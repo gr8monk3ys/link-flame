@@ -12,7 +12,7 @@ const prisma = new PrismaClient({
 /**
  * Development and CI seed. Destructive: it clears the catalogue, orders'
  * line items and blog data before recreating them. Never run it against
- * production; use `npm run catalogue:apply` there instead.
+ * production; use `bun run catalogue:apply` there instead.
  */
 async function main() {
   // Clear existing data (respect foreign key constraints)
@@ -47,7 +47,7 @@ async function main() {
 
   // The launch catalogue. Guide PDFs are not in this repo; without them a
   // test purchase gets no download links (load them with
-  // `npm run catalogue:upload-assets`).
+  // `bun run catalogue:upload-assets`).
   const createdProducts: Record<string, string> = {};
   for (const product of launchProducts) {
     const created = await prisma.product.create({

@@ -1,7 +1,7 @@
 /**
  * Seed script for Environmental Impact Metrics and Product Impacts
  *
- * Run with: npx tsx prisma/seed-impact.ts
+ * Run with: bunx tsx prisma/seed-impact.ts
  */
 
 import { PrismaClient } from "@prisma/client";
