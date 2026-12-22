@@ -1,113 +1,114 @@
 "use client";
 
+import { useCallback, useEffect, useState } from "react";
 import { useSession } from "next-auth/react";
 import Link from "next/link";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { AccountSpinner, BackLink, SignInNeeded } from "@/components/account/AccountParts";
+import { guidesOnly, hasLiveDownloads, type OrderSummary } from "@/components/account/orders";
+import { SmallLabel } from "@/components/matchbox/Matchbox";
+import { isGuideImage } from "@/components/matchbox/labels";
 import { Button } from "@/components/ui/button";
-import { ImpactDashboard } from "@/components/impact/ImpactDashboard";
-import { ArrowLeft, Loader2 } from "lucide-react";
+import { formatNumber } from "@/lib/utils";
+
+/**
+ * Two plain counts from the shopper's own paid orders. There is no waste,
+ * water or carbon figure here on purpose: the per-product factors in the
+ * database have no source, and nothing we sell is planted, offset or donated.
+ */
+function countOrders(orders: OrderSummary[]) {
+  const paid = orders.filter((order) => hasLiveDownloads(order.status));
+  return {
+    guides: paid
+      .flatMap((order) => order.items)
+      .filter((item) => isGuideImage(item.product.image))
+      .reduce((sum, item) => sum + item.quantity, 0),
+    parcels: paid.filter((order) => !guidesOnly(order) && order.shippingStatus !== "cancelled").length,
+  };
+}
 
 export default function AccountImpactPage() {
   const { data: session, status } = useSession();
-  const isLoaded = status !== "loading";
   const isSignedIn = !!session;
+  const [counts, setCounts] = useState<ReturnType<typeof countOrders> | null>(null);
+  const [failed, setFailed] = useState(false);
 
-  if (!isLoaded) {
-    return (
-      <div className="container flex items-center justify-center py-10">
-        <span role="status"><span className="inline-flex shrink-0 animate-spin"><Loader2 className="size-8" /></span><span className="sr-only">Loading…</span></span>
-      </div>
-    );
-  }
+  const load = useCallback(async () => {
+    setFailed(false);
+    try {
+      const response = await fetch("/api/orders?limit=50");
+      if (!response.ok) throw new Error(`Orders answered ${response.status}`);
+      setCounts(countOrders((await response.json()).data ?? []));
+    } catch {
+      setFailed(true);
+    }
+  }, []);
 
-  if (!isSignedIn) {
-    return (
-      <div className="container max-w-4xl py-10">
-        <Card>
-          <CardHeader>
-            <CardTitle as="h1">Sign In Required</CardTitle>
-            <CardDescription>
-              Please sign in to view your environmental impact.
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <Link
-              href="/auth/signin"
-              className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90"
-            >
-              Sign In
-            </Link>
-          </CardContent>
-        </Card>
-      </div>
-    );
-  }
+  useEffect(() => {
+    if (isSignedIn) load();
+  }, [isSignedIn, load]);
+
+  if (status === "loading") return <AccountSpinner />;
+  if (!isSignedIn) return <SignInNeeded to="see your impact" callbackUrl="/account/impact" />;
 
   return (
-    <div className="container max-w-6xl py-10">
-      {/* Back link */}
-      <div className="mb-6">
-        <Button variant="ghost" size="sm" asChild>
-          <Link href="/account">
-            <ArrowLeft className="mr-2 size-4" />
-            Back to Account
-          </Link>
-        </Button>
+    <div className="pb-20">
+      <section className="bleed tone-red -mt-8">
+        <div className="py-10 lg:py-14">
+          <BackLink />
+          <h1>Your impact, as far as we can count it</h1>
+          {failed ? (
+            <div className="mt-8" role="alert">
+              <p className="text-lg">Your orders did not load, so there is nothing to count yet.</p>
+              <Button className="mt-4" onClick={load}>
+                Try again
+              </Button>
+            </div>
+          ) : (
+            <dl className="mt-8 grid grid-cols-2 gap-6 sm:max-w-2xl" aria-busy={!counts}>
+              <Count value={counts?.guides} one="guide bought" many="guides bought" />
+              <Count value={counts?.parcels} one="parcel ordered" many="parcels ordered" />
+            </dl>
+          )}
+        </div>
+      </section>
+
+      <div className="grid gap-12 pt-12 lg:grid-cols-[1fr_1.2fr] lg:gap-20 lg:pt-16">
+        <section aria-labelledby="missing-heading">
+          <h2 id="missing-heading">What we cannot tell you</h2>
+          <p className="mt-4! text-lg">
+            How much waste, water or carbon you saved. That depends on what you change at home, not on what you
+            buy from us.
+          </p>
+          <p className="mt-4! text-lg">
+            We also have no published figure we could multiply your orders by. So this page does not print one.
+          </p>
+        </section>
+
+        <section aria-labelledby="count-heading" className="grid gap-6 sm:grid-cols-[10rem_1fr] sm:gap-8">
+          <SmallLabel art="tally" tone="yellow" className="max-w-36 sm:max-w-none sm:self-start" />
+          <div>
+            <h2 id="count-heading">Count it yourself</h2>
+            <p className="mt-4! text-lg">
+              Mark one day of trash on our free tally sheet, make one swap, then count another day. The difference
+              between the two sheets is a number you can trust.
+            </p>
+            <Button asChild size="lg" className="mt-6">
+              <Link href="/free-guide">Get the tally sheet</Link>
+            </Button>
+          </div>
+        </section>
       </div>
+    </div>
+  );
+}
 
-      {/* Impact Dashboard */}
-      <ImpactDashboard />
-
-      {/* Additional Info */}
-      <Card className="mt-8">
-        <CardHeader>
-          <CardTitle>How We Calculate Your Impact</CardTitle>
-        </CardHeader>
-        <CardContent className="prose max-w-none dark:prose-invert">
-          <p>
-            Every eco-friendly product you purchase has a measurable positive
-            impact on the environment. We track several key metrics:
-          </p>
-          <ul>
-            <li>
-              <strong>Plastic Bottles Saved:</strong> Each reusable item
-              replaces disposable alternatives, reducing plastic waste.
-            </li>
-            <li>
-              <strong>Single-Use Items Replaced:</strong> From shopping bags to
-              coffee cups, your sustainable choices add up.
-            </li>
-            <li>
-              <strong>Carbon Offset:</strong> Measured in kg of CO2, this
-              reflects the environmental benefit of choosing sustainable
-              products.
-            </li>
-            <li>
-              <strong>Trees Planted:</strong> Through our partnerships, a
-              portion of every sale contributes to reforestation efforts.
-            </li>
-            <li>
-              <strong>Water Saved:</strong> Eco-friendly products often require
-              less water to produce and use.
-            </li>
-            <li>
-              <strong>Waste Diverted:</strong> Products designed for reuse keep
-              waste out of landfills.
-            </li>
-          </ul>
-          <p>
-            Your cumulative impact is calculated based on your purchase history
-            and the environmental benefits of each product. Keep shopping
-            sustainably to see your impact grow!
-          </p>
-        </CardContent>
-      </Card>
+function Count({ value, one, many }: { value?: number; one: string; many: string }) {
+  return (
+    <div className="flex flex-col-reverse justify-end">
+      <dt className="mt-2 text-lg font-bold">{value === 1 ? one : many}</dt>
+      <dd data-voice="display" className="font-display text-display min-h-[0.88em]">
+        {value === undefined ? <span className="sr-only">Loading</span> : formatNumber(value)}
+      </dd>
     </div>
   );
 }

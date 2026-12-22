@@ -1,12 +1,20 @@
 import { Metadata } from "next"
-import { prisma } from "@/lib/prisma"
+import Link from "next/link"
+
 import { BundleCard } from "@/components/bundles/BundleCard"
+import { labelTitle, productLabel } from "@/components/matchbox/labels"
+import { Matchbox } from "@/components/matchbox/Matchbox"
+import { ProductThumb } from "@/components/matchbox/ProductThumb"
+import { Button } from "@/components/ui/button"
+import { forSaleWhere } from "@/lib/fulfillment"
+import { prisma } from "@/lib/prisma"
+import { formatPrice } from "@/lib/utils"
 
 export const metadata: Metadata = {
   alternates: { canonical: "/bundles" },
   title: "Product Bundles",
   description:
-    "Save more with our curated product bundles. Build your own bundle or choose from our pre-made kits featuring eco-friendly essentials.",
+    "Link Flame guides sold together, for less than buying each one.",
 }
 
 // Render at request time — DB not available during Vercel build
@@ -65,126 +73,105 @@ async function getBundles() {
   })
 }
 
+const SET = /starter set/i
+
+/** The guides, split into the ready-made set and the ones that go in it. */
+async function getGuideSet() {
+  const guides = await prisma.product.findMany({
+    where: { ...forSaleWhere(), category: "Guides" },
+    select: { id: true, title: true, price: true, salePrice: true, image: true },
+    orderBy: { price: "asc" },
+  })
+  const priced = guides.map((guide) => ({ ...guide, now: Number(guide.salePrice ?? guide.price) }))
+  const set = priced.find((guide) => SET.test(guide.title))
+  const parts = priced.filter((guide) => guide !== set)
+  return set && parts.length > 0 ? { set, parts, separately: parts.reduce((sum, part) => sum + part.now, 0) } : null
+}
+
+/** No bundle on sale: the set of guides is the one thing we sell together, so show that. */
+async function GuideSet() {
+  const found = await getGuideSet()
+
+  if (!found) {
+    return (
+      <div className="pb-20 lg:pt-6">
+        <h1>No bundles right now</h1>
+        <p className="mt-4 text-lg text-muted-foreground">Everything we sell is sold on its own.</p>
+        <Button asChild size="lg" className="mt-7">
+          <Link href="/products">See the shop</Link>
+        </Button>
+      </div>
+    )
+  }
+
+  const { set, parts, separately } = found
+  const saving = separately - set.now
+
+  return (
+    <div className="grid items-center gap-x-20 gap-y-12 pb-20 lg:grid-cols-[1.15fr_1fr] lg:py-10">
+      <Matchbox
+        {...productLabel(set.title)}
+        title={labelTitle(set.title)}
+        bottom={`Contents: ${parts.length} PDF guides`}
+        open={24}
+      />
+      <div>
+        <h1>One bundle: all the guides</h1>
+        <p className="mt-5 text-lg text-muted-foreground">
+          {set.title} is every guide we sell, in one purchase.
+        </p>
+        <ul className="mt-6 divide-y divide-border border-y-2 border-foreground">
+          {parts.map((part) => (
+            <li key={part.id}>
+              <Link
+                href={`/products/${part.id}`}
+                className="group grid grid-cols-[4rem_1fr_auto] items-center gap-4 py-3"
+              >
+                <ProductThumb title={part.title} image={part.image} className="w-full" />
+                <span className="font-bold leading-snug underline-offset-4 group-hover:underline">{part.title}</span>
+                <span className="tabular-nums">{formatPrice(part.now)}</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+        <div className="mt-6 flex flex-wrap items-center justify-between gap-x-8 gap-y-4">
+          <p className="mt-0!">
+            <span data-voice="display" className="block font-display text-5xl leading-none text-primary">
+              {formatPrice(set.now)}
+            </span>
+            {saving > 0 && (
+              <span className="mt-1 block text-muted-foreground">
+                {formatPrice(saving)} less than {formatPrice(separately)} one by one
+              </span>
+            )}
+          </p>
+          <Button asChild size="lg">
+            <Link href={`/products/${set.id}`}>See the set</Link>
+          </Button>
+        </div>
+      </div>
+    </div>
+  )
+}
+
 export default async function BundlesPage() {
   const bundles = await getBundles()
 
+  if (bundles.length === 0) return <GuideSet />
+
   return (
-    <div className="container mx-auto px-4 py-8">
-      {/* Page Header */}
-      <div className="mb-8 text-center">
-        <h1 className="mb-4 text-4xl font-bold">Product Bundles</h1>
-        <p className="mx-auto max-w-2xl text-lg text-muted-foreground">
-          Save more with our curated bundles! Build your own eco-friendly kit or
-          choose from our pre-made bundles featuring bestselling sustainable
-          products.
-        </p>
-      </div>
-
-      {/* Bundle Categories */}
-      <div className="mb-8 flex flex-wrap justify-center gap-2">
-        <button className="rounded-full bg-primary px-4 py-2 text-sm font-medium text-primary-foreground">
-          All Bundles
-        </button>
-        <button className="rounded-full bg-muted px-4 py-2 text-sm font-medium text-muted-foreground hover:bg-muted/80">
-          Build Your Own
-        </button>
-        <button className="rounded-full bg-muted px-4 py-2 text-sm font-medium text-muted-foreground hover:bg-muted/80">
-          Fixed Bundles
-        </button>
-      </div>
-
-      {/* Bundles Grid */}
-      {bundles.length > 0 ? (
-        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {bundles.map((bundle) => (
-            <BundleCard key={bundle.id} bundle={bundle} />
-          ))}
-        </div>
-      ) : (
-        <div className="py-12 text-center">
-          <p className="text-lg text-muted-foreground">
-            No bundles available at the moment. Check back soon!
-          </p>
-        </div>
-      )}
-
-      {/* Benefits Section */}
-      <div className="mt-16 rounded-2xl bg-muted p-8">
-        <h2 className="mb-8 text-center text-2xl font-bold">
-          Why Shop Bundles?
-        </h2>
-        <div className="grid gap-6 md:grid-cols-3">
-          <div className="text-center">
-            <div className="mb-4 inline-flex size-12 items-center justify-center rounded-full bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400">
-              <svg aria-hidden="true"
-                xmlns="http://www.w3.org/2000/svg"
-                className="size-6"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
-                />
-              </svg>
-            </div>
-            <h3 className="mb-2 font-semibold">Save Up to 25%</h3>
-            <p className="text-sm text-muted-foreground">
-              Bundle products together and unlock exclusive discounts you will not find
-              anywhere else.
-            </p>
-          </div>
-          <div className="text-center">
-            <div className="mb-4 inline-flex size-12 items-center justify-center rounded-full bg-primary/10 text-primary">
-              <svg aria-hidden="true"
-                xmlns="http://www.w3.org/2000/svg"
-                className="size-6"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"
-                />
-              </svg>
-            </div>
-            <h3 className="mb-2 font-semibold">Curated Collections</h3>
-            <p className="text-sm text-muted-foreground">
-              Our bundles are carefully curated to give you everything you need
-              to start your eco-friendly journey.
-            </p>
-          </div>
-          <div className="text-center">
-            <div className="mb-4 inline-flex size-12 items-center justify-center rounded-full bg-accent/20 text-accent-foreground">
-              <svg aria-hidden="true"
-                xmlns="http://www.w3.org/2000/svg"
-                className="size-6"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M11 4a2 2 0 114 0v1a1 1 0 001 1h3a1 1 0 011 1v3a1 1 0 01-1 1h-1a2 2 0 100 4h1a1 1 0 011 1v3a1 1 0 01-1 1h-3a1 1 0 01-1-1v-1a2 2 0 10-4 0v1a1 1 0 01-1 1H7a1 1 0 01-1-1v-3a1 1 0 00-1-1H4a2 2 0 110-4h1a1 1 0 001-1V7a1 1 0 011-1h3a1 1 0 001-1V4z"
-                />
-              </svg>
-            </div>
-            <h3 className="mb-2 font-semibold">Customize Your Kit</h3>
-            <p className="text-sm text-muted-foreground">
-              Build your own bundle and pick exactly what you need. Mix and
-              match your favorite products.
-            </p>
-          </div>
-        </div>
-      </div>
+    <div className="pb-20">
+      <h1>Bundles</h1>
+      <p className="mt-4 max-w-xl text-lg text-muted-foreground">
+        Things that go together, for less than buying each one.
+      </p>
+      <ul className="mt-9 border-t-2 border-foreground">
+        {bundles.map((bundle) => (
+          <li key={bundle.id} className="border-b border-border">
+            <BundleCard bundle={bundle} />
+          </li>
+        ))}
+      </ul>
     </div>
   )
 }

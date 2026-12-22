@@ -2,8 +2,8 @@
 
 import { useState, useEffect, useCallback } from "react"
 import { useSession } from "next-auth/react"
-import Image from "next/image"
-import { Star, ThumbsUp, ThumbsDown, AlertCircle } from "lucide-react"
+import Link from "next/link"
+import { Star } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Textarea } from "@/components/ui/textarea"
 import { toast } from "sonner"
@@ -107,7 +107,7 @@ export function ProductReviews({ productId }: ProductReviewsProps) {
         throw new Error(data.error?.message || 'Failed to submit review')
       }
 
-      toast.success('Review submitted successfully!')
+      toast.success('Thanks, your review is up')
       setShowReviewForm(false)
       setRating(5)
       setComment("")
@@ -123,218 +123,164 @@ export function ProductReviews({ productId }: ProductReviewsProps) {
     }
   }
 
+  const heading = (
+    <h2 id="reviews-heading">Reviews</h2>
+  )
+
   if (loading) {
     return (
-      <div className="py-8 text-center text-muted-foreground" role="status">
-        Loading reviews…
-      </div>
+      <>
+        {heading}
+        <p className="mt-4 text-muted-foreground" role="status">
+          Loading reviews…
+        </p>
+      </>
     )
   }
 
   if (!reviewData) {
-    return null
+    return (
+      <>
+        {heading}
+        <p className="mt-4 text-lg text-muted-foreground">The reviews did not load.</p>
+        <Button variant="outline" className="mt-5" onClick={fetchReviews}>
+          Try again
+        </Button>
+      </>
+    )
   }
 
   const { reviews, averageRating, totalReviews, ratingDistribution } = reviewData
 
   return (
-    <div className="space-y-8">
-      {/* Rating Summary */}
-      <div className="flex flex-col gap-8 md:flex-row">
-        <div className="flex flex-col items-center md:items-start">
-          <div className="text-5xl font-bold">{formatNumber(averageRating, 1)}</div>
-          <div className="my-2 flex items-center gap-1">
-            {[1, 2, 3, 4, 5].map((star) => (
-              <Star
-                key={star}
-                className={`size-5 ${
-                  star <= Math.round(averageRating)
-                    ? 'fill-yellow-400 text-yellow-400'
-                    : 'text-muted-foreground/40'
-                }`}
-              />
-            ))}
-          </div>
-          <p className="text-sm text-muted-foreground">
-            {totalReviews} {totalReviews === 1 ? 'review' : 'reviews'}
-          </p>
-        </div>
-
-        {/* Rating Distribution */}
-        <div className="flex-1 space-y-2">
-          {[5, 4, 3, 2, 1].map((rating) => {
-            const count = ratingDistribution[rating as keyof typeof ratingDistribution]
-            const percentage = totalReviews > 0 ? (count / totalReviews) * 100 : 0
-
-            return (
-              <div key={rating} className="flex items-center gap-2">
-                <span className="w-16 text-sm">{rating} star</span>
-                <div className="h-2 flex-1 overflow-hidden rounded-full bg-muted">
-                  <div
-                    className="size-full origin-left bg-yellow-400 transition-transform"
-                    style={{ transform: `scaleX(${percentage / 100})` }}
-                  />
-                </div>
-                <span className="w-12 text-right text-sm text-muted-foreground">
-                  {count}
-                </span>
-              </div>
-            )
-          })}
-        </div>
-      </div>
-
-      {/* Write Review Button */}
+    <div className="grid gap-10 lg:grid-cols-[1fr_2fr] lg:gap-16">
       <div>
-        {session?.user ? (
-          !showReviewForm ? (
-            <Button onClick={() => setShowReviewForm(true)}>
-              Write a Review
-            </Button>
-          ) : (
-            <form onSubmit={handleSubmitReview} className="space-y-4 rounded-lg border p-6">
-              <h3 className="text-lg font-semibold">Write Your Review</h3>
-
-              {/* Star Rating */}
-              <div>
-                <p id="review-rating-label" className="mb-2 block text-sm font-medium">
-                  Rating *
-                </p>
-                <div className="flex items-center gap-1" role="group" aria-labelledby="review-rating-label">
-                  {[1, 2, 3, 4, 5].map((star) => (
-                    <button
-                      key={star}
-                      type="button"
-                      aria-label={`${star} ${star === 1 ? 'star' : 'stars'}`}
-                      aria-pressed={star <= rating}
-                      onClick={() => setRating(star)}
-                      onMouseEnter={() => setHoverRating(star)}
-                      onMouseLeave={() => setHoverRating(0)}
-                      className="p-1 transition-transform hover:scale-110"
-                    >
-                      <Star
-                        className={`size-8 ${
-                          star <= (hoverRating || rating)
-                            ? 'fill-yellow-400 text-yellow-400'
-                            : 'text-muted-foreground/40'
-                        }`}
+        {heading}
+        {totalReviews > 0 ? (
+          <>
+            <p className="mt-4 text-lg">
+              <span data-voice="display" className="font-display text-5xl leading-none">{formatNumber(averageRating, 1)}</span>{" "}
+              out of 5 from {totalReviews} {totalReviews === 1 ? "review" : "reviews"}
+            </p>
+            <dl className="mt-5 max-w-sm space-y-1.5">
+              {([5, 4, 3, 2, 1] as const).map((stars) => (
+                <div key={stars} className="grid grid-cols-[4.5rem_1fr_2rem] items-center gap-3">
+                  <dt>{stars === 1 ? "1 star" : `${stars} stars`}</dt>
+                  <dd className="contents">
+                    <span className="progress-bar">
+                      <span
+                        className="progress-bar-fill block"
+                        style={{ transform: `scaleX(${ratingDistribution[stars] / totalReviews})` }}
                       />
-                    </button>
-                  ))}
+                    </span>
+                    <span className="text-right font-bold tabular-nums">{ratingDistribution[stars]}</span>
+                  </dd>
                 </div>
-              </div>
-
-              {/* Comment */}
-              <div>
-                <label className="mb-2 block text-sm font-medium" htmlFor="product-comment">
-                  Comment (optional)
-                </label>
-                <Textarea name="comment" autoComplete="off" id="product-comment"
-                  value={comment}
-                  onChange={(e) => setComment(e.target.value)}
-                  placeholder="Share your experience with this product…"
-                  rows={4}
-                  maxLength={1000}
-                />
-                {comment.length > 0 && (
-                  <p className="mt-1 text-xs text-muted-foreground">
-                    {comment.length}/1000 characters
-                  </p>
-                )}
-              </div>
-
-              {/* Actions */}
-              <div className="flex gap-2">
-                <Button type="submit" disabled={submitting}>
-                  {submitting ? 'Submitting…' : 'Submit Review'}
-                </Button>
-                <Button
-                  type="button"
-                  variant="outline"
-                  onClick={() => {
-                    setShowReviewForm(false)
-                    setRating(5)
-                    setComment("")
-                  }}
-                  disabled={submitting}
-                >
-                  Cancel
-                </Button>
-              </div>
-            </form>
-          )
+              ))}
+            </dl>
+          </>
         ) : (
-          <div className="flex items-center gap-2 text-muted-foreground">
-            <AlertCircle className="size-4" />
-            <span>Please sign in to write a review</span>
-          </div>
+          <p className="mt-4 text-lg text-muted-foreground">
+            Nobody has reviewed this yet. If you have used it, yours would be the first.
+          </p>
         )}
+
+        {!session?.user ? (
+          <p className="mt-6 text-lg">
+            <Link href="/auth/signin" className="link font-bold">
+              Sign in
+            </Link>{" "}
+            to write a review.
+          </p>
+        ) : !showReviewForm ? (
+          <Button variant="outline" className="mt-6" onClick={() => setShowReviewForm(true)}>
+            Write a review
+          </Button>
+        ) : null}
       </div>
 
-      {/* Reviews List */}
-      <div className="space-y-6">
-        <h3 className="text-xl font-semibold">Customer Reviews</h3>
+      <div>
+        {session?.user && showReviewForm && (
+          <form onSubmit={handleSubmitReview} className="mb-10 rounded-md border-2 border-foreground p-5 sm:p-7">
+            <h3>Your review</h3>
 
-        {reviews.length === 0 ? (
-          <p className="py-8 text-center text-muted-foreground">
-            No reviews yet. Be the first to review this product!
-          </p>
-        ) : (
-          <div className="space-y-6">
+            <p id="review-rating-label" className="mt-5 font-bold">
+              Rating
+            </p>
+            <div className="mt-1 flex" role="group" aria-labelledby="review-rating-label">
+              {[1, 2, 3, 4, 5].map((star) => (
+                <button
+                  key={star}
+                  type="button"
+                  aria-label={`${star} ${star === 1 ? 'star' : 'stars'}`}
+                  aria-pressed={star <= rating}
+                  onClick={() => setRating(star)}
+                  onMouseEnter={() => setHoverRating(star)}
+                  onMouseLeave={() => setHoverRating(0)}
+                  className="inline-flex size-11 items-center justify-center"
+                >
+                  <Star
+                    aria-hidden="true"
+                    className={
+                      star <= (hoverRating || rating)
+                        ? 'size-8 fill-sulphur text-foreground'
+                        : 'size-8 text-input'
+                    }
+                  />
+                </button>
+              ))}
+            </div>
+
+            <label className="mb-2 mt-5 block font-bold" htmlFor="product-comment">
+              What should others know? You can leave this blank.
+            </label>
+            <Textarea
+              name="comment"
+              autoComplete="off"
+              id="product-comment"
+              value={comment}
+              onChange={(e) => setComment(e.target.value)}
+              rows={4}
+              maxLength={1000}
+            />
+            {comment.length > 0 && (
+              <p className="meta mt-1!">{comment.length} of 1000 characters</p>
+            )}
+
+            <div className="mt-5 flex gap-3">
+              <Button type="submit" disabled={submitting}>
+                {submitting ? 'Posting…' : 'Post review'}
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => {
+                  setShowReviewForm(false)
+                  setRating(5)
+                  setComment("")
+                }}
+                disabled={submitting}
+              >
+                Cancel
+              </Button>
+            </div>
+          </form>
+        )}
+
+        {reviews.length > 0 && (
+          <ul className="divide-y-2 divide-border">
             {reviews.map((review) => (
-              <div key={review.id} className="border-b pb-6">
-                <div className="flex items-start gap-4">
-                  {/* User Avatar */}
-                  {review.user.image ? (
-                    <Image
-                      src={review.user.image}
-                      alt={review.user.name || 'User'}
-                      width={40}
-                      height={40}
-                      className="size-10 rounded-full"
-                    />
-                  ) : (
-                    <div className="flex size-10 items-center justify-center rounded-full bg-muted">
-                      <span className="font-medium text-muted-foreground">
-                        {review.user.name?.charAt(0) || 'U'}
-                      </span>
-                    </div>
-                  )}
-
-                  {/* Review Content */}
-                  <div className="min-w-0 flex-1 wrap-break-word">
-                    <div className="mb-1 flex items-center gap-2">
-                      <span className="font-medium">
-                        {review.user.name || 'Anonymous'}
-                      </span>
-                      <span className="text-sm text-muted-foreground">
-                        {formatDate(review.createdAt)}
-                      </span>
-                    </div>
-
-                    <div className="mb-2 flex items-center gap-1">
-                      {[1, 2, 3, 4, 5].map((star) => (
-                        <Star
-                          key={star}
-                          className={`size-4 ${
-                            star <= review.rating
-                              ? 'fill-yellow-400 text-yellow-400'
-                              : 'text-muted-foreground/40'
-                          }`}
-                        />
-                      ))}
-                    </div>
-
-                    {review.comment && (
-                      <p className="whitespace-pre-wrap text-foreground">
-                        {review.comment}
-                      </p>
-                    )}
-                  </div>
-                </div>
-              </div>
+              <li key={review.id} className="py-6 wrap-break-word first:pt-0">
+                <p className="font-bold">
+                  {review.user.name || 'A customer'}, {review.rating} out of 5
+                </p>
+                {review.comment && (
+                  <p className="mt-2! whitespace-pre-wrap text-lg">{review.comment}</p>
+                )}
+                <p className="meta mt-2!">{formatDate(review.createdAt)}</p>
+              </li>
             ))}
-          </div>
+          </ul>
         )}
       </div>
     </div>

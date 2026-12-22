@@ -1,6 +1,6 @@
 /**
- * Every text/ground pair the notebook uses must clear WCAG AA (4.5:1) in both
- * themes, measured from the HSL triplets in styles/globals.css rather than
+ * Every text/ground pair must clear WCAG AA (4.5:1) by day, by night and inside
+ * each printed tone, measured from the HSL triplets in styles/globals.css rather than
  * trusted from DESIGN.md. The e2e contrast audit (tests/e2e/contrast.spec.ts)
  * measures the rendered pages; this one fails before a build exists.
  */
@@ -57,12 +57,12 @@ const PAIRS: Array<[string, string, number]> = [
   ["--card-foreground", "--card", 4.5],
   ["--popover-foreground", "--popover", 4.5],
   ["--accent-foreground", "--accent", 4.5],
-  // Ink Muted on every paper tint: wall labels, descriptions, facet counts.
+  // Supporting text on every ground.
   ["--muted-foreground", "--background", 4.5],
   ["--muted-foreground", "--card", 4.5],
   ["--muted-foreground", "--muted", 4.5],
   ["--muted-foreground", "--accent", 4.5],
-  // Moss as text (links, hover, the label-link) on every paper tint.
+  // The primary ink as text on every ground.
   ["--primary", "--background", 4.5],
   ["--primary", "--card", 4.5],
   ["--primary", "--muted", 4.5],
@@ -70,7 +70,7 @@ const PAIRS: Array<[string, string, number]> = [
   // Text on the two fills.
   ["--primary-foreground", "--primary", 4.5],
   ["--secondary-foreground", "--secondary", 4.5],
-  // Status as text on paper, and text on a status fill.
+  // Status as text on the page, and text on a status fill.
   ["--destructive", "--background", 4.5],
   ["--destructive", "--card", 4.5],
   ["--destructive-foreground", "--destructive", 4.5],
@@ -81,7 +81,7 @@ const PAIRS: Array<[string, string, number]> = [
   ["--info", "--background", 4.5],
   ["--info-foreground", "--info", 4.5],
   ["--ring", "--background", 3], // the focus outline sits on the page, 3:1 is the non-text floor
-  ["--border", "--background", 1.15], // a hairline only has to be visible
+  ["--border", "--background", 1.15], // a rule only has to be visible
 ]
 
 for (const [theme, selector] of [
@@ -100,39 +100,56 @@ for (const [theme, selector] of [
   })
 }
 
-describe("the stationery", () => {
-  it("is the shared paper and night", () => {
-    expect(block(":root")["--background"]).toBe("38 25% 97%")
-    expect(hex("38 25% 97%")).toBe("#f9f8f5")
-    expect(block(".dark")["--background"]).toBe("220 15% 8%")
-    expect(hex("220 15% 8%")).toBe("#111317")
-    expect(block(":root")["--border"]).toBe("30 18% 86%")
-    expect(block(".dark")["--border"]).toBe("220 10% 18%")
+// Inside a printed panel the same class names have to stay legible.
+const TONE_PAIRS: Array<[string, string, number]> = [
+  ["--foreground", "--background", 4.5],
+  ["--foreground", "--muted", 4.5],
+  ["--card-foreground", "--card", 4.5],
+  ["--accent-foreground", "--accent", 4.5],
+  ["--muted-foreground", "--background", 4.5],
+  ["--muted-foreground", "--muted", 4.5],
+  ["--primary", "--background", 4.5],
+  ["--primary-foreground", "--primary", 4.5],
+  ["--ring", "--background", 3],
+  ["--input", "--background", 3], // a field's edge is a control boundary
+  ["--art-1", "--background", 3], // the drawing's main ink
+]
+
+for (const tone of ["red", "yellow", "teal", "white"]) {
+  describe(`${tone} panel`, () => {
+    const t = block(`.tone-${tone}`)
+    for (const [fg, bg, floor] of TONE_PAIRS) {
+      it(`${fg} on ${bg} ≥ ${floor}:1`, () => {
+        expect(t[fg]).toBeDefined()
+        expect(t[bg]).toBeDefined()
+        expect(contrast(t[fg], t[bg])).toBeGreaterThanOrEqual(floor)
+      })
+    }
+  })
+}
+
+describe("the label inks", () => {
+  it("are the ones DESIGN.md, the icons and the share image use", () => {
+    const root = block(":root")
+    expect(hex(root["--match"])).toBe("#c82419")
+    expect(hex(root["--sulphur"])).toBe("#fbc523")
+    expect(hex(root["--safety"])).toBe("#0c565f")
+    expect(hex(root["--ink"])).toBe("#0f2229")
+    expect(hex(block(".dark")["--background"])).toBe("#092125")
   })
 
-  it("writes in Moss in both themes", () => {
-    expect(block(":root")["--primary"]).toBe("100 30% 30%")
-    expect(hex("100 30% 30%")).toBe("#456336")
-    expect(block(".dark")["--primary"]).toBe("100 30% 70%")
-    expect(hex("100 30% 70%")).toBe("#abc99c")
-    // The numbers DESIGN.md quotes.
-    expect(contrast("100 30% 30%", "38 25% 97%")).toBeCloseTo(6.4, 1)
-    expect(contrast("100 30% 70%", "220 15% 8%")).toBeCloseTo(10.24, 1)
+  it("do not change at night, because print does not invert", () => {
+    for (const ink of ["--match", "--sulphur", "--safety", "--ink"]) {
+      expect(block(".dark")[ink]).toBeUndefined()
+    }
   })
 
-  it("the ring is the ink", () => {
-    expect(block(":root")["--ring"]).toBe(block(":root")["--primary"])
-    expect(block(".dark")["--ring"]).toBe(block(".dark")["--primary"])
-  })
-
-  it("the scrim is ink in both themes, never --foreground", () => {
-    expect(block(":root")["--scrim"]).toBe("0 0% 4%")
+  it("the scrim is dark in both themes, never --foreground", () => {
+    expect(Number(block(":root")["--scrim"].split(" ")[2].replace("%", ""))).toBeLessThan(10)
     expect(block(".dark")["--scrim"]).toBeUndefined()
-    expect(block(":root")["--scrim-alpha"]).toBe("0.25")
-    expect(block(".dark")["--scrim-alpha"]).toBe("0.55")
   })
 
-  it("retired aurora-era tokens and classes are gone", () => {
+  it("keeps earlier designs' tokens and classes gone", () => {
     for (const name of ["--shadow-warm", "--shadow-warm-sm", "--shadow-warm-md", "--shadow-warm-lg"]) {
       expect(CSS).not.toContain(`${name}:`)
     }
@@ -167,23 +184,24 @@ describe("the stationery", () => {
   })
 
   it("keeps the Tailwind v4 compatibility pieces the tree still needs", () => {
-    expect(CSS).toContain('@import "./tailwind-v3-palette.css"')
+    expect(CSS).not.toContain("tailwind-v3-palette")
+    expect(CSS).not.toContain("tw-animate-css")
     expect(CSS).toContain("@utility space-x-*")
     expect(CSS).toContain("@utility space-y-*")
     expect(CSS).toContain("@utility container")
     expect(CSS).toMatch(/border-color: hsl\(var\(--border\)\)/)
   })
 
-  it("declares the three voices and the transitional serif alias", () => {
-    for (const v of ["--font-display", "--font-body", "--font-mono", "--font-sans", "--font-serif"]) {
+  it("has two voices, and no serif", () => {
+    for (const v of ["--font-display", "--font-body", "--font-sans"]) {
       expect(CSS).toContain(`${v}: var(`)
     }
-    expect(CSS).toMatch(/--font-serif: var\(--font-display\)/)
+    expect(CSS).not.toContain("--font-serif")
   })
 
-  it("clamps the radius scale at 18px", () => {
-    for (const step of ["xl", "2xl", "3xl", "4xl"]) {
-      expect(CSS).toMatch(new RegExp(`--radius-${step}: 1\\.125rem;`))
-    }
+  it("keeps every corner cut like card, 6px at most", () => {
+    const steps = [...CSS.matchAll(/--radius-(?:sm|md|lg|xl|2xl|3xl|4xl): ([\d.]+)rem;/g)]
+    expect(steps).toHaveLength(7)
+    for (const [, rem] of steps) expect(Number(rem)).toBeLessThanOrEqual(0.375)
   })
 })

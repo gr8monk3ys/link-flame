@@ -1,10 +1,15 @@
-import { getPostsByCategory, getAllPosts } from "@/lib/blog"
-import { BlogCard } from "@/components/blogs/blog-card"
-import { NewsletterSignup } from "@/components/shared/newsletter-signup"
-import { TagCloud } from "@/components/blogs/tag-cloud"
+import type { Metadata } from "next"
+import Link from "next/link"
+
+import { PostList } from "@/components/blogs/blog-card"
+import { categoryLabel } from "@/components/blogs/post-label"
+import { ShopGuide } from "@/components/blogs/shop-guide"
+import { LabelArt } from "@/components/matchbox/LabelArt"
+import { TONE_CLASS } from "@/components/matchbox/Matchbox"
+import { Button } from "@/components/ui/button"
+import { getAllPosts, getPostsByCategory } from "@/lib/blog"
+import { cn, slugify } from "@/lib/utils"
 import { PageProps } from "@/types/next"
-import { Metadata } from "next"
-import { slugify } from "@/lib/utils"
 
 // Render at request time — DB not available during Vercel build
 export const dynamic = 'force-dynamic';
@@ -23,65 +28,67 @@ export async function generateStaticParams() {
   }
 }
 
+/** The category as it is written, from the slug in the address. */
+async function categoryName(param: string) {
+  const slug = slugify(decodeURIComponent(param))
+  const posts = await getAllPosts()
+  const name = posts.find((post) => post.category && slugify(post.category) === slug)?.category
+  const words = slug.replaceAll("-", " ")
+  return name ?? words.charAt(0).toUpperCase() + words.slice(1)
+}
+
 export async function generateMetadata({
   params
 }: PageProps<{ category: string }>): Promise<Metadata> {
   const { category } = await params
-  const decodedCategory = decodeURIComponent(category)
+  const name = await categoryName(category)
 
   return {
-    title: `${decodedCategory} Category`,
-    description: `Browse articles in the ${decodedCategory} category`
+    title: `${name} Category`,
+    description: `Browse articles in the ${name} category`
   }
 }
 
 export default async function CategoryPage({ params }: PageProps<{ category: string }>) {
   const { category } = await params
-  const decodedCategory = decodeURIComponent(category)
-  const posts = await getPostsByCategory(decodedCategory)
+  const [name, posts] = await Promise.all([
+    categoryName(category),
+    getPostsByCategory(decodeURIComponent(category)),
+  ])
+  const label = categoryLabel(name)
 
   return (
-    <div className="container py-10">
-      <div className="mb-8 flex max-w-[980px] flex-col items-start gap-2">
-        <div className="flex items-center gap-2">
-          <h1 className="text-3xl font-extrabold leading-tight tracking-tighter md:text-4xl md:leading-10">
-            {decodedCategory}
-          </h1>
-          <span className="text-lg text-muted-foreground">
-            ({posts.length} {posts.length === 1 ? "article" : "articles"})
-          </span>
-        </div>
-        <p className="max-w-[700px] text-lg text-muted-foreground">
-          Browse our collection of articles about {decodedCategory}.
-        </p>
-      </div>
-
-      <div className="flex flex-col gap-8 lg:flex-row">
-        {/* Main Content */}
-        <div className="flex-1">
-          {posts.length > 0 ? (
-            <div className="grid gap-6">
-              {posts.map((post) => (
-                <BlogCard key={post.slug} post={post} />
-              ))}
-            </div>
-          ) : (
-            <div className="py-12 text-center">
-              <p className="text-muted-foreground">
-                No articles found in this category. Check out our other topics below.
-              </p>
-            </div>
-          )}
-        </div>
-
-        {/* Sidebar */}
-        <div className="w-full lg:w-1/4">
-          <TagCloud />
-          <div className="mt-8">
-            <NewsletterSignup />
+    <>
+      <section className={cn("bleed -mt-8", TONE_CLASS[label.tone])}>
+        <div className="grid grid-cols-[1fr_6.5rem] items-center gap-6 py-10 sm:grid-cols-[1fr_16rem] lg:py-12">
+          <div>
+            <Link href="/blogs" className="link tap font-bold">
+              Blog
+            </Link>
+            <h1 className="mt-2">{name}</h1>
+            <p className="mt-4! text-lg">
+              {posts.length} {posts.length === 1 ? "article" : "articles"}
+            </p>
           </div>
+          <LabelArt name={label.art} className="w-full" />
         </div>
-      </div>
-    </div>
+      </section>
+
+      {posts.length > 0 ? (
+        <div className="py-6 lg:py-10">
+          <PostList posts={posts} as="h2" />
+        </div>
+      ) : (
+        <div className="py-12">
+          <p className="text-lg">We have not published anything in this category yet.</p>
+          <Button asChild size="lg" className="mt-6">
+            <Link href="/blogs">See all articles</Link>
+          </Button>
+        </div>
+      )}
+
+      {/* Not the opening band's colour twice on one page. */}
+      <ShopGuide about={name} tone={label.tone === "teal" ? "red" : undefined} />
+    </>
   )
 }

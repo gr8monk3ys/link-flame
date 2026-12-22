@@ -3,6 +3,9 @@
 import { useEffect } from 'react'
 import Link from 'next/link'
 
+import { Notice } from '@/components/account/AccountParts'
+import { Button } from '@/components/ui/button'
+
 export default function AccountError({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
   useEffect(() => {
     if (process.env.NODE_ENV === 'development') {
@@ -11,13 +14,21 @@ export default function AccountError({ error, reset }: { error: Error & { digest
   }, [error])
 
   return (
-    <div className="flex min-h-[50vh] flex-col items-center justify-center px-4">
-      <h1 className="mb-2 text-xl font-semibold">Could not load your account</h1>
-      <p className="mb-6 text-muted-foreground">We had trouble loading your account information.</p>
-      <div className="flex gap-3">
-        <button onClick={() => reset()} className="rounded-md bg-green-700 px-4 py-2 text-sm text-white hover:bg-green-800">Try again</button>
-        <Link href="/" className="rounded-md bg-muted px-4 py-2 text-sm text-foreground hover:bg-muted/80">Go home</Link>
-      </div>
+    <div className="pb-20">
+      <Notice
+        art="burnt"
+        title="Could not load your account"
+        action={
+          <>
+            <Button size="lg" onClick={() => reset()}>Try again</Button>
+            <Button asChild size="lg" variant="outline">
+              <Link href="/">Go home</Link>
+            </Button>
+          </>
+        }
+      >
+        We had trouble loading your account information. Trying again often works.
+      </Notice>
     </div>
   )
 }

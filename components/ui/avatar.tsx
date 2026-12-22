@@ -11,7 +11,7 @@ const SHAPES: Record<AvatarShape, string> = {
   // People are round; products are square plates — squareness marks the work,
   // roundness marks the interface (DESIGN.md → Shapes).
   round: "rounded-full",
-  plate: "plate aspect-square rounded-none",
+  plate: "aspect-square rounded-md",
 }
 
 const Avatar = React.forwardRef<

@@ -8,7 +8,9 @@ import { useSavedItems } from '@/hooks/useSavedItems';
 import { toast } from 'sonner';
 import { ImperfectBadge } from '@/components/imperfect/ImperfectBadge';
 import { Button } from '@/components/ui/button';
-import { AlertTriangle, RefreshCw } from 'lucide-react';
+import { Matchbox, SmallLabel } from '@/components/matchbox/Matchbox';
+import { isGuideImage, labelTitle, productLabel } from '@/components/matchbox/labels';
+import { Heart } from 'lucide-react';
 import { formatNumber, formatPrice } from "@/lib/utils";
 
 interface Product {
@@ -49,209 +51,155 @@ const getAverageRating = (reviews: { rating: number }[]) => {
   return formatNumber(sum / reviews.length, 1);
 };
 
-const isNewProduct = (date: Date) => {
-  const thirtyDaysAgo = new Date();
-  thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
-  return new Date(date) > thirtyDaysAgo;
-};
+const GRID = 'grid gap-x-10 gap-y-14 sm:grid-cols-2 lg:gap-x-16';
 
-function ProductGridLoading() {
+export function ProductGridLoading() {
   return (
-    <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-      {[
-        'product-skeleton-1',
-        'product-skeleton-2',
-        'product-skeleton-3',
-        'product-skeleton-4',
-        'product-skeleton-5',
-        'product-skeleton-6',
-        'product-skeleton-7',
-        'product-skeleton-8',
-      ].map((key) => (
-        <div key={key} className="animate-pulse">
-          <div className="aspect-square w-full rounded-lg bg-muted" />
-          <div className="mt-4 space-y-3">
-            <div className="h-4 w-3/4 rounded bg-muted" />
-            <div className="h-4 w-1/2 rounded bg-muted" />
-          </div>
+    <div className={GRID} data-testid="loading">
+      {[1, 2, 3, 4].map((key) => (
+        <div key={key} className="animate-pulse space-y-4">
+          <div className="aspect-3/2 w-full rounded-md bg-muted" />
+          <div className="h-7 w-3/4 rounded-md bg-muted" />
+          <div className="h-5 w-full rounded-md bg-muted" />
+          <div className="h-11 w-36 rounded-md bg-muted" />
         </div>
       ))}
     </div>
   );
 }
 
-function ProductGridEmptyState() {
+function Notice({ title, children, role }: { title: string; children: React.ReactNode; role?: string }) {
   return (
-    <div className="flex min-h-[400px] items-center justify-center rounded-lg border-2 border-dashed border-border p-12 text-center">
+    <div role={role} className="grid items-center gap-8 py-4 sm:grid-cols-[13rem_1fr]">
+      <SmallLabel art="burnt" tone="yellow" className="max-w-52" />
       <div>
-        <h3 className="mt-2 text-sm font-medium text-foreground">No products found</h3>
-        <p className="mt-1 text-sm text-muted-foreground">Try adjusting your filters</p>
+        <h2>{title}</h2>
+        {children}
       </div>
     </div>
+  );
+}
+
+function ProductGridEmptyState() {
+  return (
+    <Notice title="No products match">
+      <p className="mt-3 max-w-md text-lg text-muted-foreground">
+        Take off a filter, or look through the reusables we checked from other brands.
+      </p>
+      <Button asChild className="mt-6">
+        <Link href="/swaps">See the checked swaps</Link>
+      </Button>
+    </Notice>
   );
 }
 
 function ProductGridErrorState({ onRetry }: { onRetry?: () => void }) {
   return (
-    <div
-      role="alert"
-      className="flex min-h-[400px] items-center justify-center rounded-lg border-2 border-dashed border-destructive/30 bg-card p-12 text-center"
-    >
-      <div className="max-w-sm">
-        <AlertTriangle
-          className="mx-auto size-6 text-destructive"
-          aria-hidden="true"
-        />
-        <h3 className="mt-4 font-serif text-xl text-foreground">
-          We could not load the shelves
-        </h3>
-        <p className="mt-2 text-sm text-muted-foreground">
-          This one is on us, not on your filters. The product catalogue did not
-          answer just now. Give it another go in a moment.
-        </p>
-        {onRetry ? (
-          <Button variant="outline" size="sm" className="mt-6" onClick={onRetry}>
-            <RefreshCw className="mr-2 size-4" aria-hidden="true" />
-            Try again
-          </Button>
-        ) : null}
-      </div>
-    </div>
+    <Notice title="The shelf did not load" role="alert">
+      <p className="mt-3 max-w-md text-lg text-muted-foreground">
+        That is our fault, not your filters. Try again in a moment.
+      </p>
+      {onRetry ? (
+        <Button className="mt-6" onClick={onRetry}>
+          Try again
+        </Button>
+      ) : null}
+    </Notice>
+  );
+}
+
+function Price({ product }: { product: Product }) {
+  const now = product.isImperfect && product.imperfectPrice
+    ? product.imperfectPrice
+    : product.salePrice || product.price;
+  return (
+    <span data-voice="display" className="text-right font-display text-[1.625rem] leading-none text-primary">
+      {formatPrice(now)}
+      {now < product.price ? (
+        <s className="mt-1 block font-sans text-base font-normal text-muted-foreground">
+          {formatPrice(product.price)}
+        </s>
+      ) : null}
+    </span>
   );
 }
 
 function ProductCard({
   product,
-  currentPage,
-  index,
+  priority,
   isSaved,
   onAddToCart,
   onToggleWishlist,
 }: {
   product: Product;
-  currentPage: number;
-  index: number;
+  priority: boolean;
   isSaved: boolean;
   onAddToCart: (product: Product) => void;
   onToggleWishlist: (product: Product) => Promise<void>;
 }) {
+  const rating = getAverageRating(product.reviews);
+
   return (
-    <div key={product.id} className="group relative" data-testid="product-card">
-      <Link
-        href={`/products/${product.id}`}
-        className="absolute right-4 top-4 z-10 rounded-full bg-card p-2 opacity-0 shadow-md transition-opacity focus-visible:opacity-100 group-focus-within:opacity-100 group-hover:opacity-100"
-        aria-label={`View details for ${product.title}`}
-      >
-        <svg className="size-5 text-foreground" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
-        </svg>
+    <div className="flex flex-col" data-testid="product-card">
+      <Link href={`/products/${product.id}`} className="group block">
+        {isGuideImage(product.image) ? (
+          <Matchbox
+            {...productLabel(product.title)}
+            title={labelTitle(product.title)}
+            bottom="PDF guide"
+            peek
+          />
+        ) : (
+          <Image
+            src={product.image}
+            alt=""
+            width={640}
+            height={427}
+            className="aspect-3/2 w-full rounded-md object-cover"
+            priority={priority}
+            sizes="(max-width: 640px) 100vw, 50vw"
+          />
+        )}
+        <span className="mt-4 flex items-start justify-between gap-4">
+          <h2 className="text-card-title underline-offset-4 group-hover:underline">{product.title}</h2>
+          <Price product={product} />
+        </span>
       </Link>
 
-      <button
-        data-testid="add-to-cart-button"
-        className="absolute bottom-4 left-1/2 z-10 -translate-x-1/2 rounded-full bg-primary px-4 py-2 text-sm font-semibold text-white opacity-0 shadow-md transition-opacity hover:bg-primary/90 focus-visible:opacity-100 group-focus-within:opacity-100 group-hover:opacity-100"
-        aria-label={`Add ${product.title} to cart`}
-        onClick={() => onAddToCart(product)}
-      >
-        Add to Cart
-      </button>
+      {product.description && (
+        <p className="mt-2 line-clamp-3 text-muted-foreground">{product.description}</p>
+      )}
 
-      <div className="absolute left-4 top-4 z-10 flex flex-col gap-2">
+      <div className="mt-2 flex flex-wrap items-center gap-2 empty:hidden">
         {product.isImperfect && product.imperfectDiscount ? (
-          <ImperfectBadge
-            discountPercent={product.imperfectDiscount}
-            size="sm"
-            variant="prominent"
-          />
-        ) : isNewProduct(product.createdAt) ? (
-          <span className="inline-flex items-center rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-medium text-primary">
-            New
-          </span>
+          <ImperfectBadge discountPercent={product.imperfectDiscount} />
         ) : null}
-
-        {product.isSubscribable ? (
-          <span className="inline-flex items-center rounded-full bg-blue-100 px-2.5 py-0.5 text-xs font-medium text-blue-800 dark:bg-blue-900/30 dark:text-blue-200">
-            Subscribe &amp; Save
+        {product.isSubscribable ? <span className="badge">Subscribe &amp; Save</span> : null}
+        {rating ? (
+          <span className="font-semibold">
+            {rating} out of 5 from {product.reviews.length}{' '}
+            {product.reviews.length === 1 ? 'review' : 'reviews'}
           </span>
         ) : null}
       </div>
 
-      <button
-        className="absolute right-4 top-16 z-10 rounded-full bg-card p-2 opacity-0 shadow-md transition-opacity focus-visible:opacity-100 group-focus-within:opacity-100 group-hover:opacity-100"
-        aria-label={`${isSaved ? 'Remove' : 'Add'} ${product.title} ${isSaved ? 'from' : 'to'} wishlist`}
-        aria-pressed={isSaved}
-        onClick={(event) => {
-          event.preventDefault();
-          event.stopPropagation();
-          void onToggleWishlist(product);
-        }}
-      >
-        <svg
-          className={`size-5 ${isSaved ? 'text-red-600 dark:text-red-400' : 'text-foreground'}`}
-          fill={isSaved ? 'currentColor' : 'none'}
-          viewBox="0 0 24 24"
-          stroke="currentColor"
-          aria-hidden="true"
+      <div className="mt-auto flex items-center gap-3 pt-5">
+        <Button
+          data-testid="add-to-cart-button"
+          aria-label={`Add to cart: ${product.title}`}
+          onClick={() => onAddToCart(product)}
         >
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
-        </svg>
-      </button>
-
-      <div className="aspect-square w-full overflow-hidden rounded-lg bg-muted">
-        <Image
-          src={product.image}
-          alt={product.title}
-          width={400}
-          height={400}
-          className="size-full object-cover object-center transition-opacity group-hover:opacity-75"
-          priority={currentPage === 1 && index < 4}
-          sizes="(max-width: 640px) 100vw, (max-width: 768px) 50vw, (max-width: 1024px) 33vw, 25vw"
-        />
-      </div>
-      <div className="mt-4 space-y-2">
-        <div className="flex justify-between gap-2">
-          <h3 className="min-w-0 wrap-break-word text-sm text-foreground">
-            <Link href={`/products/${product.id}`}>
-              <span aria-hidden="true" className="absolute inset-0" />
-              {product.title}
-            </Link>
-          </h3>
-          <div className="text-sm font-medium">
-            {product.isImperfect && product.imperfectPrice ? (
-              <div className="flex flex-col items-end">
-                <span className="font-bold text-amber-600 dark:text-amber-400">{formatPrice(product.imperfectPrice)}</span>
-                <span className="text-xs text-muted-foreground line-through">{formatPrice(product.price)}</span>
-              </div>
-            ) : product.salePrice ? (
-              <div className="flex flex-col items-end">
-                <span className="text-red-600 dark:text-red-400">{formatPrice(product.salePrice)}</span>
-                <span className="text-muted-foreground line-through">{formatPrice(product.price)}</span>
-              </div>
-            ) : (
-              <span className="text-foreground">{formatPrice(product.price)}</span>
-            )}
-          </div>
-        </div>
-        <p className="text-sm text-muted-foreground">{product.category}</p>
-        {product.description && (
-          <p className="line-clamp-2 text-sm text-muted-foreground">{product.description}</p>
-        )}
-        <div className="flex items-center space-x-2">
-          {getAverageRating(product.reviews) && (
-            <>
-              <div className="flex items-center">
-                <span className="text-sm font-medium text-foreground">
-                  {getAverageRating(product.reviews)}
-                </span>
-                <span className="ml-1 text-yellow-400">★</span>
-              </div>
-              <span className="text-sm text-muted-foreground">
-                ({product.reviews.length} reviews)
-              </span>
-            </>
-          )}
-        </div>
+          Add to cart
+        </Button>
+        <button
+          type="button"
+          className="cta-secondary size-11 rounded-md"
+          aria-label={`${isSaved ? 'Remove' : 'Add'} ${product.title} ${isSaved ? 'from' : 'to'} wishlist`}
+          aria-pressed={isSaved}
+          onClick={() => void onToggleWishlist(product)}
+        >
+          <Heart aria-hidden="true" className={isSaved ? 'size-5 fill-current text-primary' : 'size-5'} />
+        </button>
       </div>
     </div>
   );
@@ -271,112 +219,33 @@ function ProductPagination({
   totalPages: number;
 }) {
   return (
-    <div className="flex items-center justify-between border-t border-border bg-card px-4 py-3 sm:px-6">
-      <div className="flex flex-1 justify-between sm:hidden">
-        <button
-          onClick={() => onPageChange(currentPage - 1)}
-          disabled={currentPage === 1}
-          className="relative inline-flex items-center rounded-md border border-border bg-card p-2 text-sm font-medium text-foreground hover:bg-muted/50 disabled:opacity-50"
-        >
+    <div className="mt-14 flex flex-wrap items-center justify-between gap-4 border-t-2 border-foreground pt-5">
+      <nav aria-label="Pages" className="flex items-center gap-3">
+        <Button variant="outline" onClick={() => onPageChange(currentPage - 1)} disabled={currentPage === 1}>
           Previous
-        </button>
-        <button
-          onClick={() => onPageChange(currentPage + 1)}
-          disabled={currentPage === totalPages}
-          className="relative ml-3 inline-flex items-center rounded-md border border-border bg-card p-2 text-sm font-medium text-foreground hover:bg-muted/50 disabled:opacity-50"
-        >
+        </Button>
+        <span className="font-bold tabular-nums" aria-current="page">
+          Page {currentPage} of {totalPages}
+        </span>
+        <Button variant="outline" onClick={() => onPageChange(currentPage + 1)} disabled={currentPage === totalPages}>
           Next
-        </button>
-      </div>
-      <div className="hidden sm:flex sm:flex-1 sm:items-center sm:justify-between">
-        <div>
-          <p className="text-sm text-foreground">
-            Showing page <span className="font-medium">{currentPage}</span> of{' '}
-            <span className="font-medium">{totalPages}</span>
-          </p>
-        </div>
-        <div className="flex items-center space-x-4">
-          {/* The page-size control had no accessible name at all: a screen
-              reader reached a combobox and announced nothing. The label is
-              visible rather than sr-only - the number in the control ("Show
-              24") does not say what it counts either. */}
-          <label htmlFor="products-per-page" className="text-sm text-muted-foreground">
-            Per page
-          </label>
-          <select name="pageSize"
-            id="products-per-page"
-            value={pageSize}
-            onChange={(e) => onPageSizeChange(Number(e.target.value))}
-            className="rounded-md border border-border bg-background py-2 pl-3 pr-10 text-sm text-foreground"
-          >
-            {[12, 24, 36, 48].map((size) => (
-              <option key={size} value={size}>
-                Show {size}
-              </option>
-            ))}
-          </select>
-          <nav className="isolate inline-flex -space-x-px rounded-md shadow-xs">
-            <button
-              onClick={() => onPageChange(1)}
-              disabled={currentPage === 1}
-              className="relative inline-flex items-center rounded-l-md p-2 text-muted-foreground ring-1 ring-inset ring-border hover:bg-muted/50 focus:z-20 focus:outline-offset-0 disabled:opacity-50"
-            >
-              <span className="sr-only">First</span>
-              <svg aria-hidden="true" className="size-5" viewBox="0 0 20 20" fill="currentColor">
-                <path fillRule="evenodd" d="M15.707 15.707a1 1 0 01-1.414 0l-5-5a1 1 0 010-1.414l5-5a1 1 0 011.414 1.414L11.414 10l4.293 4.293a1 1 0 010 1.414zm-6 0a1 1 0 01-1.414 0l-5-5a1 1 0 010-1.414l5-5a1 1 0 011.414 1.414L5.414 10l4.293 4.293a1 1 0 010 1.414z" clipRule="evenodd" />
-              </svg>
-            </button>
-            <button
-              onClick={() => onPageChange(currentPage - 1)}
-              disabled={currentPage === 1}
-              className="relative inline-flex items-center p-2 text-muted-foreground ring-1 ring-inset ring-border hover:bg-muted/50 focus:z-20 focus:outline-offset-0 disabled:opacity-50"
-            >
-              <span className="sr-only">Previous</span>
-              <svg aria-hidden="true" className="size-5" viewBox="0 0 20 20" fill="currentColor">
-                <path fillRule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" clipRule="evenodd" />
-              </svg>
-            </button>
-            {Array.from({ length: Math.min(5, totalPages) }, (_, i) => {
-              const page = currentPage - 2 + i;
-              if (page > 0 && page <= totalPages) {
-                return (
-                  <button
-                    key={page}
-                    onClick={() => onPageChange(page)}
-                    className={`relative inline-flex items-center p-2 text-sm font-semibold ${
-                      page === currentPage
-                        ? 'z-10 bg-primary text-white focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-600'
-                        : 'text-foreground ring-1 ring-inset ring-border hover:bg-muted/50 focus:z-20 focus:outline-offset-0'
-                    }`}
-                  >
-                    {page}
-                  </button>
-                );
-              }
-              return null;
-            })}
-            <button
-              onClick={() => onPageChange(currentPage + 1)}
-              disabled={currentPage === totalPages}
-              className="relative inline-flex items-center p-2 text-muted-foreground ring-1 ring-inset ring-border hover:bg-muted/50 focus:z-20 focus:outline-offset-0 disabled:opacity-50"
-            >
-              <span className="sr-only">Next</span>
-              <svg aria-hidden="true" className="size-5" viewBox="0 0 20 20" fill="currentColor">
-                <path fillRule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clipRule="evenodd" />
-              </svg>
-            </button>
-            <button
-              onClick={() => onPageChange(totalPages)}
-              disabled={currentPage === totalPages}
-              className="relative inline-flex items-center rounded-r-md p-2 text-muted-foreground ring-1 ring-inset ring-border hover:bg-muted/50 focus:z-20 focus:outline-offset-0 disabled:opacity-50"
-            >
-              <span className="sr-only">Last</span>
-              <svg aria-hidden="true" className="size-5" viewBox="0 0 20 20" fill="currentColor">
-                <path fillRule="evenodd" d="M4.293 15.707a1 1 0 010-1.414L8.586 10 4.293 5.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clipRule="evenodd" />
-              </svg>
-            </button>
-          </nav>
-        </div>
+        </Button>
+      </nav>
+      <div className="flex items-center gap-3">
+        <label htmlFor="products-per-page">Per page</label>
+        <select
+          name="pageSize"
+          id="products-per-page"
+          value={pageSize}
+          onChange={(e) => onPageSizeChange(Number(e.target.value))}
+          className="input-field h-11 rounded-md px-3 text-base"
+        >
+          {[12, 24, 36, 48].map((size) => (
+            <option key={size} value={size}>
+              {size}
+            </option>
+          ))}
+        </select>
       </div>
     </div>
   );
@@ -408,12 +277,12 @@ function ProductGrid({
       };
 
       await addItemToCart(cartItem);
-      toast.success("Product added to cart!");
+      toast.success(`${product.title} added to cart`);
     } catch (error) {
       if (process.env.NODE_ENV === 'development') {
         console.error("Error adding to cart:", error);
       }
-      toast.error("Failed to add product to cart. Please try again.");
+      toast.error("That did not reach your cart. Please try again.");
     }
   }, [addItemToCart]);
 
@@ -444,32 +313,30 @@ function ProductGrid({
   }
 
   return (
-    <div className="space-y-6">
-      <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-        {products.map((product, index) => {
-          const isSaved = isItemSaved(product.id);
-
-          return (
-            <ProductCard
-              key={product.id}
-              product={product}
-              currentPage={currentPage}
-              index={index}
-              isSaved={isSaved}
-              onAddToCart={handleAddToCart}
-              onToggleWishlist={handleWishlist}
-            />
-          );
-        })}
+    <div>
+      <div className={GRID}>
+        {products.map((product, index) => (
+          <ProductCard
+            key={product.id}
+            product={product}
+            priority={currentPage === 1 && index < 2}
+            isSaved={isItemSaved(product.id)}
+            onAddToCart={handleAddToCart}
+            onToggleWishlist={handleWishlist}
+          />
+        ))}
       </div>
 
-      <ProductPagination
-        currentPage={currentPage}
-        onPageChange={onPageChange}
-        pageSize={pageSize}
-        onPageSizeChange={onPageSizeChange}
-        totalPages={totalPages}
-      />
+      {/* One page needs no page controls. A smaller page size in the URL does. */}
+      {(totalPages > 1 || currentPage > 1 || pageSize !== 12) && (
+        <ProductPagination
+          currentPage={currentPage}
+          onPageChange={onPageChange}
+          pageSize={pageSize}
+          onPageSizeChange={onPageSizeChange}
+          totalPages={totalPages}
+        />
+      )}
     </div>
   );
 }

@@ -3,7 +3,8 @@
 import { useState, FormEvent } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
-import { ArrowLeft, Loader2 } from 'lucide-react'
+import { Loader2 } from 'lucide-react'
+import { Button } from '@/components/ui/button'
 
 const CATEGORIES = [
   'Kitchen',
@@ -135,34 +136,33 @@ export default function AdminProductNewPage() {
       <div className="flex items-center gap-4">
         <Link
           href="/admin/products"
-          className="flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
+          className="link tap font-semibold"
         >
-          <ArrowLeft className="size-4" />
           Back to Products
         </Link>
       </div>
 
       <div>
-        <h1 className="text-3xl font-bold text-foreground">Add New Product</h1>
-        <p className="mt-2 text-muted-foreground">
+        <h1>Add New Product</h1>
+        <p className="mt-3! text-muted-foreground">
           Create a new product in your catalog
         </p>
       </div>
 
       {/* Error Message */}
       {error && (
-        <div className="rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-700 dark:border-red-900/50 dark:bg-red-950/40 dark:text-red-300" role="alert">
+        <div className="rounded-md bg-destructive-muted p-4 font-bold text-destructive" role="alert">
           {error}
         </div>
       )}
 
       {/* Form */}
-      <form onSubmit={handleSubmit} className="rounded-lg bg-card p-6 shadow-sm">
+      <form onSubmit={handleSubmit} className="max-w-2xl border-t-2 border-foreground pt-6">
         <div className="space-y-6">
           {/* Title */}
           <div>
-            <label htmlFor="title" className="block text-sm font-medium text-foreground">
-              Title <span className="text-red-500">*</span>
+            <label htmlFor="title" className="block font-bold">
+              Title <span className="text-destructive">*</span>
             </label>
             <input name="title" autoComplete="off"
               id="title"
@@ -171,14 +171,14 @@ export default function AdminProductNewPage() {
               onChange={(e) => setTitle(e.target.value)}
               required
               maxLength={200}
-              className="mt-1 block w-full rounded-lg border border-border px-3 py-2 shadow-xs focus-visible:border-green-500 focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-green-500"
+              className="input-field mt-1 block h-11 w-full rounded-md px-3"
               placeholder="e.g., Bamboo Toothbrush Set"
             />
           </div>
 
           {/* Subtitle */}
           <div>
-            <label htmlFor="subtitle" className="block text-sm font-medium text-foreground">
+            <label htmlFor="subtitle" className="block font-bold">
               Subtitle
             </label>
             <input name="subtitle" autoComplete="off"
@@ -187,14 +187,14 @@ export default function AdminProductNewPage() {
               value={subtitle}
               onChange={(e) => setSubtitle(e.target.value)}
               maxLength={200}
-              className="mt-1 block w-full rounded-lg border border-border px-3 py-2 shadow-xs focus-visible:border-green-500 focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-green-500"
+              className="input-field mt-1 block h-11 w-full rounded-md px-3"
               placeholder="e.g., Pack of 4 - Soft Bristles"
             />
           </div>
 
           {/* Description */}
           <div>
-            <label htmlFor="description" className="block text-sm font-medium text-foreground">
+            <label htmlFor="description" className="block font-bold">
               Description
             </label>
             <textarea name="description" autoComplete="off"
@@ -203,7 +203,7 @@ export default function AdminProductNewPage() {
               onChange={(e) => setDescription(e.target.value)}
               rows={4}
               maxLength={2000}
-              className="mt-1 block w-full rounded-lg border border-border px-3 py-2 shadow-xs focus-visible:border-green-500 focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-green-500"
+              className="input-field mt-1 block w-full rounded-md px-3 py-2"
               placeholder="Describe the product…"
             />
           </div>
@@ -211,8 +211,8 @@ export default function AdminProductNewPage() {
           {/* Price and Sale Price */}
           <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
             <div>
-              <label htmlFor="price" className="block text-sm font-medium text-foreground">
-                Price ($) <span className="text-red-500">*</span>
+              <label htmlFor="price" className="block font-bold">
+                Price ($) <span className="text-destructive">*</span>
               </label>
               <input inputMode="decimal" name="price" autoComplete="off"
                 id="price"
@@ -222,13 +222,13 @@ export default function AdminProductNewPage() {
                 required
                 min="0.01"
                 step="0.01"
-                className="mt-1 block w-full rounded-lg border border-border px-3 py-2 shadow-xs focus-visible:border-green-500 focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-green-500"
+                className="input-field mt-1 block h-11 w-full rounded-md px-3"
                 placeholder="0.00"
               />
             </div>
 
             <div>
-              <label htmlFor="salePrice" className="block text-sm font-medium text-foreground">
+              <label htmlFor="salePrice" className="block font-bold">
                 Sale Price ($)
               </label>
               <input inputMode="decimal" name="salePrice" autoComplete="off"
@@ -238,7 +238,7 @@ export default function AdminProductNewPage() {
                 onChange={(e) => setSalePrice(e.target.value)}
                 min="0.01"
                 step="0.01"
-                className="mt-1 block w-full rounded-lg border border-border px-3 py-2 shadow-xs focus-visible:border-green-500 focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-green-500"
+                className="input-field mt-1 block h-11 w-full rounded-md px-3"
                 placeholder="0.00"
               />
             </div>
@@ -246,8 +246,8 @@ export default function AdminProductNewPage() {
 
           {/* Image URL */}
           <div>
-            <label htmlFor="image" className="block text-sm font-medium text-foreground">
-              Image URL <span className="text-red-500">*</span>
+            <label htmlFor="image" className="block font-bold">
+              Image URL <span className="text-destructive">*</span>
             </label>
             <input name="image" autoComplete="off"
               id="image"
@@ -255,7 +255,7 @@ export default function AdminProductNewPage() {
               value={image}
               onChange={(e) => setImage(e.target.value)}
               required
-              className="mt-1 block w-full rounded-lg border border-border px-3 py-2 shadow-xs focus-visible:border-green-500 focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-green-500"
+              className="input-field mt-1 block h-11 w-full rounded-md px-3"
               placeholder="https://example.com/image.jpg"
             />
           </div>
@@ -263,14 +263,14 @@ export default function AdminProductNewPage() {
           {/* Category and Inventory */}
           <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
             <div>
-              <label htmlFor="category" className="block text-sm font-medium text-foreground">
+              <label htmlFor="category" className="block font-bold">
                 Category
               </label>
               <select name="category"
                 id="category"
                 value={category}
                 onChange={(e) => setCategory(e.target.value)}
-                className="mt-1 block w-full rounded-lg border border-border bg-background px-3 py-2 text-foreground shadow-xs focus-visible:border-green-500 focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-green-500"
+                className="input-field mt-1 block h-11 w-full rounded-md px-3"
               >
                 {CATEGORIES.map((cat) => (
                   <option key={cat} value={cat}>
@@ -281,7 +281,7 @@ export default function AdminProductNewPage() {
             </div>
 
             <div>
-              <label htmlFor="inventory" className="block text-sm font-medium text-foreground">
+              <label htmlFor="inventory" className="block font-bold">
                 Inventory
               </label>
               <input inputMode="numeric" name="inventory" autoComplete="off"
@@ -291,28 +291,21 @@ export default function AdminProductNewPage() {
                 onChange={(e) => setInventory(e.target.value)}
                 min="0"
                 step="1"
-                className="mt-1 block w-full rounded-lg border border-border px-3 py-2 shadow-xs focus-visible:border-green-500 focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-green-500"
+                className="input-field mt-1 block h-11 w-full rounded-md px-3"
                 placeholder="0"
               />
             </div>
           </div>
 
           {/* Actions */}
-          <div className="flex items-center justify-end gap-4 border-t border-border pt-6">
-            <Link
-              href="/admin/products"
-              className="rounded-lg border border-border px-4 py-2 text-sm font-medium text-foreground hover:bg-muted"
-            >
-              Cancel
-            </Link>
-            <button
-              type="submit"
-              disabled={loading}
-              className="flex items-center gap-2 rounded-lg bg-green-700 px-6 py-2 text-sm font-medium text-white transition-colors hover:bg-green-800 disabled:cursor-not-allowed disabled:opacity-50"
-            >
+          <div className="flex items-center justify-end gap-3 pt-2">
+            <Button asChild variant="outline">
+              <Link href="/admin/products">Cancel</Link>
+            </Button>
+            <Button type="submit" disabled={loading}>
               {loading && <span className="inline-flex shrink-0 animate-spin"><Loader2 className="size-4" /></span>}
               {loading ? 'Creating…' : 'Create Product'}
-            </button>
+            </Button>
           </div>
         </div>
       </form>

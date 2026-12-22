@@ -1,7 +1,9 @@
 import { Metadata } from "next";
 import Link from "next/link";
+
+import { Button } from "@/components/ui/button";
 import { getCatalogImpact, getCommunityImpact } from "@/lib/impact";
-import { CountUp } from "@/components/home/CountUp";
+import { formatNumber } from "@/lib/utils";
 
 // Reads live impact data; must not be statically rendered at build time
 export const dynamic = "force-dynamic";
@@ -10,218 +12,150 @@ export const metadata: Metadata = {
   alternates: { canonical: "/impact" },
   title: "Our Environmental Impact",
   description:
-    "Every product carries a measured yearly impact versus its single-use equivalent. See the numbers and how we calculate them.",
+    "What our products have replaced so far, counted from real orders, and how we count it. Where the number is zero, we show the zero.",
   openGraph: {
     title: "Our Environmental Impact",
     description:
-      "Measured, not promised: per-product impact data and community totals.",
+      "Measured, not promised: what we have counted, and how.",
   },
 };
 
-// Goals, not facts: none of these is in place yet, and the copy must say so.
-const COMMITMENTS = [
+const STEPS = [
   {
-    title: "Giving back",
-    description:
-      "We want to join 1% for the Planet once the shop has revenue to give. We are not a member today.",
+    title: "A product gets a figure",
+    body: "For example, how many disposable items one reusable replaces in a year of normal use. A product with no measured figure adds nothing.",
   },
   {
-    title: "Fewer physical goods",
-    description:
-      "Most of what we sell is a PDF guide, which ships nothing. Our two printed items are made to order, so we do not hold stock that may never sell.",
+    title: "Someone signed in buys it",
+    body: "When the order is paid, each product's figure is multiplied by how many were bought.",
   },
   {
-    title: "Shipping emissions",
-    description:
-      "We do not offset shipping emissions today. Offsetting is something we want to look into when we can do it properly.",
+    title: "It goes on two totals",
+    body: "One in that person's account, and the shared one on this page. Guest orders are not counted.",
   },
-]
+];
+
+interface Metric {
+  slug: string;
+  name: string;
+  unit: string;
+  value: number;
+}
+
+function Figures({ metrics }: { metrics: Metric[] }) {
+  return (
+    <dl className="mt-9 grid grid-cols-2 gap-x-8 gap-y-10 lg:grid-cols-4">
+      {metrics.slice(0, 4).map((metric) => (
+        <div key={metric.slug} className="flex flex-col-reverse justify-end">
+          <dt className="mt-1">
+            <span className="block font-bold">{metric.unit}</span>
+            <span className="block">{metric.name}</span>
+          </dt>
+          <dd data-voice="display" className="font-display text-6xl leading-none">
+            {formatNumber(Math.round(metric.value))}
+          </dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
 
 export default async function ImpactPage() {
+  // null means the read failed, which is not the same as zero.
   const [catalog, community] = await Promise.all([
-    getCatalogImpact().catch(() => []),
-    getCommunityImpact().catch(() => []),
+    getCatalogImpact().catch(() => null),
+    getCommunityImpact().catch(() => null),
   ]);
 
-  const communityWithData = community.filter((m) => m.totalValue > 0);
+  const counted = community
+    ?.filter((metric) => metric.totalValue > 0)
+    .map((metric) => ({ ...metric, value: metric.totalValue }));
+  const perYear = (catalog ?? []).map((metric) => ({ ...metric, value: metric.total }));
 
   return (
-    <div className="min-h-screen">
-      {/* Hero */}
-      <section className="border-b border-border bg-muted">
-        <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
-          <div className="max-w-2xl">
-            <p className="text-sm font-medium uppercase tracking-widest text-primary">
-              Measured, not promised
-            </p>
-            <h1 className="mt-3 font-serif text-4xl tracking-tight text-foreground sm:text-5xl">
-              Our environmental impact
-            </h1>
-            <p className="mt-4 text-lg leading-8 text-muted-foreground">
-              We don&rsquo;t publish numbers we can&rsquo;t stand behind. Every
-              figure on this page is either measured per product or summed from
-              real orders — and where the honest number is still zero, we say
-              so.
-            </p>
-          </div>
-        </div>
+    <div>
+      <section className="grid gap-6 pb-12 lg:grid-cols-[1.2fr_1fr] lg:gap-20 lg:pb-16">
+        <h1>What our customers have replaced so far</h1>
+        <p className="mt-0! text-lg text-muted-foreground lg:pt-3">
+          We do not publish numbers we cannot stand behind. Every figure here is measured for one
+          product, or added up from paid orders.
+        </p>
       </section>
 
-      {/* Catalog impact */}
-      {catalog.length > 0 && (
-        <section className="py-16" aria-labelledby="catalog-impact-heading">
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <h2
-              id="catalog-impact-heading"
-              className="font-serif text-2xl tracking-tight text-foreground sm:text-3xl"
-            >
-              What one year of the catalogue replaces
-            </h2>
-            <p className="mt-2 max-w-2xl text-muted-foreground">
-              Each product carries a measured yearly impact versus the
-              single-use equivalent it replaces. Using one of each product for
-              one year adds up to:
-            </p>
-            <dl className="mt-10 grid grid-cols-2 gap-x-6 gap-y-10 lg:grid-cols-4">
-              {catalog.slice(0, 4).map((metric) => (
-                <div key={metric.slug} className="flex flex-col-reverse border-l-2 border-primary/20 pl-4">
-                  <dt className="mt-2">
-                    <span className="block text-sm font-medium uppercase tracking-wide text-muted-foreground">
-                      {metric.unit}
-                    </span>
-                    <span className="mt-1 block text-sm text-foreground">
-                      {metric.name}
-                    </span>
-                  </dt>
-                  <dd className="font-serif text-4xl tabular-nums tracking-tight text-foreground">
-                    <CountUp value={metric.total} />
-                  </dd>
-                </div>
-              ))}
-            </dl>
+      <section aria-labelledby="community-impact-heading" className="bleed tone-yellow">
+        {counted && counted.length > 0 ? (
+          <div className="py-14 lg:py-20">
+            <h2 id="community-impact-heading">Added up from paid orders</h2>
+            <Figures metrics={counted} />
           </div>
+        ) : (
+          <div className="grid items-center gap-x-16 gap-y-2 py-12 sm:grid-cols-[auto_1fr] lg:gap-x-24 lg:py-14">
+            <p
+              aria-hidden="true"
+              data-voice="display"
+              className="font-display text-[clamp(11rem,28vw,24rem)] leading-[0.8]"
+            >
+              {counted ? "0" : "?"}
+            </p>
+            <div>
+              <h2 id="community-impact-heading">
+                {counted ? "Zero. We have not counted anything yet." : "The count did not load"}
+              </h2>
+              <p className="mt-4 max-w-md text-lg">
+                {!counted
+                  ? "We could not read the totals just now. Reload the page to try again."
+                  : perYear.length > 0
+                    ? "No one has bought a product with a measured figure while signed in. The number moves when someone does."
+                    : "None of our products has a measured yearly figure. A guide only saves something if you act on it, and we cannot see that from here."}
+              </p>
+            </div>
+          </div>
+        )}
+      </section>
+
+      {perYear.length > 0 && (
+        <section aria-labelledby="catalog-impact-heading" className="pt-16 lg:pt-20">
+          <h2 id="catalog-impact-heading">What one of each product would replace in a year</h2>
+          <p className="mt-4 max-w-xl text-lg text-muted-foreground">
+            Each product&rsquo;s own yearly figure, against the single-use thing it stands in
+            for, added together.
+          </p>
+          <Figures metrics={perYear} />
         </section>
       )}
 
-      {/* Community impact */}
-      <section className="bg-muted py-16" aria-labelledby="community-impact-heading">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <h2
-            id="community-impact-heading"
-            className="font-serif text-2xl tracking-tight text-foreground sm:text-3xl"
-          >
-            What customers have added up to so far
-          </h2>
-          {communityWithData.length > 0 ? (
-            <dl className="mt-10 grid grid-cols-2 gap-x-6 gap-y-10 lg:grid-cols-4">
-              {communityWithData.slice(0, 4).map((metric) => (
-                <div key={metric.slug} className="flex flex-col-reverse border-l-2 border-primary/20 pl-4">
-                  <dt className="mt-2">
-                    <span className="block text-sm font-medium uppercase tracking-wide text-muted-foreground">
-                      {metric.unit}
-                    </span>
-                    <span className="mt-1 block text-sm text-foreground">
-                      {metric.name}
-                    </span>
-                  </dt>
-                  <dd className="font-serif text-4xl tabular-nums tracking-tight text-foreground">
-                    <CountUp value={metric.totalValue} />
-                  </dd>
-                </div>
-              ))}
-            </dl>
-          ) : (
-            <div className="mt-8 max-w-2xl rounded-lg border border-dashed p-6">
-              <p className="font-medium text-foreground">
-                The counter starts at zero — honestly.
-              </p>
-              <p className="mt-2 text-sm text-muted-foreground">
-                Community totals are summed from real orders, so this section
-                stays empty until the first swap ships. Most impact pages start
-                with an impressive number; we&rsquo;d rather start with a
-                truthful one.
-              </p>
-            </div>
-          )}
-        </div>
-      </section>
-
-      {/* Methodology */}
-      <section className="py-16" aria-labelledby="methodology-heading">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="grid gap-12 lg:grid-cols-2">
-            <div>
-              <h2
-                id="methodology-heading"
-                className="font-serif text-2xl tracking-tight text-foreground sm:text-3xl"
-              >
-                How we measure
-              </h2>
-              <div className="mt-4 space-y-4 text-muted-foreground">
-                <p>
-                  A product counts toward these totals only once it has a
-                  measured per-unit yearly figure for a metric, such as how many
-                  disposable items a reusable one replaces in a year of typical
-                  use. A product without a measured figure adds nothing.
-                </p>
-                <p>
-                  When an order ships, the products&rsquo; per-unit values are
-                  added to your personal impact and to the community totals
-                  above. Nothing is projected, annualized from a pilot, or
-                  borrowed from an industry average.
-                </p>
-                <p>
-                  Signed in? Your running total lives in{" "}
-                  <Link href="/account" className="text-primary underline-offset-4 hover:underline">
-                    your account
-                  </Link>
-                  .
-                </p>
-              </div>
-            </div>
-            <div>
-              <h2 className="font-serif text-2xl tracking-tight text-foreground sm:text-3xl">
-                What we are working toward
-              </h2>
-              <ul className="mt-4 space-y-5">
-                {COMMITMENTS.map((item) => (
-                  <li key={item.title}>
-                    <p className="font-medium text-foreground">{item.title}</p>
-                    <p className="mt-1 text-sm text-muted-foreground">
-                      {item.description}
-                    </p>
-                  </li>
-                ))}
-              </ul>
-            </div>
+      <section aria-labelledby="methodology-heading" className="py-16 lg:py-24">
+        <div className="grid gap-10 lg:grid-cols-[1fr_1.7fr] lg:gap-16">
+          <div>
+            <h2 id="methodology-heading">How the count works</h2>
+            <p className="mt-4 text-muted-foreground">
+              Nothing is projected, scaled up from a pilot or borrowed from an industry average.
+            </p>
+            <p className="mt-4 text-muted-foreground">
+              If you are signed in, your own total is in{" "}
+              <Link href="/account/impact" className="link text-foreground">
+                your account
+              </Link>
+              .
+            </p>
           </div>
+          <ol className="border-t-2 border-foreground">
+            {STEPS.map((step) => (
+              <li key={step.title} className="border-b border-border py-6">
+                <h3>{step.title}</h3>
+                <p className="mt-2! max-w-xl text-lg text-muted-foreground">{step.body}</p>
+              </li>
+            ))}
+          </ol>
         </div>
-      </section>
 
-      {/* CTA */}
-      <section className="bg-primary py-16 text-primary-foreground">
-        <div className="mx-auto max-w-7xl px-4 text-center sm:px-6 lg:px-8">
-          <h2 className="font-serif text-3xl tracking-tight">
-            The numbers only move when you swap something
-          </h2>
-          <p className="mx-auto mt-4 max-w-2xl text-primary-foreground/80">
-            A product page shows a yearly figure only once we have measured
-            it. Pick one thing you replace often, and start there.
-          </p>
-          <div className="mt-8 flex flex-wrap justify-center gap-4">
-            <Link
-              href="/collections"
-              className="inline-flex items-center rounded-lg bg-background px-6 py-3 text-sm font-medium text-foreground shadow-xs transition-colors hover:bg-background/90"
-            >
-              Shop all products
-            </Link>
-            <Link
-              href="/sustainability"
-              className="inline-flex items-center rounded-lg border border-primary-foreground/40 px-6 py-3 text-sm font-medium transition-colors hover:bg-primary-foreground/10"
-            >
-              Our goals
-            </Link>
-          </div>
+        <div className="mt-14 flex flex-wrap items-center gap-x-7 gap-y-4">
+          <Button asChild size="lg">
+            <Link href="/swaps">Find something to replace</Link>
+          </Button>
+          <Link href="/sustainability" className="link tap font-bold">
+            What we do, and what we do not do yet
+          </Link>
         </div>
       </section>
     </div>

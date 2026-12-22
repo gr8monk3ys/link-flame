@@ -54,11 +54,6 @@ const ROUTE_FLOOR_OVERRIDES = {
     // do not (99, 100, 100 locally). 96 = two under the runner's 98. This one
     // is runner variance rather than a defect, so it outlives the fixes above.
     performance: 96,
-    // `target-size`: the category chips on the post cards are text-xs links
-    // well under 24x24 px. Left deliberately: they sit inline in the card
-    // metadata line, and padding them out to 24px either overlaps the title
-    // above or re-spaces every card. That is a design decision, not a bug fix.
-    accessibility: 96,
   },
 };
 

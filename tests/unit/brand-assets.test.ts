@@ -12,8 +12,8 @@ const ROOT = process.cwd()
 const PUBLIC = join(ROOT, "public")
 const BRAND = join(PUBLIC, "brand")
 
-const MOSS = "#456336"
-const MOSS_NIGHT = "#abc99c"
+const RED = "#c82419"
+const YELLOW = "#fbc523"
 
 const SVGS = [
   "mark.svg",
@@ -84,26 +84,26 @@ describe("brand assets", () => {
     }
     const mark = readFileSync(join(BRAND, "mark.svg"), "utf8")
     expect(mark).toContain('fill-rule="evenodd"')
-    expect(mark).toContain(MOSS)
-    expect(readFileSync(join(BRAND, "mark-dark.svg"), "utf8")).toContain(MOSS_NIGHT)
+    expect(mark).toContain(RED)
+    expect(readFileSync(join(BRAND, "mark-dark.svg"), "utf8")).toContain(YELLOW)
     expect(readFileSync(join(BRAND, "mark-mono.svg"), "utf8")).toContain('fill="#000"')
   })
 
-  it("the lockups set 'Flame' in Moss", () => {
-    for (const [name, moss] of [
-      ["logo-horizontal.svg", MOSS],
-      ["logo-stacked.svg", MOSS],
-      ["logo-horizontal-dark.svg", MOSS_NIGHT],
-      ["logo-stacked-dark.svg", MOSS_NIGHT],
+  it("the lockups set 'Flame' in the mark's colour", () => {
+    for (const [name, ink] of [
+      ["logo-horizontal.svg", RED],
+      ["logo-stacked.svg", RED],
+      ["logo-horizontal-dark.svg", YELLOW],
+      ["logo-stacked-dark.svg", YELLOW],
     ] as const) {
       const doc = parseSvg(readFileSync(join(BRAND, name), "utf8"))
       expect(doc.querySelector("title")?.textContent).toBe("Link Flame")
       const fills = Array.from(doc.querySelectorAll("path")).map((p) => p.getAttribute("fill"))
-      // mark, "Link " in ink, "Flame" in Moss
+      // mark, "Link " in ink, "Flame" in the mark's colour
       expect(fills).toHaveLength(3)
-      expect(fills[0]).toBe(moss)
-      expect(fills[2]).toBe(moss)
-      expect(fills[1]).not.toBe(moss)
+      expect(fills[0]).toBe(ink)
+      expect(fills[2]).toBe(ink)
+      expect(fills[1]).not.toBe(ink)
     }
   })
 
@@ -113,9 +113,9 @@ describe("brand assets", () => {
     expect(text).not.toMatch(/<text|font-family|#10b981/)
     const paths = doc.querySelectorAll("path")
     expect(paths).toHaveLength(2)
-    expect(paths[0].getAttribute("fill")).toBe("#f9f8f5")
+    expect(paths[0].getAttribute("fill")).toBe("#ffffff")
     expect(paths[1].getAttribute("d")).toBe(MARK_PATH)
-    expect(paths[1].getAttribute("fill")).toBe(MOSS)
+    expect(paths[1].getAttribute("fill")).toBe(RED)
   })
 
   it("ships a README with the rules", () => {
@@ -147,12 +147,12 @@ describe("brand assets", () => {
     expect(pngSize(join(ROOT, "docs", "brand", "lockups.png"))).toEqual({ width: 2400, height: 1520 })
   })
 
-  it("site.webmanifest points at the app icons in the notebook colours", () => {
+  it("site.webmanifest points at the app icons in the shop's colours", () => {
     const manifest = JSON.parse(readFileSync(join(PUBLIC, "site.webmanifest"), "utf8"))
     expect(manifest.name).toBe("Link Flame")
     expect(manifest.short_name).toBe("Link Flame")
-    expect(manifest.theme_color).toBe(MOSS)
-    expect(manifest.background_color).toBe("#f9f8f5")
+    expect(manifest.theme_color).toBe(RED)
+    expect(manifest.background_color).toBe("#ffffff")
     const icons = manifest.icons as Array<{ src: string; sizes: string; type: string; purpose?: string }>
     expect(icons.map((i) => i.src)).toEqual([
       "/android-chrome-192x192.png",

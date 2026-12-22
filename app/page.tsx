@@ -1,11 +1,10 @@
 import HeroSection from "@/components/home/HeroSection";
-import CTASection from "@/components/home/CTASection";
 import FreeGuideSection from "@/components/home/FreeGuideSection";
 import DemoVideoSection from "@/components/home/DemoVideoSection";
+import SwapsSection from "@/components/home/SwapsSection";
 import { ImpactBand } from "@/components/home/ImpactBand";
 import { FeaturedProducts } from "@/components/home/FeaturedProducts";
 import { QuizCTA } from "@/components/quiz/QuizCTA";
-import { SustainabilityCommitment } from "@/components/sustainability/SustainabilityCommitment";
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import { homeJsonLd } from "@/lib/structured-data";
@@ -27,9 +26,7 @@ export const metadata: Metadata = {
 
 export default function IndexPage() {
   return (
-    // No wrapper spacing: every section below owns its own vertical padding
-    // (py-12 through py-28). Adding space-y here stacked on top of that and
-    // pushed adjacent sections ~288px apart.
+    // No wrapper spacing: every section below owns its own vertical padding.
     <div>
       <script
         type="application/ld+json"
@@ -37,53 +34,39 @@ export default function IndexPage() {
       />
       <HeroSection />
 
-      {/* The narrated demo, right under the hero */}
-      <DemoVideoSection />
-
-      {/* Trust / value props (inspired by leading eco-stores) */}
-      <SustainabilityCommitment variant="compact" />
-
-      {/* Featured Products from the store */}
       <Suspense fallback={<FeaturedProductsLoading />}>
         <FeaturedProducts />
       </Suspense>
 
-      {/* The free tally-sheet guide: the one thing a new visitor can take without paying */}
+      <SwapsSection />
+
       <FreeGuideSection />
+
+      <QuizCTA />
 
       {/* Catalogue impact, summed from per-product measurements */}
       <Suspense fallback={null}>
         <ImpactBand />
       </Suspense>
 
-      {/* Product Quiz CTA Banner */}
-      <QuizCTA variant="banner" />
-
-      <CTASection />
+      <DemoVideoSection />
     </div>
   );
 }
 
 function FeaturedProductsLoading() {
   return (
-    <section className="py-16 lg:py-20">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="mb-12 text-center">
-          <div className="mx-auto h-10 w-64 animate-pulse rounded bg-muted" />
-          <div className="mx-auto mt-4 h-6 w-96 max-w-full animate-pulse rounded bg-muted" />
-        </div>
-        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-          {Array.from({ length: 4 }).map((_, i) => (
-            <div key={i} className="animate-pulse overflow-hidden rounded-xl border bg-card">
-              <div className="aspect-square bg-muted" />
-              <div className="space-y-3 p-4">
-                <div className="h-5 w-3/4 rounded bg-muted" />
-                <div className="h-4 w-1/2 rounded bg-muted" />
-              </div>
-            </div>
-          ))}
-        </div>
+    <div className="py-16 lg:py-24" aria-hidden="true">
+      <div className="mb-10 h-20 w-72 max-w-full animate-pulse rounded-md bg-muted" />
+      <div className="grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
+        {Array.from({ length: 4 }).map((_, i) => (
+          <div key={i} className="animate-pulse space-y-4">
+            <div className="aspect-3/2 rounded-md bg-muted" />
+            <div className="h-6 w-3/4 rounded-md bg-muted" />
+            <div className="h-5 rounded-md bg-muted" />
+          </div>
+        ))}
       </div>
-    </section>
+    </div>
   );
 }

@@ -15,11 +15,7 @@ interface MobileNavProps {
 
 const FOCUSABLE = 'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
-/**
- * The mobile menu: a sheet of paper at the right edge behind a scrim, with a
- * hairline on its left rule. No shadow, no slide-in (DESIGN.md → Motion:
- * content does not animate itself in); the scrim does the separating.
- */
+/** The phone and tablet menu: the whole screen in safety teal, set large. */
 export function MobileNav({ className, items, onClose }: MobileNavProps) {
   const panelRef = React.useRef<HTMLElement>(null);
   const closeButtonRef = React.useRef<HTMLButtonElement>(null);
@@ -70,75 +66,68 @@ export function MobileNav({ className, items, onClose }: MobileNavProps) {
 
   return (
     <>
-      {/* Scrim */}
       <div
-        className="overlay-scrim fixed inset-0 z-40 md:hidden"
+        className="overlay-scrim fixed inset-0 z-40 lg:hidden"
         onClick={onClose}
         aria-hidden="true"
       />
 
-      {/* Sheet */}
       <nav
         ref={panelRef}
         className={cn(
-          "fixed inset-y-0 right-0 z-50 flex w-72 max-w-[85vw] flex-col border-l border-border bg-background md:hidden",
+          "tone-teal fixed inset-y-0 left-0 z-50 flex w-full max-w-md flex-col lg:hidden",
           className
         )}
         role="dialog"
         aria-modal="true"
         aria-label="Mobile navigation"
       >
-        <div className="flex h-18 items-center justify-between border-b border-border px-4">
-          <span className="label-mono">Menu</span>
+        <div className="flex h-18 shrink-0 items-center gap-4 px-4 sm:px-6">
           <button
             ref={closeButtonRef}
             type="button"
             onClick={onClose}
-            className="cta-secondary size-9 rounded-full"
+            className="cta-secondary size-11 rounded-md"
             aria-label="Close menu"
           >
             <X className="size-5" aria-hidden="true" />
           </button>
+          <span className="text-lg font-bold">Menu</span>
         </div>
 
-        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-4">
-          {items ? (
-            <div className="flex flex-col space-y-1">
-              {items.map((item) =>
-                item.href ? (
-                  <Link
-                    key={item.title}
-                    href={item.href}
-                    onClick={onClose}
-                    className="rounded-lg px-3 py-2.5 text-sm font-medium transition-colors duration-150 hover:bg-accent hover:text-primary"
-                  >
-                    {item.title}
-                  </Link>
-                ) : item.items ? (
-                  <div key={item.title} className="space-y-1 pt-3">
-                    <h3 className="label-mono px-3 py-2">{item.title}</h3>
-                    {item.items.map((subitem) =>
-                      subitem.href ? (
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-10 sm:px-6">
+          {items?.map((item) =>
+            item.href ? (
+              <Link
+                key={item.title}
+                href={item.href}
+                onClick={onClose}
+                data-voice="display"
+                className="block py-2 font-display text-4xl leading-none hover:text-primary"
+              >
+                {item.title}
+              </Link>
+            ) : item.items ? (
+              <div key={item.title} className="py-2">
+                <h2 className="text-4xl leading-none">{item.title}</h2>
+                <ul className="mt-2 border-l-4 border-primary pl-4">
+                  {item.items.map((subitem) =>
+                    subitem.href ? (
+                      <li key={subitem.title}>
                         <Link
-                          key={subitem.title}
                           href={subitem.href}
                           onClick={onClose}
-                          className="block rounded-lg px-3 py-2 pl-6 text-sm transition-colors duration-150 hover:bg-accent hover:text-primary"
+                          className="tap w-full text-lg font-medium hover:text-primary"
                         >
-                          <span className="font-medium">{subitem.title}</span>
-                          {subitem.description && (
-                            <p className="mt-0.5 line-clamp-1 text-xs text-muted-foreground">
-                              {subitem.description}
-                            </p>
-                          )}
+                          {subitem.title}
                         </Link>
-                      ) : null
-                    )}
-                  </div>
-                ) : null
-              )}
-            </div>
-          ) : null}
+                      </li>
+                    ) : null
+                  )}
+                </ul>
+              </div>
+            ) : null
+          )}
         </div>
       </nav>
     </>

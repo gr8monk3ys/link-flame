@@ -1,13 +1,12 @@
 'use client';
 
 import { useState } from 'react';
-import Image from 'next/image';
+import { ProductThumb } from '@/components/matchbox/ProductThumb';
 import Link from 'next/link';
 import { useProducts } from '@/hooks/useProducts';
 import { useCart } from '@/lib/providers/CartProvider';
 import { formatPrice } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
-import { LoadingShimmer } from '@/components/ui/loading-shimmer';
 import type { Product } from '@/types/product';
 
 export default function ProductRecommendations() {
@@ -37,82 +36,39 @@ export default function ProductRecommendations() {
     }
   };
 
-  if (isLoading) {
-    return (
-      <div className="space-y-4">
-        <h2 className="text-xl font-medium">You might also like</h2>
-        <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-          {Array.from({ length: 4 }).map((_, i) => (
-            <LoadingShimmer key={i} className="h-48" />
-          ))}
-        </div>
-      </div>
-    );
-  }
-
-  if (products.length === 0) {
+  // Nothing already in the cart, and nothing at all rather than an empty shelf.
+  const suggestions = products.filter((product) => !isProductInCart(product.id)).slice(0, 3);
+  if (isLoading || suggestions.length === 0) {
     return null;
   }
 
   return (
-    <div className="space-y-4">
-      <h2 className="text-xl font-medium">You might also like</h2>
-      <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-        {products.map((product) => (
-          <div key={product.id} className="group rounded-lg border p-3 transition-shadow hover:shadow-md">
-            <Link href={`/products/${product.id}`} className="block">
-              <div className="relative mb-3 aspect-square overflow-hidden rounded-md">
-                <Image sizes="(max-width: 640px) 50vw, 25vw"
-                  src={product.image}
-                  alt={product.title}
-                  fill
-                  className="object-cover transition-transform group-hover:scale-105"
-                />
-              </div>
-              <h3 className="line-clamp-2 text-sm font-medium">{product.title}</h3>
-              <p className="mt-1 text-sm font-bold">{formatPrice(product.salePrice || product.price)}</p>
-            </Link>
-            <div className="mt-2">
-              {isProductInCart(product.id) ? (
-                <Button variant="outline" size="sm" className="w-full" disabled>
-                  Added to cart
-                </Button>
-              ) : (
-                <Button
-                  size="sm"
-                  className="w-full"
-                  onClick={() => handleAddToCart(product)}
-                  disabled={isAdding[product.id]}
-                >
-                  {isAdding[product.id] ? (
-                    <span className="flex items-center justify-center">
-                      <span className="mr-2 inline-flex shrink-0 animate-spin" aria-hidden="true"><svg aria-hidden="true" className="size-4" viewBox="0 0 24 24">
-                        <circle
-                          className="opacity-25"
-                          cx="12"
-                          cy="12"
-                          r="10"
-                          stroke="currentColor"
-                          strokeWidth="4"
-                          fill="none"
-                        />
-                        <path
-                          className="opacity-75"
-                          fill="currentColor"
-                          d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
-                        />
-                      </svg></span>
-                      Adding…
-                    </span>
-                  ) : (
-                    'Add to cart'
-                  )}
-                </Button>
-              )}
+    <section aria-labelledby="more-heading" className="mt-16 border-t-2 border-foreground pt-8">
+      <h2 id="more-heading">More from the shelf</h2>
+      <ul className="mt-6 grid gap-8 sm:grid-cols-3">
+        {suggestions.map((product) => (
+          <li key={product.id} className="flex flex-wrap items-start gap-x-5 gap-y-3">
+            <ProductThumb title={product.title} image={product.image} className="w-28" />
+            <div className="min-w-40 flex-1">
+              <h3 className="font-sans text-lg font-bold leading-snug">
+                <Link href={`/products/${product.id}`} className="quiet-link">
+                  {product.title}
+                </Link>
+              </h3>
+              <p className="mt-0.5!">{formatPrice(product.salePrice || product.price)}</p>
+              <Button
+                variant="outline"
+                className="mt-3"
+                onClick={() => handleAddToCart(product)}
+                disabled={isAdding[product.id]}
+                aria-label={`Add to cart: ${product.title}`}
+              >
+                {isAdding[product.id] ? 'Adding…' : 'Add to cart'}
+              </Button>
             </div>
-          </div>
+          </li>
         ))}
-      </div>
-    </div>
+      </ul>
+    </section>
   );
 }
