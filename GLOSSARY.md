@@ -42,6 +42,14 @@ _Avoid_: Badge, label
 A product from another brand that the shop does not sell, documented with what a certifier or study confirmed and what could not be confirmed.
 _Avoid_: Recommendation, alternative
 
+**Pick**:
+A product shown on a guide's page because someone outside Link Flame tested it. It links the test and lists the drawbacks. The shop has not tested it.
+_Avoid_: Tested product, our favorite
+
+**Paid link**:
+An outbound link that earns a commission. All of them are in `config/affiliate-links.ts`, and each one says "paid link" beside it.
+_Avoid_: Sponsored product, partner
+
 ### Buying
 
 **Cart**:

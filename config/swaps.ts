@@ -13,8 +13,7 @@
  * - "Could not confirm" means we looked and could not verify it. It does not
  *   mean the claim is false, so never write "not certified".
  * - When a page is read again, update `checkedOn` and the price together.
- * - `affiliateUrl` is set only after a program has accepted the shop. Setting
- *   it marks the link as paid on the page (see `lib/swaps.ts`).
+ * - Paid links do not go here. They go in `config/affiliate-links.ts`.
  */
 
 export const SWAP_CATEGORIES = [
@@ -56,8 +55,6 @@ export interface Swap {
   checkedOn: string
   /** The brand's own product page. */
   url: string
-  /** Paid link. Set only once a program has accepted the shop. */
-  affiliateUrl?: string
   materials: string
   brandClaims: readonly string[]
   confirmed: readonly (SwapFinding & { sourceUrl: string })[]
