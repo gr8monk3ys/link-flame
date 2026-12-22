@@ -6,7 +6,7 @@ import { cn } from '@/lib/utils'
 import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
 import { useSearch } from '@/hooks/useSearch'
-import { SearchSuggestions } from './SearchSuggestions'
+import { SearchSuggestions, countSuggestions } from './SearchSuggestions'
 
 interface PredictiveSearchProps {
   className?: string
@@ -17,7 +17,7 @@ interface PredictiveSearchProps {
 
 export function PredictiveSearch({
   className,
-  placeholder = 'Search products, categories, and blogs…',
+  placeholder = 'Search the guides, swaps and blog…',
   autoFocus = false,
   onClose,
 }: PredictiveSearchProps) {
@@ -46,11 +46,7 @@ export function PredictiveSearch({
       return recentSearches.length
     }
     if (suggestions) {
-      return (
-        suggestions.products.length +
-        suggestions.categories.length +
-        suggestions.blogPosts.length
-      )
+      return countSuggestions(suggestions)
     }
     return 0
   }, [query, recentSearches, suggestions])
@@ -86,6 +82,23 @@ export function PredictiveSearch({
       // If showing suggestions
       if (suggestions) {
         let currentIndex = 0
+
+        // Check free guides, then checked swaps: the dropdown lists them first
+        const linked = [
+          ...suggestions.guides.map((guide) => `/guides#${guide.slug}`),
+          ...suggestions.swaps.map((swap) => `/swaps/${swap.slug}`),
+        ]
+        if (index < linked.length) {
+          const href = linked[index]
+          if (href) {
+            addRecentSearch(query)
+            setIsOpen(false)
+            router.push(href)
+            onClose?.()
+          }
+          return
+        }
+        currentIndex += linked.length
 
         // Check products
         if (index < currentIndex + suggestions.products.length) {

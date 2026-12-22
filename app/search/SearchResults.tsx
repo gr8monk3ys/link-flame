@@ -6,10 +6,9 @@ import { postLabel } from '@/components/blogs/post-label'
 import { SWAP_LABELS, swapCategoryId } from '@/components/matchbox/labels'
 import { SmallLabel } from '@/components/matchbox/Matchbox'
 import { ProductThumb } from '@/components/matchbox/ProductThumb'
-import { GUIDES } from '@/config/guides'
-import { SWAPS } from '@/config/swaps'
 import { forSaleWhere } from '@/lib/fulfillment'
 import { prisma } from '@/lib/prisma'
+import { matchGuides, matchSwaps } from '@/lib/search-matches'
 import { swapsByCategory } from '@/lib/swaps'
 import { formatDate, formatPrice } from '@/lib/utils'
 
@@ -133,14 +132,9 @@ export async function SearchResults({ query }: SearchResultsProps) {
     }),
   ])
 
-  const term = query.toLowerCase()
-  const swaps = SWAPS.filter((swap) =>
-    `${swap.brand} ${swap.product} ${swap.category} ${swap.replaces}`.toLowerCase().includes(term)
-  )
+  const swaps = matchSwaps(query)
 
-  const guides = GUIDES.filter((guide) =>
-    `${guide.title} ${guide.subtitle} ${guide.inside.join(' ')} guide`.toLowerCase().includes(term)
-  )
+  const guides = matchGuides(query)
 
   if (guides.length + products.length + categories.length + blogPosts.length + swaps.length === 0) {
     return (

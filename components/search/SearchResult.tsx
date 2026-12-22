@@ -283,3 +283,33 @@ export function RecentSearchResult({
     </div>
   )
 }
+
+interface TextResultProps {
+  href: string
+  title: string
+  line: string
+  aside: string
+  isHighlighted?: boolean
+  onSelect?: () => void
+}
+
+/** A free guide or a checked swap: no picture to show, just the name and one line. */
+export function TextResult({ href, title, line, aside, isHighlighted = false, onSelect }: TextResultProps) {
+  return (
+    <Link
+      href={href}
+      onClick={onSelect}
+      className={cn(
+        'flex items-center gap-3 rounded-md px-3 py-2 transition-colors',
+        'hover:bg-accent focus:bg-accent focus-visible:outline-hidden',
+        isHighlighted && 'bg-accent'
+      )}
+    >
+      <span className="min-w-0 flex-1">
+        <span className="block truncate text-sm font-medium">{title}</span>
+        <span className="block truncate text-xs text-muted-foreground">{line}</span>
+      </span>
+      <span className="shrink-0 text-xs font-semibold">{aside}</span>
+    </Link>
+  )
+}

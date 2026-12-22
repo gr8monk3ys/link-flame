@@ -26,7 +26,21 @@ export interface BlogPostSuggestion {
   publishedAt: string
 }
 
+export interface GuideSuggestion {
+  slug: string
+  title: string
+  subtitle: string
+}
+
+export interface SwapSuggestion {
+  slug: string
+  title: string
+  replaces: string
+}
+
 export interface SearchSuggestionsResponse {
+  guides: GuideSuggestion[]
+  swaps: SwapSuggestion[]
   products: ProductSuggestion[]
   categories: CategorySuggestion[]
   blogPosts: BlogPostSuggestion[]
