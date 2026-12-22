@@ -13,7 +13,7 @@ export default function UnsubscribePage() {
   return (
     <div className="container py-16">
       <div className="mx-auto max-w-2xl">
-        <p className="label-mono mb-4">Email list</p>
+        <p className="meta mb-4">Email list</p>
         <h1 className="mb-6 text-page-title">Unsubscribe</h1>
         {/* useSearchParams needs a Suspense boundary on a prerendered page. */}
         <Suspense fallback={<p className="text-muted-foreground">Loading…</p>}>

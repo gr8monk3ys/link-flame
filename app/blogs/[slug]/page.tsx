@@ -1,12 +1,15 @@
 import { Metadata } from 'next'
-import Image from 'next/image'
+import Link from 'next/link'
 import { PageProps } from '@/types/next'
 import { getAllPosts, getPost } from '@/lib/blog'
 import { notFound } from 'next/navigation'
-import { parseISO } from 'date-fns'
 import { renderPostBody } from '@/lib/markdown'
 import { getBaseUrl } from '@/lib/url'
 import { slugify, formatDate } from "@/lib/utils"
+import { PostList } from '@/components/blogs/blog-card'
+import { PostArt } from '@/components/blogs/post-art'
+import { postLabel, tagHref, tagName } from '@/components/blogs/post-label'
+import { ShopGuide } from '@/components/blogs/shop-guide'
 
 // Render at request time — DB not available during Vercel build
 export const dynamic = 'force-dynamic';
@@ -88,6 +91,52 @@ export async function generateMetadata({
   }
 }
 
+/** The typography plugin, in this site's inks and lettering. */
+const PROSE = [
+  'prose prose-lg max-w-none',
+  '[--tw-prose-body:hsl(var(--foreground))] [--tw-prose-headings:hsl(var(--foreground))]',
+  '[--tw-prose-bold:hsl(var(--foreground))] [--tw-prose-links:hsl(var(--foreground))]',
+  '[--tw-prose-bullets:hsl(var(--primary))] [--tw-prose-counters:hsl(var(--foreground))]',
+  '[--tw-prose-quotes:hsl(var(--foreground))] [--tw-prose-quote-borders:hsl(var(--primary))]',
+  '[--tw-prose-code:hsl(var(--foreground))] [--tw-prose-hr:hsl(var(--border))]',
+  'prose-headings:font-black prose-h2:mb-3 prose-h2:mt-12 prose-h2:text-4xl prose-h2:leading-none',
+  'prose-h3:mb-2 prose-h3:mt-9 prose-h3:text-[1.75rem] prose-h3:leading-none',
+  'prose-a:decoration-primary prose-a:decoration-2 prose-a:underline-offset-4',
+  'prose-img:rounded-md [&>:first-child]:mt-0',
+].join(' ')
+
+interface OutsideLink {
+  url: string
+  host: string
+  words: string
+}
+
+const plainText = (html: string) =>
+  html
+    .replace(/<[^>]+>/g, '')
+    .replaceAll('&quot;', '"')
+    .replaceAll('&#39;', "'")
+    .replaceAll('&lt;', '<')
+    .replaceAll('&gt;', '>')
+    .replaceAll('&amp;', '&')
+    .trim()
+
+/**
+ * Every other site an article links to, once each, in reading order. The
+ * articles cite their figures with links in the text; this puts the same
+ * sources in one place a reader can check.
+ */
+function outsideLinks(html: string, ownHost: string): OutsideLink[] {
+  const links = new Map<string, OutsideLink>()
+  for (const [, href = '', words = ''] of html.matchAll(/<a[^>]*\shref="(https?:[^"]+)"[^>]*>([\s\S]*?)<\/a>/g)) {
+    const url = plainText(href)
+    if (!URL.canParse(url) || links.has(url)) continue
+    const host = new URL(url).host.replace(/^www\./, '')
+    if (host !== ownHost) links.set(url, { url, host, words: plainText(words) })
+  }
+  return [...links.values()]
+}
+
 export default async function BlogPost({ params }: PageProps<{ slug: string }>) {
   const { slug } = await params
   const post = await getPost(slug)
@@ -109,6 +158,13 @@ export default async function BlogPost({ params }: PageProps<{ slug: string }>) 
   // Posts are authored in Markdown (see the admin editor); renderPostBody
   // converts, demotes headings below the page h1, and sanitizes
   const sanitizedContent = renderPostBody(post.content || '')
+
+  // Same category first, then the newest of the rest
+  const others = (await getAllPosts()).filter((other) => other.slug !== post.slug)
+  const readNext = [
+    ...others.filter((other) => other.category === post.category),
+    ...others.filter((other) => other.category !== post.category),
+  ].slice(0, 3)
 
   // Build JSON-LD structured data
   const siteUrl = getBaseUrl()
@@ -148,6 +204,11 @@ export default async function BlogPost({ params }: PageProps<{ slug: string }>) 
     wordCount: post.content?.split(/\s+/).length || 0,
     timeRequired: post.readingTime,
   }
+
+  // An article that already ends in its own source list does not get a second one.
+  const sources = />\s*(sources|references)\s*<\/h/i.test(sanitizedContent)
+    ? []
+    : outsideLinks(sanitizedContent, new URL(siteUrl).host)
 
   const breadcrumbJsonLd = {
     '@context': 'https://schema.org',
@@ -192,87 +253,111 @@ export default async function BlogPost({ params }: PageProps<{ slug: string }>) 
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
       />
 
-      {/* Article Content */}
-      <article className="prose mx-auto px-4 py-8 dark:prose-invert lg:prose-xl">
-        <header className="mb-8">
-          <h1>{post.title}</h1>
-          <div className="not-prose flex items-center gap-4 text-muted-foreground">
-            <div className="flex items-center gap-2">
-              {post.author.image && (
-                <Image
-                  src={post.author.image}
-                  alt={post.author.name}
-                  width={40}
-                  height={40}
-                  className="size-10 rounded-full"
-                />
-              )}
-              <div>
-                <p className="font-medium text-foreground">{post.author.name}</p>
-                <p className="text-sm">{post.author.role}</p>
-              </div>
-            </div>
-            <span>·</span>
-            <time dateTime={publishedAt}>
-              {formatDate(typeof post.publishedAt === 'string' ? parseISO(post.publishedAt) : post.publishedAt, 'long')}
-            </time>
-            {post.readingTime && (
-              <>
-                <span>·</span>
-                <span>{post.readingTime}</span>
-              </>
+      <article>
+        <header className="grid items-start gap-8 pb-10 pt-2 md:grid-cols-[1.6fr_1fr] lg:gap-16 lg:pt-6">
+          <div>
+            <nav aria-label="Breadcrumb">
+              <ol className="flex flex-wrap items-center gap-x-3 font-bold">
+                <li>
+                  <Link href="/blogs" className="link tap">Blog</Link>
+                </li>
+                {post.category && (
+                  <li className="flex items-center gap-x-3">
+                    <span aria-hidden="true">/</span>
+                    <Link href={`/blogs/categories/${slugify(post.category)}`} className="link tap">
+                      {post.category}
+                    </Link>
+                  </li>
+                )}
+              </ol>
+            </nav>
+            <h1 className="mt-4">{post.title}</h1>
+            {post.description && (
+              <p className="mt-5! max-w-[50ch] text-xl text-muted-foreground">{post.description}</p>
             )}
           </div>
-
-          {/* Cover Image */}
-          {post.coverImage && (
-            <div className="relative mt-6 aspect-video w-full overflow-hidden rounded-lg">
-              <Image
-                src={post.coverImage}
-                alt={post.title}
-                fill
-                priority
-                className="object-cover"
-                sizes="(max-width: 768px) 100vw, (max-width: 1200px) 80vw, 1200px"
-              />
-            </div>
-          )}
-
-          {/* Category and Tags */}
-          <div className="not-prose mt-4 flex flex-wrap gap-2">
-            {post.category && (
-              <a
-                href={`/blogs/categories/${slugify(post.category)}`}
-                className="inline-block rounded-full bg-primary/10 px-3 py-1 text-sm font-medium text-primary hover:bg-primary/20"
-              >
-                {post.category}
-              </a>
-            )}
-            {post.tags.map((tag) => (
-              <a
-                key={tag}
-                href={`/blogs/tags/${tag.toLowerCase()}`}
-                className="inline-block rounded-full bg-muted px-3 py-1 text-sm text-muted-foreground hover:bg-muted/80"
-              >
-                #{tag}
-              </a>
-            ))}
-          </div>
+          <PostArt
+            src={post.coverImage}
+            label={postLabel(post)}
+            priority
+            sizes="(min-width: 768px) 38vw, 100vw"
+            className="w-full"
+          />
         </header>
 
-        {/* Article Content */}
-        <div
-          className="prose prose-lg max-w-none dark:prose-invert prose-headings:font-serif prose-a:text-primary"
-          dangerouslySetInnerHTML={{ __html: sanitizedContent }}
-        />
+        <div className="grid gap-8 border-t-2 border-foreground py-8 lg:grid-cols-[14rem_1fr] lg:gap-16 lg:py-12">
+          <dl className="flex flex-wrap gap-x-8 gap-y-3 self-start lg:sticky lg:top-28 lg:flex-col lg:gap-y-5">
+            <div>
+              <dt className="meta">Written by</dt>
+              <dd className="font-bold" data-testid="author">{post.author.name}</dd>
+            </div>
+            <div>
+              <dt className="meta">Published</dt>
+              <dd className="font-bold">
+                <time dateTime={publishedAt}>{formatDate(publishedAt, 'long')}</time>
+              </dd>
+            </div>
+            {updatedAt !== publishedAt && (
+              <div>
+                <dt className="meta">Last updated</dt>
+                <dd className="font-bold">
+                  <time dateTime={updatedAt}>{formatDate(updatedAt, 'long')}</time>
+                </dd>
+              </div>
+            )}
+            {post.readingTime && (
+              <div>
+                <dt className="meta">Reading time</dt>
+                <dd className="font-bold">{post.readingTime}</dd>
+              </div>
+            )}
+            {post.tags.length > 0 && (
+              <div>
+                <dt className="meta">Tags</dt>
+                <dd className="flex flex-wrap gap-x-4 lg:flex-col">
+                  {post.tags.map((tag) => (
+                    <Link key={tag} href={tagHref(tag)} className="link tap font-bold">
+                      {tagName(tag)}
+                    </Link>
+                  ))}
+                </dd>
+              </div>
+            )}
+          </dl>
 
-        {/* Article Footer */}
-        <footer className="not-prose mt-12 border-t pt-8">
-          <p className="text-sm text-muted-foreground">
-            Last updated: {formatDate(typeof updatedAt === 'string' ? parseISO(updatedAt) : updatedAt, 'long')}
-          </p>
-        </footer>
+          <div className="min-w-0 max-w-[65ch]">
+            <div
+              className={PROSE}
+              dangerouslySetInnerHTML={{ __html: sanitizedContent }}
+            />
+
+            {sources.length > 0 && (
+              <section aria-labelledby="sources-heading" className="mt-14 border-t-2 border-foreground pt-6">
+                <h2 id="sources-heading">Sources</h2>
+                <ul className="mt-4 divide-y divide-border">
+                  {sources.map((source) => (
+                    <li key={source.url} className="py-3">
+                      <a href={source.url} className="link tap font-bold">{source.host}</a>
+                      <p className="mt-0! text-muted-foreground">
+                        Linked from &ldquo;{source.words}&rdquo;
+                      </p>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
+          </div>
+        </div>
       </article>
+
+      <ShopGuide about={`${post.title} ${post.tags.join(' ')}`} />
+
+      {readNext.length > 0 && (
+        <section aria-labelledby="read-next-heading" className="pt-12 lg:pt-16">
+          <h2 id="read-next-heading">Read next</h2>
+          <PostList posts={readNext} />
+        </section>
+      )}
     </>
   )
 }

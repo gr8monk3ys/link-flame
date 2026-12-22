@@ -4,7 +4,6 @@ import { prisma } from '@/lib/prisma';
 import { QuizResults } from '@/components/quiz/QuizResults';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
-import { ArrowLeft } from 'lucide-react';
 import { cache } from 'react';
 
 // generateMetadata and the page both need this row; React.cache runs the
@@ -29,18 +28,18 @@ export async function generateMetadata({
 
   if (!result) {
     return {
-      title: 'Quiz Results Not Found',
+      title: 'Quiz results not found',
     };
   }
 
   return {
-    title: 'My Eco-Friendly Product Recommendations',
+    title: 'The guides that fit my home',
     description:
-      'Check out my personalized sustainable product recommendations from the Link Flame product quiz.',
+      'Quiz results from Link Flame: the guides that fit these answers, best match first.',
     openGraph: {
-      title: 'My Eco-Friendly Product Recommendations',
+      title: 'The guides that fit my home',
       description:
-        'Personalized sustainable product recommendations from Link Flame.',
+        'Quiz results from Link Flame, best match first.',
       type: 'website',
     },
   };
@@ -87,23 +86,11 @@ export default async function QuizResultsPage({ params }: QuizResultsPageProps) 
     }));
 
   return (
-    <div className="container py-8 md:py-12">
-      {/* Back button */}
-      <div className="mb-8">
-        <Button variant="ghost" asChild>
-          <Link href="/quiz">
-            <ArrowLeft className="mr-2 size-4" />
-            Take the Quiz Again
-          </Link>
-        </Button>
-      </div>
-
-      {/* Results */}
-      <QuizResults
-        visibleId={id}
-        products={orderedProducts}
-        showShareButton={true}
-      />
+    <div className="mx-auto w-full max-w-3xl pb-20 pt-4 sm:pt-10">
+      <QuizResults visibleId={id} products={orderedProducts} showShareButton={true} />
+      <Button asChild size="lg" className="mt-10">
+        <Link href="/quiz">Take the quiz yourself</Link>
+      </Button>
     </div>
   );
 }

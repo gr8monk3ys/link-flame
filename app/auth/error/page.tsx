@@ -3,7 +3,7 @@
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { Suspense } from "react";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { AuthPage } from "@/components/account/AuthPage";
 import { Button } from "@/components/ui/button";
 
 function ErrorContent() {
@@ -11,42 +11,32 @@ function ErrorContent() {
   const error = searchParams.get("error");
 
   const errorMessages: Record<string, string> = {
-    Configuration: "There is a problem with the server configuration.",
+    Configuration: "Our sign-in is set up wrong. That is our mistake, not yours.",
     AccessDenied: "You do not have permission to sign in.",
-    Verification: "The verification token has expired or has already been used.",
-    Default: "An error occurred during authentication.",
+    Verification: "This link has expired or has already been used.",
+    Default: "Something went wrong while signing you in.",
   };
 
   const errorMessage = error ? errorMessages[error] || errorMessages.Default : errorMessages.Default;
 
   return (
-    <div className="container flex min-h-[calc(100vh-200px)] items-center justify-center">
-      <Card className="w-full max-w-md">
-        <CardHeader>
-          <CardTitle as="h1">Authentication Error</CardTitle>
-          <CardDescription>{errorMessage}</CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <p className="text-sm text-muted-foreground">
-            If this problem persists, please contact support.
-          </p>
-          <div className="flex gap-2">
-            <Button asChild className="flex-1">
-              <Link href="/auth/signin">Try Again</Link>
-            </Button>
-            <Button asChild variant="outline" className="flex-1">
-              <Link href="/">Go Home</Link>
-            </Button>
-          </div>
-        </CardContent>
-      </Card>
-    </div>
+    <AuthPage art="burnt" title="Sign-in didn&rsquo;t work" intro={errorMessage}>
+      <div className="flex flex-wrap gap-3">
+        <Button asChild size="lg">
+          <Link href="/auth/signin">Try again</Link>
+        </Button>
+        <Button asChild size="lg" variant="outline">
+          <Link href="/contact">Contact us</Link>
+        </Button>
+      </div>
+      <p>If it keeps happening, contact us and say what you saw here.</p>
+    </AuthPage>
   );
 }
 
 export default function AuthErrorPage() {
   return (
-    <Suspense fallback={<div className="container flex min-h-[calc(100vh-200px)] items-center justify-center" role="status">Loading…</div>}>
+    <Suspense fallback={<div className="py-20 text-center" role="status">Loading…</div>}>
       <ErrorContent />
     </Suspense>
   );

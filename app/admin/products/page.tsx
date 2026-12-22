@@ -3,7 +3,8 @@
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { Plus, Edit, Trash2, Search } from 'lucide-react';
+import { Edit, Trash2, Search } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 import { formatPrice } from "@/lib/utils";
 
 interface Product {
@@ -87,24 +88,20 @@ export default function AdminProductsPage() {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold text-foreground">Products</h1>
-          <p className="mt-2 text-muted-foreground">
+          <h1>Products</h1>
+          <p className="mt-3! text-muted-foreground">
             Manage your product catalog
           </p>
         </div>
-        <Link
-          href="/admin/products/new"
-          className="flex items-center gap-2 rounded-lg bg-green-700 px-4 py-2 text-white transition-colors hover:bg-green-800"
-        >
-          <Plus className="size-5" />
-          Add Product
-        </Link>
+        <Button asChild>
+          <Link href="/admin/products/new">Add Product</Link>
+        </Button>
       </div>
 
       {/* Filters */}
-      <div className="rounded-lg bg-card p-4 shadow-sm">
+      <div>
         <div className="flex flex-col gap-4 sm:flex-row">
           <div className="relative flex-1">
             <Search className="absolute left-3 top-1/2 size-5 -translate-y-1/2 text-muted-foreground" />
@@ -113,13 +110,13 @@ export default function AdminProductsPage() {
               placeholder="Search products…"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="w-full rounded-lg border border-border py-2 pl-10 pr-4 focus-visible:border-transparent focus-visible:ring-2 focus-visible:ring-ring"
+              className="input-field h-11 w-full rounded-md pl-10 pr-4"
             />
           </div>
           <select aria-label="Filter by stock" name="filter"
             value={filter}
             onChange={(e) => setFilter(e.target.value)}
-            className="rounded-lg border border-border bg-background px-4 py-2 text-foreground focus-visible:border-transparent focus-visible:ring-2 focus-visible:ring-ring"
+            className="input-field h-11 rounded-md px-3"
           >
             <option value="all">All Products</option>
             <option value="low-stock">Low Stock</option>
@@ -129,28 +126,28 @@ export default function AdminProductsPage() {
       </div>
 
       {/* Products Table */}
-      <div className="overflow-x-auto rounded-lg bg-card shadow-sm">
-        <table className="min-w-full divide-y divide-border tabular-nums">
-          <thead className="bg-muted">
+      <div className="overflow-x-auto">
+        <table className="min-w-full tabular-nums">
+          <thead className="border-b-2 border-foreground">
             <tr>
-              <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-muted-foreground">
+              <th className="px-3 py-3 text-left font-bold first:pl-0">
                 Product
               </th>
-              <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-muted-foreground">
+              <th className="px-3 py-3 text-left font-bold first:pl-0">
                 Category
               </th>
-              <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-muted-foreground">
+              <th className="px-3 py-3 text-left font-bold first:pl-0">
                 Price
               </th>
-              <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-muted-foreground">
+              <th className="px-3 py-3 text-left font-bold first:pl-0">
                 Inventory
               </th>
-              <th className="px-6 py-3 text-right text-xs font-medium uppercase tracking-wider text-muted-foreground">
+              <th className="py-3 pl-3 text-right font-bold">
                 Actions
               </th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-border bg-card">
+          <tbody className="divide-y divide-border">
             {filteredProducts.length === 0 ? (
               <tr>
                 <td
@@ -162,13 +159,13 @@ export default function AdminProductsPage() {
               </tr>
             ) : (
               filteredProducts.map((product) => (
-                <tr key={product.id} className="hover:bg-muted">
-                  <td className="whitespace-nowrap px-6 py-4">
+                <tr key={product.id}>
+                  <td className="whitespace-nowrap px-3 py-3 first:pl-0">
                     <div className="flex items-center">
                       <div className="relative size-10 overflow-hidden rounded">
                         <Image
                           src={product.image}
-                          alt={product.title}
+                          alt=""
                           width={40}
                           height={40}
                           className="object-cover"
@@ -176,22 +173,22 @@ export default function AdminProductsPage() {
                         />
                       </div>
                       <div className="ml-4 min-w-0">
-                        <div className="max-w-xs truncate text-sm font-medium text-foreground" title={product.title}>
+                        <div className="max-w-xs truncate font-bold" title={product.title}>
                           {product.title}
                         </div>
                       </div>
                     </div>
                   </td>
-                  <td className="whitespace-nowrap px-6 py-4 text-sm text-foreground">
+                  <td className="whitespace-nowrap px-3 py-3 first:pl-0 text-foreground">
                     {product.category}
                   </td>
-                  <td className="whitespace-nowrap px-6 py-4 text-sm text-foreground">
+                  <td className="whitespace-nowrap px-3 py-3 first:pl-0 text-foreground">
                     {product.salePrice ? (
                       <div>
                         <span className="text-muted-foreground line-through">
                           {formatPrice(product.price)}
                         </span>
-                        <span className="ml-2 text-red-600 dark:text-red-400">
+                        <span className="ml-2 text-destructive">
                           {formatPrice(product.salePrice)}
                         </span>
                       </div>
@@ -199,30 +196,30 @@ export default function AdminProductsPage() {
                       formatPrice(product.price)
                     )}
                   </td>
-                  <td className="whitespace-nowrap px-6 py-4">
+                  <td className="whitespace-nowrap px-3 py-3 first:pl-0">
                     <span
-                      className={`inline-flex rounded-full px-2 py-1 text-xs font-semibold leading-5 ${
+                      className={`inline-flex rounded-sm px-2 py-0.5 font-semibold ${
                         product.inventory === 0
-                          ? 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-200'
+                          ? 'bg-destructive-muted text-destructive'
                           : product.inventory <= 5
-                          ? 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-200'
-                          : 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-200'
+                          ? 'bg-warning-muted text-warning'
+                          : 'bg-success-muted text-success'
                       }`}
                     >
                       {product.inventory} in stock
                     </span>
                   </td>
-                  <td className="whitespace-nowrap px-6 py-4 text-right text-sm font-medium">
+                  <td className="whitespace-nowrap px-3 py-3 first:pl-0 text-right font-medium">
                     <div className="flex justify-end gap-2">
                       <Link aria-label={`Edit ${product.title}`}
                         href={`/admin/products/${product.id}/edit`}
-                        className="p-1 text-blue-600 hover:text-blue-900 dark:text-blue-400"
+                        className="flex size-11 items-center justify-center rounded-md hover:bg-accent"
                       >
                         <Edit className="size-5" />
                       </Link>
                       <button aria-label={`Delete ${product.title}`}
                         onClick={() => handleDelete(product.id)}
-                        className="p-1 text-red-600 hover:text-red-900 dark:text-red-400"
+                        className="flex size-11 items-center justify-center rounded-md text-destructive hover:bg-accent"
                       >
                         <Trash2 className="size-5" />
                       </button>
@@ -236,22 +233,22 @@ export default function AdminProductsPage() {
       </div>
 
       {/* Stats */}
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-        <div className="rounded-lg bg-card p-4 shadow-sm">
-          <p className="text-sm text-muted-foreground">Total Products</p>
-          <p className="mt-1 text-2xl font-bold text-foreground">
+      <div className="grid grid-cols-3 gap-4 border-t-2 border-foreground pt-4">
+        <div>
+          <p className="text-muted-foreground">Total Products</p>
+          <p className="mt-0! text-2xl font-bold text-foreground">
             {products.length}
           </p>
         </div>
-        <div className="rounded-lg bg-card p-4 shadow-sm">
-          <p className="text-sm text-muted-foreground">Low Stock</p>
-          <p className="mt-1 text-2xl font-bold text-yellow-600 dark:text-yellow-400">
+        <div>
+          <p className="text-muted-foreground">Low Stock</p>
+          <p className="mt-0! text-2xl font-bold text-warning">
             {products.filter((p) => p.inventory <= 5 && p.inventory > 0).length}
           </p>
         </div>
-        <div className="rounded-lg bg-card p-4 shadow-sm">
-          <p className="text-sm text-muted-foreground">Out of Stock</p>
-          <p className="mt-1 text-2xl font-bold text-red-600 dark:text-red-400">
+        <div>
+          <p className="text-muted-foreground">Out of Stock</p>
+          <p className="mt-0! text-2xl font-bold text-destructive">
             {products.filter((p) => p.inventory === 0).length}
           </p>
         </div>

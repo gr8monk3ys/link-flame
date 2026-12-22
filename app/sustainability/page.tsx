@@ -1,5 +1,10 @@
+import type { ReactNode } from "react";
 import { Metadata } from "next";
 import Link from "next/link";
+
+import { TONE_CLASS, type Tone } from "@/components/matchbox/Matchbox";
+import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/sustainability" },
@@ -13,121 +18,92 @@ export const metadata: Metadata = {
   },
 };
 
-const today = [
+// Same colours as the evidence on a swap page: teal is what holds up, yellow
+// is what does not yet.
+const TODAY = [
   {
-    title: "Most of the catalogue is digital",
-    description:
-      "Our three guides and the Swap Starter Set bundle are PDFs. Nothing is packed, shipped or stored for them.",
+    title: "Everything we sell is a download",
+    body: "Our three guides and the Swap Starter Set are PDFs. Nothing is packed, shipped or stored for them.",
   },
   {
-    title: "No stock",
-    description:
-      "We sell nothing physical, so nothing sits in a warehouse or goes unsold.",
+    title: "There is no stock",
+    body: "We sell nothing physical, so nothing sits in a warehouse or goes unsold.",
   },
   {
-    title: "Our own products only",
-    description:
-      "We write the guides. We do not resell other brands. Our Checked swaps pages link to other shops, and any paid link is marked next to it.",
+    title: "We sell only our own work",
+    body: "We write the guides, and we do not resell other brands. The checked swap pages link to other shops, and any paid link is marked next to it.",
   },
 ];
 
-const goals = [
+const NOT_YET = [
   {
-    title: "Give 1% of sales",
-    description:
-      "We want to join 1% for the Planet once the shop has revenue to give. We are not a member, and we have not given anything yet.",
+    title: "Giving 1% of sales",
+    body: "We want to join 1% for the Planet once the shop has revenue to give. We are not a member, and we have not given anything yet.",
   },
   {
     title: "Certifications",
-    description:
-      "We hold no certifications today, including B Corp. We would rather say that than imply otherwise.",
+    body: "We hold none today, including B Corp.",
+  },
+  {
+    title: "Carbon offsets",
+    body: "We do not offset any emissions. We want to look into it when we can do it properly.",
   },
 ];
 
+function Ledger({
+  tone,
+  title,
+  note,
+  items,
+  children,
+}: {
+  tone: Tone;
+  title: string;
+  note: string;
+  items: { title: string; body: string }[];
+  children?: ReactNode;
+}) {
+  return (
+    <section className={cn("rounded-md p-3 sm:p-4", TONE_CLASS[tone])}>
+      <div className="h-full rounded-sm border-2 border-[hsl(var(--art-1))] px-5 py-7 sm:px-9 sm:py-10">
+        <h2>{title}</h2>
+        <p className="mt-3! text-lg text-muted-foreground">{note}</p>
+        <ul className="mt-6 divide-y divide-border border-t border-border">
+          {items.map((item) => (
+            <li key={item.title} className="py-5 last:pb-0">
+              <h3>{item.title}</h3>
+              <p className="mt-2! max-w-prose">{item.body}</p>
+            </li>
+          ))}
+        </ul>
+        {children}
+      </div>
+    </section>
+  );
+}
+
 export default function SustainabilityPage() {
   return (
-    <div className="min-h-screen">
-      {/* Hero Section */}
-      <section className="border-b border-border bg-muted">
-        <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
-          <div className="max-w-2xl">
-            <p className="text-sm font-medium uppercase tracking-widest text-primary">
-              Our commitment
-            </p>
-            <h1 className="mt-3 text-page-title text-foreground">
-              Measured, not promised
-            </h1>
-            <p className="mt-4 text-lg leading-8 text-muted-foreground">
-              Link Flame is a new, small shop. This page lists what is true
-              today and, separately, what we want to do. Numbers live on our{" "}
-              <Link href="/impact" className="text-primary underline-offset-4 hover:underline">
-                impact page
-              </Link>
-              .
-            </p>
-          </div>
-        </div>
-      </section>
+    <div className="pb-20">
+      <h1 className="max-w-4xl">What we do, and what we do not do yet</h1>
+      <p className="mt-5 max-w-2xl text-lg text-muted-foreground">
+        Link Flame is a new, small shop. A page like this is usually one long promise, so we
+        split it in two. One half is true today. The other half is not.
+      </p>
 
-      {/* What is true today */}
-      <section className="py-16" aria-labelledby="today-heading">
-        <div className="container mx-auto px-4">
-          <h2
-            id="today-heading"
-            className="text-section-title text-foreground"
-          >
-            What is true today
-          </h2>
-          <div className="mt-8 grid gap-6 md:grid-cols-2">
-            {today.map((item) => (
-              <div key={item.title} className="rounded-xl border bg-card p-6">
-                <h3 className="text-lg font-semibold text-foreground">{item.title}</h3>
-                <p className="mt-2 text-muted-foreground">{item.description}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
+      <div className="mt-10 grid gap-5 lg:grid-cols-[1.3fr_1fr]">
+        <Ledger tone="teal" title="True today" note="You can check all of it on this site." items={TODAY} />
+        <Ledger tone="yellow" title="Not true yet" note="These are goals. None of them is done." items={NOT_YET} />
+      </div>
 
-      {/* Goals */}
-      <section className="bg-muted py-16" aria-labelledby="goals-heading">
-        <div className="container mx-auto px-4">
-          <h2
-            id="goals-heading"
-            className="text-section-title text-foreground"
-          >
-            What we are working toward
-          </h2>
-          <p className="mt-2 max-w-2xl text-muted-foreground">
-            These are goals, not facts. None of them is done.
-          </p>
-          <div className="mt-8 grid gap-6 md:grid-cols-2">
-            {goals.map((item) => (
-              <div key={item.title} className="rounded-xl border bg-card p-6">
-                <h3 className="text-lg font-semibold text-foreground">{item.title}</h3>
-                <p className="mt-2 text-muted-foreground">{item.description}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* CTA Section */}
-      <section className="py-16">
-        <div className="container mx-auto px-4 text-center">
-          <h2 className="text-section-title text-foreground">
-            See what is for sale
-          </h2>
-          <div className="mt-8 flex flex-wrap justify-center gap-4">
-            <Link href="/products" className="cta-primary">
-              Shop
-            </Link>
-            <Link href="/impact" className="cta-secondary">
-              View our impact
-            </Link>
-          </div>
-        </div>
-      </section>
+      <div className="mt-12 flex flex-wrap items-center gap-x-7 gap-y-4">
+        <Button asChild size="lg">
+          <Link href="/products">See the guides</Link>
+        </Button>
+        <Link href="/impact" className="link tap font-bold">
+          How we count impact
+        </Link>
+      </div>
     </div>
   );
 }

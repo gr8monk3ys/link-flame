@@ -1,8 +1,7 @@
 "use client";
 
 import Image from 'next/image';
-import { Star } from 'lucide-react';
-import { useState, useCallback } from 'react';
+import { Fragment, useState, useCallback } from 'react';
 import { useCart } from "@/lib/providers/CartProvider";
 import { toast } from 'sonner';
 import { ProductReviews } from '@/components/products/product-reviews';
@@ -10,11 +9,14 @@ import { VariantSelector, ProductVariant } from '@/components/products/variant-s
 import { SubscribeOption } from '@/components/subscriptions/SubscribeOption';
 import { SubscriptionFrequency } from '@/lib/subscriptions';
 import { ImperfectBadge, ImperfectSavingsBadge } from '@/components/imperfect/ImperfectBadge';
-import { ImperfectReasonTooltip } from '@/components/imperfect/ImperfectReasonTooltip';
+import { ImperfectReason } from '@/components/imperfect/ImperfectReason';
 import { EcoImpactCard } from '@/components/sustainability/EcoImpactCard';
 import { CertificationBadgesFull, type Certification } from '@/components/sustainability/CertificationBadges';
 import { ValueBadgeList } from '@/components/filters/ValueBadge';
-import { formatPrice } from "@/lib/utils";
+import { Matchbox } from '@/components/matchbox/Matchbox';
+import { labelTitle, productLabel } from '@/components/matchbox/labels';
+import { Button } from '@/components/ui/button';
+import { formatNumber, formatPrice } from "@/lib/utils";
 
 interface ProductValue {
   id: string;
@@ -32,6 +34,7 @@ export interface ProductDetailsProps {
     salePrice?: number | null;
     image: string;
     inventory: number;
+    fulfillment?: string | null;
     hasVariants: boolean;
     isSubscribable?: boolean;
     variants: ProductVariant[];
@@ -55,21 +58,37 @@ export interface ProductDetailsProps {
   averageRating: number | null;
 }
 
-// Stock status thresholds
 const LOW_STOCK_THRESHOLD = 5;
-const VERY_LOW_STOCK_THRESHOLD = 2;
 
-function getStockStatus(inventory: number): { label: string; color: string; isAvailable: boolean } {
-  if (inventory <= 0) {
-    return { label: 'Out of Stock', color: 'text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-950/40', isAvailable: false };
-  }
-  if (inventory <= VERY_LOW_STOCK_THRESHOLD) {
-    return { label: 'Only ' + inventory + ' left!', color: 'text-orange-600 dark:text-orange-400 bg-orange-50 dark:bg-orange-950/40', isAvailable: true };
-  }
-  if (inventory <= LOW_STOCK_THRESHOLD) {
-    return { label: 'Low Stock - ' + inventory + ' left', color: 'text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/40', isAvailable: true };
-  }
-  return { label: 'In Stock', color: 'text-green-700 dark:text-green-400 bg-green-50 dark:bg-green-950/40', isAvailable: true };
+/** Only worth a line when it changes what you do: gone, or nearly gone. */
+function stockNote(inventory: number): string | null {
+  if (inventory <= 0) return 'Out of stock';
+  if (inventory <= LOW_STOCK_THRESHOLD) return `${inventory} left`;
+  return null;
+}
+
+/**
+ * Guide descriptions are written as paragraphs: what it is, then "Inside: a,
+ * b and c.", then the format line. Reading those two out of the prose lets the
+ * page set the contents as a list and put the format beside the button.
+ */
+export function readDescription(description: string | null) {
+  const paragraphs = (description ?? '').split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean);
+  const inside = paragraphs.find((p) => p.startsWith('Inside: '));
+  const format = paragraphs.find((p) => /^PDF, /.test(p));
+  // Anything after the list's full stop is ordinary prose again.
+  const [list = '', ...rest] = inside?.slice('Inside: '.length).split(/\.(?:\s+|$)/) ?? [];
+  const after = rest.filter(Boolean).map((sentence) => `${sentence.replace(/\.$/, '')}.`).join(' ');
+  const contents = list
+    ? list
+        .split(/, and |, | and (?=an? )/)
+        .map((item) => item.charAt(0).toUpperCase() + item.slice(1))
+    : [];
+  return {
+    intro: [...paragraphs.filter((p) => p !== inside && p !== format), after].filter(Boolean),
+    contents,
+    format,
+  };
 }
 
 export default function ProductDetails({ product, averageRating }: ProductDetailsProps) {
@@ -96,234 +115,170 @@ export default function ProductDetails({ product, averageRating }: ProductDetail
   const displayImage = selectedVariant?.image ?? product?.image ?? '';
   const displayInventory = selectedVariant?.inventory ?? product?.inventory ?? 0;
 
-  return (
-    <div className="bg-background">
-      <div className="mx-auto max-w-2xl px-4 py-16 sm:px-6 sm:py-24 lg:max-w-7xl lg:px-8">
-        <div className="lg:grid lg:grid-cols-2 lg:items-start lg:gap-x-8">
-          {/* Image gallery */}
-          <div className="flex flex-col-reverse">
-            <div className="mx-auto mt-6 hidden w-full max-w-2xl sm:block lg:max-w-none">
-              <div className="grid grid-cols-4 gap-6">
-                {[displayImage].map((image) => (
-                  <div
-                    key={image}
-                    className="relative flex h-24 items-center justify-center rounded-md bg-background text-sm font-medium uppercase"
-                  >
-                    <span className="absolute inset-0 overflow-hidden rounded-md">
-                      <Image
-                        src={image}
-                        alt=""
-                        width={200}
-                        height={200}
-                        className="size-full object-cover object-center"
-                        sizes="96px"
-                      />
-                    </span>
-                  </div>
-                ))}
-              </div>
-            </div>
+  const isGuide = product.fulfillment === 'digital';
+  const { intro, contents, format } = readDescription(product.description);
+  const imperfectPrice =
+    product.isImperfect && product.imperfectDiscount
+      ? displayPrice * (1 - product.imperfectDiscount / 100)
+      : null;
+  const listPrice = selectedVariant?.price ?? product.price;
+  const stock = isGuide ? null : stockNote(displayInventory);
 
-            <div className="aspect-3/2 overflow-hidden rounded-lg">
-              <Image
-                src={displayImage}
-                alt={product.title}
-                className="size-full object-cover object-center"
-                width={400}
-                height={400}
-                priority
-                sizes="(max-width: 1024px) 100vw, 50vw"
+  return (
+    <div className="pb-20">
+      <div className="grid *:min-w-0 items-start gap-10 lg:grid-cols-[1.15fr_1fr] lg:gap-16">
+        {isGuide ? (
+          <div className="bleed bg-muted py-10 sm:mx-0 sm:rounded-md sm:px-10 sm:py-14 lg:sticky lg:top-24">
+            <Matchbox
+              {...productLabel(product.title)}
+              title={labelTitle(product.title)}
+              bottom={format?.split(', ').slice(0, 2).join(', ').replace(/\.$/, '') ?? 'PDF guide'}
+              open={20}
+            />
+          </div>
+        ) : (
+          <Image
+            src={displayImage}
+            alt={product.title}
+            className="aspect-3/2 w-full rounded-md object-cover lg:sticky lg:top-24"
+            width={900}
+            height={600}
+            priority
+            sizes="(max-width: 1024px) 100vw, 50vw"
+          />
+        )}
+
+        <div>
+          {product.isImperfect && product.imperfectDiscount && (
+            <div className="mb-4">
+              <ImperfectBadge discountPercent={product.imperfectDiscount} />
+            </div>
+          )}
+
+          <h1>
+            {product.title.split(' ').map((word, i) => (
+              // Keep "One-Swap" on one line; a break at its hyphen reads badly.
+              // The space stays outside, so the title still breaks between words.
+              <Fragment key={i}>
+                {i > 0 && ' '}
+                <span className="whitespace-nowrap">{word}</span>
+              </Fragment>
+            ))}
+          </h1>
+
+          <div className="mt-5 flex flex-wrap items-baseline gap-x-4 gap-y-1">
+            <p data-voice="display" className="font-display text-5xl leading-none text-primary">
+              {formatPrice(imperfectPrice ?? displayPrice)}
+            </p>
+            {(imperfectPrice !== null || listPrice > displayPrice) && (
+              <s className="text-xl text-muted-foreground">
+                {formatPrice(imperfectPrice !== null ? displayPrice : listPrice)}
+              </s>
+            )}
+            {stock && <p className="mt-0! font-bold text-destructive">{stock}</p>}
+          </div>
+          {imperfectPrice !== null && (
+            <div className="mt-2">
+              <ImperfectSavingsBadge originalPrice={displayPrice} imperfectPrice={imperfectPrice} />
+            </div>
+          )}
+
+          {averageRating && (
+            <a href="#reviews" className="link tap mt-3 font-semibold">
+              {formatNumber(averageRating, 1)} out of 5 from {product.reviewCount}{' '}
+              {product.reviewCount === 1 ? 'review' : 'reviews'}
+            </a>
+          )}
+
+          {product.isImperfect && product.imperfectReason && (
+            <div className="mt-4">
+              <ImperfectReason reason={product.imperfectReason} />
+            </div>
+          )}
+
+          {product.hasVariants && product.variants.length > 0 && (
+            <div className="mt-6">
+              <VariantSelector
+                variants={product.variants}
+                selectedVariant={selectedVariant}
+                onVariantChange={handleVariantChange}
+                basePrice={product.price}
+                baseImage={product.image}
               />
             </div>
-          </div>
+          )}
 
-          {/* Product info */}
-          <div className="mt-10 px-4 sm:mt-16 sm:px-0 lg:mt-0">
-            {/* Imperfect Badge - Show prominently if product is imperfect */}
-            {product.isImperfect && product.imperfectDiscount && (
-              <div className="mb-4">
-                <ImperfectBadge
-                  discountPercent={product.imperfectDiscount}
-                  size="lg"
-                  variant="prominent"
-                />
-              </div>
-            )}
+          <SubscribeOption
+            originalPrice={displayPrice}
+            productTitle={product.title}
+            isSubscribable={product.isSubscribable !== false}
+            onSubscriptionChange={handleSubscriptionChange}
+          />
 
-            <h1 className="font-serif text-3xl font-semibold tracking-normal text-foreground">{product.title}</h1>
-
-            <div className="mt-3">
-              <h2 className="sr-only">Product information</h2>
-              {/* Imperfect price display */}
-              {product.isImperfect && product.imperfectDiscount ? (
-                <div className="space-y-2">
-                  <div className="flex items-baseline gap-3">
-                    <p className="text-3xl font-bold tracking-tight text-amber-600 dark:text-amber-400">
-                      {formatPrice(displayPrice * (1 - product.imperfectDiscount / 100))}
-                    </p>
-                    <p className="text-xl text-muted-foreground line-through">
-                      {formatPrice(displayPrice)}
-                    </p>
-                  </div>
-                  <ImperfectSavingsBadge
-                    originalPrice={displayPrice}
-                    imperfectPrice={displayPrice * (1 - product.imperfectDiscount / 100)}
-                    size="md"
-                  />
-                </div>
-              ) : (
-                <>
-                  <p className="text-3xl tracking-tight text-foreground">
-                    {formatPrice(displayPrice)}
-                  </p>
-                  {/* Show original price if on sale */}
-                  {selectedVariant?.salePrice && selectedVariant.price && selectedVariant.price > selectedVariant.salePrice && (
-                    <p className="text-lg text-muted-foreground line-through">
-                      {formatPrice(selectedVariant.price)}
-                    </p>
-                  )}
-                </>
-              )}
-            </div>
-
-            {/* Imperfect Reason Tooltip */}
-            {product.isImperfect && product.imperfectReason && (
-              <div className="mt-4">
-                <ImperfectReasonTooltip
-                  reason={product.imperfectReason}
-                  position="bottom"
-                />
-              </div>
-            )}
-
-            {/* Stock Status */}
-            {(() => {
-              const stockStatus = getStockStatus(displayInventory);
-              return (
-                <div className="mt-3">
-                  <span className={'inline-flex items-center rounded-full px-3 py-1 text-sm font-medium ' + stockStatus.color}>
-                    {stockStatus.isAvailable ? (
-                      <svg aria-hidden="true" className="mr-1.5 size-2 text-current" fill="currentColor" viewBox="0 0 8 8">
-                        <circle cx={4} cy={4} r={3} />
-                      </svg>
-                    ) : (
-                      <svg aria-hidden="true" className="mr-1.5 size-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                      </svg>
-                    )}
-                    {stockStatus.label}
-                  </span>
-                </div>
-              );
-            })()}
-
-            {/* Reviews */}
-            {averageRating && (
-              <div className="mt-3">
-                <h3 className="sr-only">Reviews</h3>
-                <div className="flex items-center">
-                  <div className="flex items-center">
-                    {[0, 1, 2, 3, 4].map((index) => (
-                      <div key={index} className="shrink-0">
-                        <Star
-                          className={`size-5 ${index < Math.round(averageRating!) ? 'text-amber-400' : 'text-muted-foreground/40'}`}
-                          fill={index < Math.round(averageRating!) ? 'currentColor' : 'none'}
-                          aria-hidden="true"
-                        />
-                      </div>
-                    ))}
-                  </div>
-                  <p className="sr-only">{averageRating} out of 5 stars</p>
-                  <a href="#reviews" className="ml-3 text-sm font-medium text-primary hover:text-primary/80">
-                    {product.reviewCount} {product.reviewCount === 1 ? 'review' : 'reviews'}
-                  </a>
-                </div>
-              </div>
-            )}
-
-            <div className="mt-6">
-              <h3 className="sr-only">Description</h3>
-              <p className="text-base text-foreground">{product.description}</p>
-            </div>
-
-            {/* Sustainability Section */}
-            {(product.isPlasticFree || product.isVegan || product.isCrueltyFree || product.isOrganicCertified || (product.carbonFootprintGrams ?? 0) > 0) && (
-              <div className="mt-6">
-                <EcoImpactCard
-                  carbonFootprintGrams={product.carbonFootprintGrams}
-                  isPlasticFree={product.isPlasticFree}
-                  isVegan={product.isVegan}
-                  isCrueltyFree={product.isCrueltyFree}
-                  isOrganicCertified={product.isOrganicCertified}
-                  variant="default"
-                />
-              </div>
-            )}
-
-            {/* Certifications */}
-            {product.certifications && product.certifications.length > 0 && (
-              <div className="mt-4">
-                <h4 className="mb-2 text-sm font-medium text-foreground">Certifications</h4>
-                <CertificationBadgesFull
-                  certifications={product.certifications.map(pc => pc.certification)}
-                />
-              </div>
-            )}
-
-            {/* Shop by Values */}
-            {product.values && product.values.length > 0 && (
-              <div className="mt-4">
-                <h4 className="mb-2 text-sm font-medium text-foreground">Values</h4>
-                <ValueBadgeList
-                  values={product.values}
-                  size="md"
-                  maxDisplay={12}
-                />
-              </div>
-            )}
-
-            {/* Variant Selector */}
-            {product.hasVariants && product.variants.length > 0 && (
-              <div className="mt-8 border-t pt-6">
-                <VariantSelector
-                  variants={product.variants}
-                  selectedVariant={selectedVariant}
-                  onVariantChange={handleVariantChange}
-                  basePrice={product.price}
-                  baseImage={product.image}
-                />
-              </div>
-            )}
-
-            {/* Subscribe & Save Option */}
-            <SubscribeOption
-              originalPrice={displayPrice}
-              productTitle={product.title}
-              isSubscribable={product.isSubscribable !== false}
-              onSubscriptionChange={handleSubscriptionChange}
+          <div className="mt-7">
+            <AddToCartButton
+              product={product}
+              inventory={displayInventory}
+              selectedVariant={selectedVariant}
+              displayPrice={displayPrice}
+              displayImage={displayImage}
+              isSubscription={isSubscription}
+              subscriptionFrequency={subscriptionFrequency}
             />
-
-            <div className="mt-6">
-              <div className="mt-10 flex">
-                <AddToCartButton
-                  product={product}
-                  inventory={displayInventory}
-                  selectedVariant={selectedVariant}
-                  displayPrice={displayPrice}
-                  displayImage={displayImage}
-                  isSubscription={isSubscription}
-                  subscriptionFrequency={subscriptionFrequency}
-                />
-              </div>
-            </div>
           </div>
-        </div>
+          {isGuide && (
+            <p className="mt-4! text-muted-foreground">
+              Download it as soon as you pay. {format}
+            </p>
+          )}
 
-        {/* Reviews Section */}
-        <div id="reviews" className="mt-16 scroll-mt-40 border-t pt-16">
-          <ProductReviews productId={product.id} />
+          <h2 className="sr-only">About this product</h2>
+          <div className="mt-8 border-t-2 border-foreground pt-6 text-lg">
+            {intro.map((paragraph) => (
+              <p key={paragraph}>{paragraph}</p>
+            ))}
+          </div>
+
+          {contents.length > 0 && (
+            <>
+              <h2 className="mt-9 text-card-title">What is inside</h2>
+              <ul className="mt-3 space-y-2.5">
+                {contents.map((item) => (
+                  <li key={item} className="grid grid-cols-[1.75rem_1fr] items-baseline">
+                    <svg viewBox="0 0 20 8" aria-hidden="true" className="w-5">
+                      <rect x="5" y="2.75" width="15" height="2.5" className="fill-input" />
+                      <rect width="8" height="8" rx="4" className="fill-match dark:fill-sulphur" />
+                    </svg>
+                    {item}
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+
+          <div className="mt-8 space-y-6 empty:hidden">
+            <EcoImpactCard
+              carbonFootprintGrams={product.carbonFootprintGrams}
+              isPlasticFree={product.isPlasticFree}
+              isVegan={product.isVegan}
+              isCrueltyFree={product.isCrueltyFree}
+              isOrganicCertified={product.isOrganicCertified}
+            />
+            {product.certifications && product.certifications.length > 0 && (
+              <CertificationBadgesFull
+                certifications={product.certifications.map(pc => pc.certification)}
+              />
+            )}
+            {product.values && product.values.length > 0 && (
+              <ValueBadgeList values={product.values} maxDisplay={12} />
+            )}
+          </div>
         </div>
       </div>
+
+      <section id="reviews" aria-labelledby="reviews-heading" className="mt-20 scroll-mt-28 border-t-2 border-foreground pt-10">
+        <ProductReviews productId={product.id} />
+      </section>
     </div>
   );
 }
@@ -434,38 +389,22 @@ function AddToCartButton({
           material: selectedVariant.material,
         } : null,
       });
-      toast.success("Product added to cart!");
+      toast.success(`${product.title} added to cart`);
     } catch (error) {
       if (process.env.NODE_ENV === 'development') {
         console.error("Error:", error);
       }
-      toast.error(error instanceof Error ? error.message : "Failed to complete action.");
+      toast.error(error instanceof Error ? error.message : "That did not work. Please try again.");
     } finally {
       setIsLoading(false);
     }
   };
 
-  if (isOutOfStock) {
+  if (isOutOfStock || needsVariant) {
     return (
-      <button
-        type="button"
-        disabled
-        className="flex max-w-xs flex-1 cursor-not-allowed items-center justify-center rounded-lg border border-transparent bg-muted px-8 py-3 text-base font-medium text-muted-foreground sm:w-full"
-      >
-        Out of Stock
-      </button>
-    );
-  }
-
-  if (needsVariant) {
-    return (
-      <button
-        type="button"
-        disabled
-        className="flex max-w-xs flex-1 cursor-not-allowed items-center justify-center rounded-lg border border-transparent bg-muted px-8 py-3 text-base font-medium text-muted-foreground sm:w-full"
-      >
-        Select Options
-      </button>
+      <Button type="button" size="lg" disabled className="w-full sm:w-72">
+        {isOutOfStock ? 'Out of stock' : 'Choose an option first'}
+      </Button>
     );
   }
 
@@ -474,13 +413,8 @@ function AddToCartButton({
     : (isSubscription ? 'Subscribe & Save' : 'Add to cart');
 
   return (
-    <button
-      type="button"
-      onClick={handleAddToCart}
-      disabled={isLoading}
-      className="flex max-w-xs flex-1 items-center justify-center rounded-lg border border-transparent bg-primary px-8 py-3 text-base font-medium text-primary-foreground transition-[background-color,transform] duration-200 hover:bg-primary/90 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background active:scale-[0.98] sm:w-full"
-    >
+    <Button type="button" size="lg" onClick={handleAddToCart} disabled={isLoading} className="w-full sm:w-72">
       {buttonText}
-    </button>
+    </Button>
   );
 }

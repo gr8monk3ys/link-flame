@@ -7,8 +7,6 @@ import { cn } from "@/lib/utils"
 
 // The focusable element is the Thumb (role="slider"), not the Root <span>, so
 // a <label htmlFor> on the Root never reaches it. `thumbLabel` names the thumb.
-// Tinted-paper track, Moss range, Paper Card thumb with a Moss border; focus
-// is the global :focus-visible outline.
 const Slider = React.forwardRef<
   React.ElementRef<typeof SliderPrimitive.Root>,
   React.ComponentPropsWithoutRef<typeof SliderPrimitive.Root> & { thumbLabel?: string }
@@ -26,7 +24,7 @@ const Slider = React.forwardRef<
     </SliderPrimitive.Track>
     <SliderPrimitive.Thumb
       aria-label={thumbLabel}
-      className="block size-5 rounded-full border-2 border-primary bg-card transition-colors disabled:pointer-events-none disabled:opacity-50"
+      className="block size-5 rounded-sm border-2 border-foreground bg-primary transition-colors disabled:pointer-events-none disabled:opacity-50"
     />
   </SliderPrimitive.Root>
 ))

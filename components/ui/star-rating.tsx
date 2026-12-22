@@ -8,7 +8,7 @@ interface StarRatingProps {
   className?: string
 }
 
-// Filled stars are Moss ink; empty stars are the hairline tone. The number is
+// Filled stars take the primary ink; empty ones are only an outline. The number is
 // read out to assistive tech, since the glyphs alone are decoration.
 export function StarRating({
   rating,
@@ -25,7 +25,7 @@ export function StarRating({
           return (
             <Star
               key={i}
-              className="size-4 fill-primary text-primary"
+              className="size-4 fill-sulphur text-sulphur"
               aria-hidden="true"
             />
           )
@@ -33,7 +33,7 @@ export function StarRating({
           return (
             <StarHalf
               key={i}
-              className="size-4 fill-primary text-primary"
+              className="size-4 fill-sulphur text-sulphur"
               aria-hidden="true"
             />
           )

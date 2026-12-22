@@ -5,6 +5,8 @@ import type { Metadata } from "next"
 import Link from "next/link"
 import { notFound } from "next/navigation"
 
+import { SWAP_LABELS } from "@/components/matchbox/labels"
+import { SmallLabel } from "@/components/matchbox/Matchbox"
 import { Button } from "@/components/ui/button"
 import { SWAPS, type SwapFinding } from "@/config/swaps"
 import {
@@ -40,24 +42,19 @@ export async function generateMetadata({
 }
 
 const SOURCE_KIND_LABEL = {
-  brand: "Brand page",
-  certifier: "Certifier",
-  study: "Study or guidance",
+  brand: "The brand's page",
+  certifier: "The certifier",
+  study: "A study or guidance",
 } as const
-
-const SOURCE_LINK_CLASS =
-  "ink-underline label-link text-muted-foreground transition-colors duration-150 hover:text-primary"
 
 function Finding({ finding }: { finding: SwapFinding }) {
   return (
-    <li className="border-b border-border py-4">
-      <p className="text-muted-foreground">{finding.text}</p>
+    <li className="py-4">
+      <p>{finding.text}</p>
       {finding.sourceUrl ? (
-        <p className="mt-2">
-          <a href={finding.sourceUrl} rel="noopener" className={SOURCE_LINK_CLASS}>
-            Source: {sourceHost(finding.sourceUrl)}
-          </a>
-        </p>
+        <a href={finding.sourceUrl} rel="noopener" className="link tap mt-1 text-base font-semibold">
+          Source: {sourceHost(finding.sourceUrl)}
+        </a>
       ) : null}
     </li>
   )
@@ -72,157 +69,121 @@ export default async function SwapPage({ params }: PageProps<{ slug: string }>) 
   const checked = formatCheckedDate(swap.checkedOn)
 
   return (
-    <div className="container py-16">
-      <article className="mx-auto max-w-2xl">
-        <p className="mb-8">
-          <Link
-            href="/swaps"
-            className="label-link text-muted-foreground transition-colors duration-150 hover:text-primary"
-          >
-            All checked swaps
-          </Link>
-        </p>
+    <article className="pb-20">
+      <Link href="/swaps" className="link tap font-semibold">
+        All checked swaps
+      </Link>
 
-        <p className="label-mono mb-4">
-          {swap.category} · Checked {checked}
-        </p>
-        <h1 className="mb-6 text-page-title">
-          {swap.brand} {swap.product}
-        </h1>
-        <p className="mb-10 text-lg text-muted-foreground">
-          We do not sell or ship this product, and we have not tested it. This page is a check of
-          the brand&apos;s claims against certifiers&apos; listings and published studies.
-        </p>
-
-        {swap.limited ? (
-          <div className="mb-10 border-y border-border py-5">
-            <p className="label-mono mb-1">Incomplete check</p>
-            <p className="text-muted-foreground">{swap.limited}</p>
-          </div>
-        ) : null}
-
-        <dl className="mb-10 border-t border-border text-sm">
-          <div className="flex justify-between gap-6 border-b border-border py-3">
-            <dt className="label-mono shrink-0">Replaces</dt>
-            <dd className="text-right">{swap.replaces}</dd>
-          </div>
-          <div className="flex justify-between gap-6 border-b border-border py-3">
-            <dt className="label-mono shrink-0">Price</dt>
-            <dd className="text-right">
-              <span className="font-mono tabular-nums">{swap.price}</span>
-              <span className="mt-1 block text-muted-foreground">
-                Read on {checked}. {swap.priceNote ? `${swap.priceNote} ` : ""}It may have changed.
-              </span>
-            </dd>
-          </div>
-          <div className="flex justify-between gap-6 border-b border-border py-3">
-            <dt className="label-mono shrink-0">Materials</dt>
-            <dd className="text-right">{swap.materials}</dd>
-          </div>
-          <div className="flex justify-between gap-6 border-b border-border py-3">
-            <dt className="label-mono shrink-0">End of life</dt>
-            <dd className="text-right">{swap.endOfLife}</dd>
-          </div>
-        </dl>
-
-        <p className="label-mono mb-3">{link.paid ? "Paid link" : "Link · Not paid"}</p>
-        <Button asChild>
-          <a href={link.href} rel={link.rel}>
-            See it at {swap.brand}
-          </a>
-        </Button>
-        <p className="mt-3 text-sm text-muted-foreground">{swapPageDisclosure(swap)}</p>
-
-        <hr className="gallery-rule my-16" />
-
-        <section aria-labelledby="claims-heading">
-          <p className="label-mono mb-4">Claims</p>
-          <h2 id="claims-heading" className="mb-6 text-section-title">
-            What the brand says
-          </h2>
-          <p className="mb-6 text-sm text-muted-foreground">
-            These are the brand&apos;s claims in our words. They are not our findings.
+      <div className="mt-6 grid gap-10 lg:grid-cols-[1.4fr_1fr] lg:gap-20">
+        <div>
+          <h1>
+            {swap.brand} {swap.product}
+          </h1>
+          <p className="mt-5 max-w-xl text-lg">
+            Instead of {swap.replaces.charAt(0).toLowerCase() + swap.replaces.slice(1)}.{" "}
+            <span className="text-muted-foreground">
+              We do not sell or ship this product, and we have not tested it. We checked the
+              brand&rsquo;s claims against certifiers&rsquo; listings and published studies.
+            </span>
           </p>
-          <ul className="border-t border-border">
-            {swap.brandClaims.map((claim) => (
-              <li key={claim} className="border-b border-border py-4 text-muted-foreground">
-                {claim}
-              </li>
-            ))}
-          </ul>
-        </section>
+          <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-3">
+            <Button asChild size="lg">
+              <a href={link.href} rel={link.rel}>
+                See it at {swap.brand}
+              </a>
+            </Button>
+            <span data-voice="display" className="font-display text-3xl leading-none">{swap.price}</span>
+          </div>
+          <p className="mt-4 max-w-xl text-muted-foreground">
+            {swapPageDisclosure(swap)} Price read on {checked}, so it may have changed.
+            {swap.priceNote ? ` ${swap.priceNote}` : ""}
+          </p>
+        </div>
+        <SmallLabel {...SWAP_LABELS[swap.category]} className="hidden self-start lg:block" />
+      </div>
 
-        <hr className="gallery-rule my-16" />
+      {swap.limited ? (
+        <div className="mt-10 rounded-md border-2 border-foreground p-5">
+          <h2 className="text-card-title">This check is incomplete</h2>
+          <p className="mt-2">{swap.limited}</p>
+        </div>
+      ) : null}
 
-        <section aria-labelledby="confirmed-heading">
-          <p className="label-mono mb-4">Confirmed · {swap.confirmed.length}</p>
-          <h2 id="confirmed-heading" className="mb-6 text-section-title">
-            What we could confirm
-          </h2>
+      <div className="mt-12 grid items-start gap-4 lg:grid-cols-2">
+        <section aria-labelledby="confirmed-heading" className="tone-teal rounded-md p-6 sm:p-8">
+          <h2 id="confirmed-heading">What we could confirm</h2>
           {swap.confirmed.length > 0 ? (
-            <ul className="border-t border-border">
+            <ul className="mt-3 divide-y divide-border">
               {swap.confirmed.map((finding) => (
                 <Finding key={finding.text} finding={finding} />
               ))}
             </ul>
           ) : (
-            <p className="border-y border-border py-4 text-muted-foreground">
+            <p className="mt-4">
               Nothing yet. We found no certifier listing or published study that confirms a claim
-              on the brand&apos;s page. That does not mean the claims are false.
+              on the brand&rsquo;s page. That does not mean the claims are false.
             </p>
           )}
-          <p className="mt-6 text-sm text-muted-foreground">
+          <p className="mt-3 text-muted-foreground">
             A B Corp or climate certification covers the company, not this one product.
           </p>
         </section>
 
-        <hr className="gallery-rule my-16" />
-
-        <section aria-labelledby="open-heading">
-          <p className="label-mono mb-4">Open questions · {swap.notProven.length}</p>
-          <h2 id="open-heading" className="mb-6 text-section-title">
-            What is not proven
-          </h2>
-          <ul className="border-t border-border">
+        <section aria-labelledby="open-heading" className="tone-yellow rounded-md p-6 sm:p-8">
+          <h2 id="open-heading">What is not proven</h2>
+          <ul className="mt-3 divide-y divide-border/40">
             {swap.notProven.map((finding) => (
               <Finding key={finding.text} finding={finding} />
             ))}
           </ul>
         </section>
+      </div>
 
-        <hr className="gallery-rule my-16" />
-
-        <section aria-labelledby="sources-heading">
-          <p className="label-mono mb-4">Sources · Read {checked}</p>
-          <h2 id="sources-heading" className="mb-6 text-section-title">
-            Where this comes from
-          </h2>
-          <ul className="border-t border-border">
-            {swap.sources.map((source) => (
-              <li key={source.url} className="border-b border-border py-4">
-                <p className="label-mono mb-1">{SOURCE_KIND_LABEL[source.kind]}</p>
-                <a
-                  href={source.url}
-                  rel="noopener"
-                  className="ink-underline text-foreground transition-colors duration-150 hover:text-primary"
-                >
-                  {source.label}
-                </a>
-              </li>
+      <div className="mt-14 grid gap-12 lg:grid-cols-2 lg:gap-20">
+        <section aria-labelledby="claims-heading">
+          <h2 id="claims-heading">What the brand says</h2>
+          <p className="mt-3 text-muted-foreground">
+            The brand&rsquo;s claims, in our words. They are not our findings.
+          </p>
+          <ul className="mt-4 list-disc space-y-2 pl-5">
+            {swap.brandClaims.map((claim) => (
+              <li key={claim}>{claim}</li>
             ))}
           </ul>
-          <p className="mt-6 text-sm text-muted-foreground">
-            Found a mistake?{" "}
-            <Link
-              href="/contact"
-              className="ink-underline text-foreground transition-colors duration-150 hover:text-primary"
-            >
-              Tell us
-            </Link>{" "}
-            and we will read the source again.
-          </p>
         </section>
-      </article>
-    </div>
+
+        <div className="space-y-10">
+          <section aria-labelledby="materials-heading">
+            <h2 id="materials-heading">What it is made of</h2>
+            <p className="mt-3">{swap.materials}</p>
+          </section>
+          <section aria-labelledby="end-heading">
+            <h2 id="end-heading">When it wears out</h2>
+            <p className="mt-3">{swap.endOfLife}</p>
+          </section>
+        </div>
+      </div>
+
+      <section aria-labelledby="sources-heading" className="mt-14 border-t-2 border-foreground pt-8">
+        <h2 id="sources-heading">Where this comes from</h2>
+        <ul className="mt-4 divide-y divide-border">
+          {swap.sources.map((source) => (
+            <li key={source.url} className="flex flex-wrap items-baseline gap-x-6 py-3">
+              <a href={source.url} rel="noopener" className="link tap font-semibold">
+                {source.label}
+              </a>
+              <span className="text-muted-foreground">{SOURCE_KIND_LABEL[source.kind]}</span>
+            </li>
+          ))}
+        </ul>
+        <p className="mt-5 text-muted-foreground">
+          All read on {checked}. Found a mistake?{" "}
+          <Link href="/contact" className="link font-bold text-foreground">
+            Tell us
+          </Link>{" "}
+          and we will read the source again.
+        </p>
+      </section>
+    </article>
   )
 }

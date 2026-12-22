@@ -1,153 +1,170 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import { useSession } from "next-auth/react";
 import Link from "next/link";
-import Image from "next/image";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import {
-  User,
-  Package,
-  Settings,
-  Heart,
-  Trophy,
-  TrendingUp,
-  ChevronRight,
-  Loader2,
-  RefreshCw
-} from "lucide-react";
+import { AccountSpinner, GuideBand, Notice, SignInNeeded } from "@/components/account/AccountParts";
+import { DownloadList, type DownloadItem } from "@/components/account/DownloadList";
+import { OrderRow } from "@/components/account/OrderRow";
+import { hasGuide, hasLiveDownloads, itemTitles, type OrderSummary } from "@/components/account/orders";
+import { isGuideImage } from "@/components/matchbox/labels";
+import { Button } from "@/components/ui/button";
+import { formatDate, formatNumber, formatPrice } from "@/lib/utils";
 
-const accountLinks = [
-  {
-    title: "Subscribe & Save",
-    description: "Manage your recurring deliveries and save up to 20%",
-    href: "/account/subscriptions",
-    icon: RefreshCw,
-  },
-  {
-    title: "Environmental Impact",
-    description: "Track your positive impact on the planet",
-    href: "/account/impact",
-    icon: TrendingUp,
-  },
-  {
-    title: "Loyalty Rewards",
-    description: "View your points, tier status, and redeem rewards",
-    href: "/account/loyalty",
-    icon: Trophy,
-  },
-  {
-    title: "Order History",
-    description: "View and track your orders",
-    href: "/account/orders",
-    icon: Package,
-  },
-  {
-    title: "Account Settings",
-    description: "Update your profile and security settings",
-    href: "/account/settings",
-    icon: Settings,
-  },
-  {
-    title: "Wishlists",
-    description: "Manage your wishlists and saved products",
-    href: "/account/saved",
-    icon: Heart,
-  },
-];
+interface AccountData {
+  orders: OrderSummary[];
+  orderTotal: number;
+  /** The newest order with a guide in it, and its files. */
+  latest: OrderSummary | null;
+  downloads: DownloadItem[];
+}
+
+async function getJson(url: string) {
+  const response = await fetch(url);
+  if (!response.ok) throw new Error(`${url} answered ${response.status}`);
+  return response.json();
+}
+
+async function loadOrders(): Promise<AccountData> {
+  const list = await getJson("/api/orders?limit=5");
+  const orders: OrderSummary[] = list.data ?? [];
+  const latest = orders.find((order) => hasGuide(order) && hasLiveDownloads(order.status)) ?? null;
+  const detail = latest ? await getJson(`/api/orders/${latest.id}`) : null;
+  return {
+    orders,
+    orderTotal: list.meta?.pagination?.total ?? orders.length,
+    latest,
+    downloads: detail?.data?.downloads ?? [],
+  };
+}
 
 export default function AccountPage() {
   const { data: session, status } = useSession();
-  const isLoaded = status !== "loading";
   const isSignedIn = !!session;
+  const [data, setData] = useState<AccountData | null>(null);
+  const [failed, setFailed] = useState(false);
+  const [points, setPoints] = useState<{ available: number; worth: number } | null>(null);
 
-  if (!isLoaded) {
-    return (
-      <div className="container flex items-center justify-center py-10">
-        <span role="status"><span className="inline-flex shrink-0 animate-spin"><Loader2 className="size-8" /></span><span className="sr-only">Loading…</span></span>
-      </div>
+  useEffect(() => {
+    if (!isSignedIn) return;
+    loadOrders().then(setData, () => setFailed(true));
+    getJson("/api/loyalty/balance").then(
+      ({ data }) => setPoints({ available: data.availablePoints, worth: data.maxDiscount }),
+      () => undefined // The row falls back to its description.
     );
-  }
+  }, [isSignedIn]);
 
-  if (!isSignedIn) {
-    return (
-      <div className="container py-10">
-        <Card>
-          <CardHeader>
-            <CardTitle as="h1">Sign In Required</CardTitle>
-            <CardDescription>
-              Please sign in to access your account.
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <Link
-              href="/auth/signin"
-              className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90"
-            >
-              Sign In
-            </Link>
-          </CardContent>
-        </Card>
-      </div>
-    );
-  }
+  if (status === "loading") return <AccountSpinner />;
+  if (!isSignedIn) return <SignInNeeded to="see your account" callbackUrl="/account" />;
+
+  const heading = <h1 className="wrap-anywhere">Welcome, {session.user?.name || "friend"}</h1>;
+  const latest = data?.latest ?? null;
+  const guide = latest?.items.find((item) => isGuideImage(item.product.image))?.title ?? "";
+  const others = data?.orders.filter((order) => order.id !== latest?.id) ?? [];
+
+  const rows = [
+    {
+      title: "Orders",
+      href: "/account/orders",
+      detail: data?.orderTotal
+        ? `${formatNumber(data.orderTotal)} so far, with receipts and downloads`
+        : "Receipts and downloads",
+    },
+    {
+      title: "Points",
+      href: "/account/loyalty",
+      detail: points
+        ? `${formatNumber(points.available)} points, worth ${formatPrice(points.worth)} off`
+        : "What you have and what it is worth",
+    },
+    { title: "Wishlists", href: "/account/saved", detail: "Things you saved for later" },
+    { title: "Subscriptions", href: "/account/subscriptions", detail: "Skip, pause or cancel a repeat order" },
+    { title: "Your impact", href: "/account/impact", detail: "What we can count, and what we cannot" },
+    { title: "Settings", href: "/account/settings", detail: session.user?.email || "Name, email and password" },
+  ];
 
   return (
-    <div className="container max-w-4xl py-10">
-      {/* Header with user info */}
-      <Card className="mb-8">
-        <CardHeader>
-          <div className="flex items-center gap-4">
-            <div className="relative flex size-16 items-center justify-center rounded-full bg-primary/10">
-              {session.user?.image ? (
-                <Image
-                  src={session.user.image}
-                  alt={session.user.name || "User"}
-                  width={64}
-                  height={64}
-                  className="size-16 rounded-full object-cover"
-                />
-              ) : (
-                <User className="size-8 text-primary" />
-              )}
-            </div>
-            <div className="min-w-0">
-              <CardTitle as="h1" className="wrap-break-word text-2xl">
-                Welcome, {session.user?.name || "User"}
-              </CardTitle>
-              <CardDescription className="break-all text-base">
-                {session.user?.email}
-              </CardDescription>
-            </div>
+    <div className="pb-20">
+      {latest ? (
+        <GuideBand guide={guide}>
+          {heading}
+          <h2 className="mt-6 text-card-title">Your newest order</h2>
+          <p className="mt-1! text-lg">
+            {itemTitles(latest)}, bought {formatDate(latest.createdAt, "long")}.
+          </p>
+          <div className="mt-5">
+            {data && data.downloads.length > 0 ? (
+              <>
+                <DownloadList downloads={data.downloads} />
+                <Link href={`/account/orders/${latest.id}`} className="link tap mt-4 font-semibold">
+                  See the order
+                </Link>
+              </>
+            ) : (
+              <Button asChild size="lg">
+                <Link href={`/account/orders/${latest.id}`}>Open the order</Link>
+              </Button>
+            )}
           </div>
-        </CardHeader>
-      </Card>
+        </GuideBand>
+      ) : (
+        <>
+          {heading}
+          {failed ? (
+            <p className="text-lg" role="alert">
+              Your orders did not load.{" "}
+              <Link href="/account/orders" className="link font-bold">
+                Try the orders page
+              </Link>
+              .
+            </p>
+          ) : !data ? (
+            <AccountSpinner label="Loading your orders…" />
+          ) : others.length === 0 ? (
+            <Notice
+              as="h2"
+              art="bag"
+              title="No guides yet"
+              className="mt-6"
+              action={
+                <Button asChild size="lg">
+                  <Link href="/products">See the guides</Link>
+                </Button>
+              }
+            >
+              When you buy one, its download will be right here.
+            </Notice>
+          ) : null}
+        </>
+      )}
 
-      {/* Account navigation */}
-      <div className="grid gap-4">
-        {accountLinks.map((link) => {
-          const Icon = link.icon;
-          return (
-            <Link key={link.href} href={link.href}>
-              <Card className="cursor-pointer transition-colors hover:bg-muted/50">
-                <CardContent className="flex items-center justify-between p-6">
-                  <div className="flex items-center gap-4">
-                    <div className="flex size-12 items-center justify-center rounded-lg bg-primary/10">
-                      <Icon className="size-6 text-primary" />
-                    </div>
-                    <div>
-                      <h2 className="text-base font-semibold">{link.title}</h2>
-                      <p className="text-sm text-muted-foreground">
-                        {link.description}
-                      </p>
-                    </div>
-                  </div>
-                  <ChevronRight className="size-5 text-muted-foreground" />
-                </CardContent>
-              </Card>
-            </Link>
-          );
-        })}
-      </div>
+      {others.length > 0 && (
+        <section aria-labelledby="others-heading" className="pt-12 lg:pt-16">
+          <h2 id="others-heading">{latest ? "Your other orders" : "Your orders"}</h2>
+          <ul className="mt-5 divide-y divide-border border-y-2 border-foreground">
+            {others.map((order) => (
+              <OrderRow key={order.id} order={order} />
+            ))}
+          </ul>
+        </section>
+      )}
+
+      <section aria-labelledby="rest-heading" className="pt-12 lg:pt-16">
+        <h2 id="rest-heading">The rest of your account</h2>
+        <ul className="mt-5 divide-y divide-border border-y-2 border-foreground">
+          {rows.map((row) => (
+            <li key={row.href}>
+              <Link href={row.href} className="group grid gap-x-10 py-4 sm:grid-cols-[14rem_1fr] sm:items-baseline">
+                <span className="text-xl font-bold underline-offset-4 group-hover:underline">{row.title}</span>
+                <span className="wrap-anywhere text-muted-foreground">{row.detail}</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+        <Link href="/auth/signout" className="link tap mt-6 font-semibold">
+          Sign out
+        </Link>
+      </section>
     </div>
   );
 }

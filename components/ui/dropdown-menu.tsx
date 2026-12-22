@@ -18,8 +18,7 @@ const DropdownMenuSub = DropdownMenuPrimitive.Sub
 
 const DropdownMenuRadioGroup = DropdownMenuPrimitive.RadioGroup
 
-// Menus are opaque popover paper inside a hairline: no shadow, no entrance
-// animation (DESIGN.md → Elevation → The Flat Paper Rule; → Motion).
+// Menus are opaque, with an ink edge and no shadow (DESIGN.md, Shape and depth).
 const DropdownMenuSubTrigger = React.forwardRef<
   React.ElementRef<typeof DropdownMenuPrimitive.SubTrigger>,
   React.ComponentPropsWithoutRef<typeof DropdownMenuPrimitive.SubTrigger> & {
@@ -48,7 +47,7 @@ const DropdownMenuSubContent = React.forwardRef<
   <DropdownMenuPrimitive.SubContent
     ref={ref}
     className={cn(
-      'z-50 min-w-32 overflow-hidden rounded-lg border border-border bg-popover p-1 text-popover-foreground',
+      'z-50 min-w-32 overflow-hidden rounded-lg border-2 border-foreground bg-popover p-1 text-popover-foreground',
       className
     )}
     {...props}
@@ -65,7 +64,7 @@ const DropdownMenuContent = React.forwardRef<
       ref={ref}
       sideOffset={sideOffset}
       className={cn(
-        'z-50 min-w-32 overflow-hidden rounded-lg border border-border bg-popover p-1 text-popover-foreground',
+        'z-50 min-w-32 overflow-hidden rounded-lg border-2 border-foreground bg-popover p-1 text-popover-foreground',
         className
       )}
       {...props}
@@ -146,7 +145,7 @@ const DropdownMenuLabel = React.forwardRef<
   <DropdownMenuPrimitive.Label
     ref={ref}
     className={cn(
-      'label-mono px-2 py-1.5',
+      'meta px-2 py-1.5',
       inset && 'pl-8',
       className
     )}
@@ -173,7 +172,7 @@ const DropdownMenuShortcut = ({
 }: React.HTMLAttributes<HTMLSpanElement>) => {
   return (
     <span
-      className={cn('ml-auto font-mono text-xs tracking-widest text-muted-foreground', className)}
+      className={cn('ml-auto font-mono text-xs text-muted-foreground', className)}
       {...props}
     />
   )

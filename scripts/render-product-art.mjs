@@ -1,11 +1,14 @@
 #!/usr/bin/env node
 /**
- * Renders the launch catalogue's artwork with the site's own fonts:
+ * Renders the launch catalogue's artwork:
  *
  *   public/print/*.png            print files sent to Printful (transparent)
  *   public/images/products/*.png  square product plates for the storefront
  *
  *   node scripts/render-product-art.mjs
+ *
+ * A guide's plate is its matchbox label, squared up for places that only take a
+ * picture (Stripe Checkout, social cards). The site itself draws the label.
  *
  * The product plates for printed goods are flat illustrations of the item,
  * not photographs. Replace them with Printful mockups once the store is
@@ -16,6 +19,8 @@ import { resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { chromium } from "@playwright/test";
 
+import { TONES, labelArtSvg } from "./lib/label-art.mjs";
+
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 // Fonts are inlined: Chromium will not load file:// fonts into setContent pages.
 const font = (p) =>
@@ -25,6 +30,7 @@ const FONT_CSS = `
 @font-face { font-family: Fraunces; src: url(${font("@fontsource-variable/fraunces/files/fraunces-latin-wght-italic.woff2")}) format("woff2"); font-weight: 100 900; font-style: italic; }
 @font-face { font-family: Instrument; src: url(${font("@fontsource-variable/instrument-sans/files/instrument-sans-latin-wght-normal.woff2")}) format("woff2"); font-weight: 400 700; }
 @font-face { font-family: Plex; src: url(${font("@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-500-normal.woff2")}) format("woff2"); }
+@font-face { font-family: Londrina; src: url(${font("@fontsource/londrina-solid/files/londrina-solid-latin-900-normal.woff2")}) format("woff2"); font-weight: 900; }
 * { margin: 0; box-sizing: border-box; }
 html, body { background: transparent; }
 `;
@@ -65,31 +71,17 @@ const teeDesign = (scale = 1) => `
 const plate = (inner, bg = C.tinted) => `
 <div style="width:1200px;height:1200px;background:${bg};position:relative;overflow:hidden;">${inner}</div>`;
 
-const guideCover = ({ title, subtitle, pages, accent }) => `
-<div style="position:absolute;left:250px;top:130px;width:700px;height:906px;background:${C.paper};border:2px solid ${C.hair};padding:64px 60px;display:flex;flex-direction:column;justify-content:space-between;">
-  <div style="font-family:Plex;font-size:20px;letter-spacing:.16em;color:${C.moss};">LINK FLAME &middot; FIELD NOTES</div>
-  <div>
-    <div style="font-family:Fraunces;font-weight:560;font-size:74px;line-height:1.02;letter-spacing:-.015em;color:${C.ink};">${title}</div>
-    <div style="font-family:Fraunces;font-style:italic;font-size:30px;line-height:1.3;color:${C.muted};margin-top:28px;">${subtitle}</div>
-  </div>
-  <div>
-    ${Array.from({ length: 4 }, () => `<div style="height:34px;border-bottom:2px solid ${C.hair};"></div>`).join("")}
-    <div style="border-top:2px solid ${C.ink};margin-top:34px;padding-top:12px;display:flex;justify-content:space-between;font-family:Plex;font-size:19px;color:${C.muted};">
-      <span>PDF &middot; ${pages} PAGES</span><span style="color:${accent};">MEASURED, NOT PROMISED.</span>
-    </div>
-  </div>
+const guideLabel = ({ title, art, tone }) => {
+  const { ground, one } = TONES[tone];
+  return `
+<div style="position:absolute;inset:0;background:${ground};color:${one === "#c82419" ? "#0f2229" : one};">
+  <div style="position:absolute;left:0;right:0;bottom:0;height:78px;background:hsl(14 32% 25%) radial-gradient(hsl(14 30% 40%) 3px, transparent 3.4px) 0 0 / 16px 16px;"></div>
+  <div style="position:absolute;inset:48px 48px 126px;border:14px solid ${one};border-radius:8px;"></div>
+  <div style="position:absolute;left:110px;right:110px;top:104px;font-family:Londrina;font-weight:900;font-size:138px;line-height:.92;">${title}</div>
+  <div style="position:absolute;right:104px;bottom:172px;">${labelArtSvg(art, tone, { width: 700 })}</div>
+  <div style="position:absolute;left:110px;bottom:190px;font-family:Londrina;font-weight:900;font-size:46px;line-height:1.1;">Link Flame<br>PDF guide</div>
 </div>`;
-
-const bundleCover = () => `
-${["The Waste Audit Workbook", "The One-Swap Kitchen", "The Plastic-Free Bathroom Field Guide"]
-  .map(
-    (title, i) => `<div style="position:absolute;left:${150 + i * 100}px;top:${100 + i * 210}px;width:700px;height:600px;background:${C.paper};border:2px solid ${C.hair};padding:36px 44px;">
-  <div style="font-family:Plex;font-size:17px;letter-spacing:.16em;color:${C.moss};">LINK FLAME &middot; FIELD NOTES</div>
-  <div style="font-family:Fraunces;font-weight:560;font-size:52px;line-height:1.04;color:${C.ink};margin-top:26px;">${title}</div>
-</div>`
-  )
-  .join("")}
-<div style="position:absolute;right:60px;top:56px;font-family:Plex;font-size:22px;letter-spacing:.14em;color:${C.ink};">3 PDFs</div>`;
+};
 
 const totePlate = () => `
 <svg width="1200" height="1200" viewBox="0 0 1200 1200" style="position:absolute;inset:0">
@@ -108,25 +100,22 @@ const teePlate = () => `
 <div style="position:absolute;left:465px;top:330px;width:270px;height:360px;">${teeDesign(270 / 1800)}</div>
 <div style="position:absolute;left:60px;bottom:56px;font-family:Plex;font-size:20px;letter-spacing:.12em;color:${C.muted};">ILLUSTRATION &middot; ORGANIC COTTON TEE, STONE</div>`;
 
+// Pass part of a file name to render only what matches it.
+const only = process.argv[2] ?? "";
 const JOBS = [
   { out: "public/print/tote-measured-not-promised.png", w: 2400, h: 2400, html: toteDesign(), transparent: true },
   { out: "public/print/tee-one-swap-at-a-time.png", w: 1800, h: 2400, html: teeDesign(), transparent: true },
   { out: "public/images/products/tote-measured-not-promised.png", w: 1200, h: 1200, html: plate(totePlate()) },
   { out: "public/images/products/tee-one-swap-at-a-time.png", w: 1200, h: 1200, html: plate(teePlate()) },
-  {
-    out: "public/images/products/guide-waste-audit-workbook.png", w: 1200, h: 1200,
-    html: plate(guideCover({ title: "The Waste Audit Workbook", subtitle: "Count one week of household trash, then choose your first swap.", pages: 23, accent: C.moss }), C.warm),
-  },
-  {
-    out: "public/images/products/guide-one-swap-kitchen.png", w: 1200, h: 1200,
-    html: plate(guideCover({ title: "The One-Swap Kitchen", subtitle: "Four weeks, four kitchen swaps, with honest notes on each.", pages: 25, accent: C.moss })),
-  },
-  {
-    out: "public/images/products/guide-plastic-free-bathroom.png", w: 1200, h: 1200,
-    html: plate(guideCover({ title: "The Plastic-Free Bathroom Field Guide", subtitle: "Swap bathroom items one at a time, only as they run out.", pages: 32, accent: C.moss }), C.warm),
-  },
-  { out: "public/images/products/guide-swap-starter-set.png", w: 1200, h: 1200, html: plate(bundleCover()) },
-];
+  ...[
+    ["guide-waste-audit-workbook", { title: "Waste Audit Workbook", art: "tally", tone: "yellow" }],
+    ["guide-one-swap-kitchen", { title: "One-Swap Kitchen", art: "kitchen", tone: "teal" }],
+    ["guide-plastic-free-bathroom", { title: "Plastic-Free Bathroom", art: "bathroom", tone: "white" }],
+    ["guide-swap-starter-set", { title: "Swap Starter Set", art: "set", tone: "red" }],
+  ].map(([name, label]) => ({
+    out: `public/images/products/${name}.png`, w: 1200, h: 1200, html: plate(guideLabel(label)),
+  })),
+].filter((job) => job.out.includes(only));
 
 const browser = await chromium.launch();
 try {

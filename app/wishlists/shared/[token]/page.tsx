@@ -24,7 +24,7 @@ export default async function SharedWishlistPage({ params }: SharedWishlistPageP
       {/* Header */}
       <div className="mb-8 text-center">
         <div className="mb-2 flex items-center justify-center gap-2">
-          <Heart className="size-6 fill-red-500 text-red-500" />
+          <Heart className="size-6 fill-destructive text-destructive" />
           <h1 className="min-w-0 wrap-break-word text-3xl font-bold">{wishlist.name}</h1>
         </div>
         <p className="text-muted-foreground">
@@ -35,9 +35,6 @@ export default async function SharedWishlistPage({ params }: SharedWishlistPageP
       {/* Items Grid */}
       {wishlist.items.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-12 text-center">
-          <div className="mb-4 flex size-16 items-center justify-center rounded-full bg-muted">
-            <Heart className="size-8 text-muted-foreground" />
-          </div>
           <h3 className="mb-2 text-lg font-semibold">This wishlist is empty</h3>
           <p className="text-muted-foreground">
             No items have been added to this wishlist yet
@@ -76,7 +73,7 @@ export default async function SharedWishlistPage({ params }: SharedWishlistPageP
                 <div className="mt-2 flex items-center gap-2">
                   {item.product.salePrice ? (
                     <>
-                      <span className="font-semibold text-red-600 dark:text-red-400">
+                      <span className="font-semibold text-destructive">
                         {formatPrice(Number(item.product.salePrice))}
                       </span>
                       <span className="text-sm text-muted-foreground line-through">

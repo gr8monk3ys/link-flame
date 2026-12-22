@@ -3,10 +3,8 @@
 import { useState, Suspense, useEffect, useCallback } from "react"
 import { useRouter, useSearchParams } from "next/navigation"
 import Link from "next/link"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { AuthPage, Field, FormError } from "@/components/account/AuthPage"
 import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
 
 function ResetPasswordForm() {
   const router = useRouter()
@@ -38,41 +36,21 @@ function ResetPasswordForm() {
 
   if (!token) {
     return (
-      <div className="container flex min-h-[calc(100vh-200px)] items-center justify-center">
-        <Card className="w-full max-w-md">
-          <CardHeader>
-            <CardTitle as="h1">Invalid Reset Link</CardTitle>
-            <CardDescription>
-              This password reset link is invalid or has expired.
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <Button className="w-full" asChild>
-              <Link href="/auth/forgot-password">Request a New Link</Link>
-            </Button>
-          </CardContent>
-        </Card>
-      </div>
+      <AuthPage art="burnt" title="This link doesn&rsquo;t work" intro="This password reset link is invalid or has expired.">
+        <Button size="lg" asChild>
+          <Link href="/auth/forgot-password">Request a new link</Link>
+        </Button>
+      </AuthPage>
     )
   }
 
   if (success) {
     return (
-      <div className="container flex min-h-[calc(100vh-200px)] items-center justify-center">
-        <Card className="w-full max-w-md">
-          <CardHeader>
-            <CardTitle as="h1">Password Reset</CardTitle>
-            <CardDescription>
-              Your password has been reset successfully.
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <Button className="w-full" asChild>
-              <Link href="/auth/signin">Sign In</Link>
-            </Button>
-          </CardContent>
-        </Card>
-      </div>
+      <AuthPage art="key" title="Password changed" intro="Sign in with the new one.">
+        <Button size="lg" asChild>
+          <Link href="/auth/signin">Sign in</Link>
+        </Button>
+      </AuthPage>
     )
   }
 
@@ -81,12 +59,12 @@ function ResetPasswordForm() {
     setError("")
 
     if (password !== confirmPassword) {
-      setError("Passwords do not match.")
+      setError("The two passwords don’t match. Type them again.")
       return
     }
 
     if (password.length < 8) {
-      setError("Password must be at least 8 characters.")
+      setError("Use at least 8 characters for the password.")
       return
     }
 
@@ -117,69 +95,48 @@ function ResetPasswordForm() {
   }
 
   return (
-    <div className="container flex min-h-[calc(100vh-200px)] items-center justify-center">
-      <Card className="w-full max-w-md">
-        <CardHeader>
-          <CardTitle as="h1">Reset Password</CardTitle>
-          <CardDescription>
-            Enter your new password below.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <form onSubmit={handleSubmit} className="space-y-4">
-            <div className="space-y-2">
-              <Label htmlFor="password">New Password</Label>
-              <Input name="password" autoComplete="new-password"
-                id="password"
-                type="password"
-                placeholder="At least 8 characters"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                required
-                minLength={8}
-                disabled={loading}
-              />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="confirmPassword">Confirm Password</Label>
-              <Input name="confirmPassword" autoComplete="new-password"
-                id="confirmPassword"
-                type="password"
-                placeholder="Confirm your new password"
-                value={confirmPassword}
-                onChange={(e) => setConfirmPassword(e.target.value)}
-                required
-                minLength={8}
-                disabled={loading}
-              />
-            </div>
-            {error && (
-              <div className="rounded bg-red-50 p-3 text-sm text-red-600 dark:bg-red-950/40 dark:text-red-400" role="alert">
-                {error}
-              </div>
-            )}
-            <Button type="submit" className="w-full" disabled={loading}>
-              {loading ? "Resetting…" : "Reset Password"}
-            </Button>
-          </form>
-          <div className="mt-4 text-center text-sm">
-            <Link href="/auth/signin" className="text-primary hover:underline">
-              Back to sign in
-            </Link>
-          </div>
-        </CardContent>
-      </Card>
-    </div>
+    <AuthPage art="key" title="Set a new password">
+      <form onSubmit={handleSubmit} className="space-y-5">
+        <Field
+          id="password"
+          name="password"
+          label="New password"
+          type="password"
+          autoComplete="new-password"
+          minLength={8}
+          hint="At least 8 characters."
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          required
+          disabled={loading}
+        />
+        <Field
+          id="confirmPassword"
+          name="confirmPassword"
+          label="New password again"
+          type="password"
+          autoComplete="new-password"
+          minLength={8}
+          value={confirmPassword}
+          onChange={(e) => setConfirmPassword(e.target.value)}
+          required
+          disabled={loading}
+        />
+        <FormError>{error}</FormError>
+        <Button type="submit" size="lg" className="w-full" disabled={loading}>
+          {loading ? "Saving…" : "Save new password"}
+        </Button>
+      </form>
+      <Link href="/auth/signin" className="link tap mt-5 font-semibold">
+        Back to sign in
+      </Link>
+    </AuthPage>
   )
 }
 
 export default function ResetPasswordPage() {
   return (
-    <Suspense fallback={
-      <div className="container flex min-h-[calc(100vh-200px)] items-center justify-center" role="status">
-        Loading…
-      </div>
-    }>
+    <Suspense fallback={<div className="py-20 text-center" role="status">Loading…</div>}>
       <ResetPasswordForm />
     </Suspense>
   )

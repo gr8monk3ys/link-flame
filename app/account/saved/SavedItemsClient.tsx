@@ -2,9 +2,7 @@
 
 import { useSession } from 'next-auth/react';
 import { useSearchParams, useRouter } from 'next/navigation';
-import Link from 'next/link';
-import { Loader2 } from 'lucide-react';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { AccountSpinner, SignInNeeded } from '@/components/account/AccountParts';
 import { WishlistManager } from '@/components/wishlists/WishlistManager';
 import { useWishlists } from '@/hooks/useWishlists';
 import { useCart } from '@/lib/providers/CartProvider';
@@ -34,36 +32,8 @@ export default function SavedItemsClient() {
   const isAuthLoaded = status !== 'loading';
   const isSignedIn = !!session;
 
-  if (!isAuthLoaded) {
-    return (
-      <div className="container flex items-center justify-center py-10">
-        <span role="status"><span className="inline-flex shrink-0 animate-spin"><Loader2 className="size-8" /></span><span className="sr-only">Loading…</span></span>
-      </div>
-    );
-  }
-
-  if (!isSignedIn) {
-    return (
-      <div className="container py-10">
-        <Card>
-          <CardHeader>
-            <CardTitle as="h1">Sign In Required</CardTitle>
-            <CardDescription>
-              Please sign in to view your wishlists.
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <Link
-              href="/auth/signin"
-              className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90"
-            >
-              Sign In
-            </Link>
-          </CardContent>
-        </Card>
-      </div>
-    );
-  }
+  if (!isAuthLoaded) return <AccountSpinner />;
+  if (!isSignedIn) return <SignInNeeded to="see your wishlists" callbackUrl="/account/saved" />;
 
   const handleSelectWishlist = (id: string | null) => {
     if (id) {
@@ -123,11 +93,11 @@ export default function SavedItemsClient() {
   const handleShareLink = (shareToken: string) => {
     const shareUrl = `${window.location.origin}/wishlists/shared/${shareToken}`;
     navigator.clipboard.writeText(shareUrl);
-    toast.success('Share link copied to clipboard');
+    toast.success('Share link copied');
   };
 
   return (
-    <div className="container max-w-6xl py-10">
+    <div className="pb-20">
       <WishlistManager
         wishlists={wishlists}
         selectedWishlistId={selectedWishlistId}

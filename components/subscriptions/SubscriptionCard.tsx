@@ -1,17 +1,17 @@
 'use client';
 
 import { useState, useMemo } from 'react';
-import Image from 'next/image';
 import Link from 'next/link';
 import { toast } from 'sonner';
-import { CalendarDays, Pause, Play, RefreshCw, X, ChevronRight, Truck } from 'lucide-react';
+import { ProductThumb } from '@/components/matchbox/ProductThumb';
+import { Button } from '@/components/ui/button';
 import {
   SubscriptionFrequency,
   SubscriptionStatus,
   FREQUENCY_LABELS,
   calculateSubscriptionTotal,
 } from '@/lib/subscriptions';
-import { cn, formatPrice } from '@/lib/utils';
+import { formatPrice } from '@/lib/utils';
 
 interface SubscriptionItem {
   id: string;
@@ -53,14 +53,6 @@ interface SubscriptionCardProps {
   onUpdate?: () => void;
 }
 
-const statusColors: Record<SubscriptionStatus, string> = {
-  PENDING: 'bg-blue-100 dark:bg-blue-900/30 text-blue-800 dark:text-blue-200',
-  ACTIVE: 'bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-200',
-  PAUSED: 'bg-yellow-100 dark:bg-yellow-900/30 text-yellow-800 dark:text-yellow-200',
-  PAYMENT_FAILED: 'bg-orange-100 dark:bg-orange-900/30 text-orange-800 dark:text-orange-200',
-  CANCELLED: 'bg-red-100 dark:bg-red-900/30 text-red-800 dark:text-red-200',
-};
-
 const statusLabels: Record<SubscriptionStatus, string> = {
   PENDING: 'Pending checkout',
   ACTIVE: 'Active',
@@ -71,7 +63,6 @@ const statusLabels: Record<SubscriptionStatus, string> = {
 
 export function SubscriptionCard({ subscription, onUpdate }: SubscriptionCardProps) {
   const [isLoading, setIsLoading] = useState(false);
-  const [isExpanded, setIsExpanded] = useState(false);
 
   const getCsrfToken = async () => {
     const response = await fetch('/api/csrf', { cache: 'no-store' });
@@ -148,7 +139,7 @@ export function SubscriptionCard({ subscription, onUpdate }: SubscriptionCardPro
   };
 
   const handleCancel = async () => {
-    if (!confirm('Are you sure you want to cancel this subscription? You can resubscribe anytime.')) {
+    if (!confirm('Cancel this subscription? You can subscribe again at any time.')) {
       return;
     }
 
@@ -205,255 +196,105 @@ export function SubscriptionCard({ subscription, onUpdate }: SubscriptionCardPro
     }
   };
 
+  const nextDelivery = nextDeliveryDate.toLocaleDateString('en-US', {
+    weekday: 'long',
+    month: 'long',
+    day: 'numeric',
+  });
+  const headingId = `subscription-${subscription.id}`;
+
   return (
-    <div className="overflow-hidden rounded-lg border border-border bg-card shadow-xs">
-      {/* Header */}
-      <div className="border-b border-border bg-muted px-4 py-3">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <span className="text-sm font-medium text-muted-foreground">
-              {subscription.visibleId}
-            </span>
-            <span
-              className={cn(
-                statusColors[subscription.status],
-                'inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium'
-              )}
-            >
-              {statusLabels[subscription.status]}
-            </span>
-          </div>
-          <button
-            type="button"
-            onClick={() => setIsExpanded((v) => !v)}
-            aria-expanded={isExpanded}
-            aria-label={isExpanded ? 'Hide subscription details' : 'Show subscription details'}
-            className="rounded-sm text-muted-foreground hover:text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
-          >
-            {/* Rotate a wrapper, not the SVG (react-best-practices 6.1). */}
-            <span
-              className={cn(
-                'inline-flex transition-transform',
-                isExpanded ? 'rotate-90' : ''
-              )}
-            >
-              <ChevronRight className="size-5" />
-            </span>
-          </button>
-        </div>
+    <li className="grid gap-x-16 gap-y-6 py-8 lg:grid-cols-[1.7fr_1fr]" aria-labelledby={headingId}>
+      <div>
+        <h2 id={headingId} className="text-card-title">
+          {FREQUENCY_LABELS[subscription.frequency]}
+        </h2>
+        <p className="mt-1! text-lg">
+          <strong>{statusLabels[subscription.status]}.</strong>{' '}
+          {isActive && `Next delivery ${nextDelivery}.`}
+          {isPaused && 'Resume it to continue deliveries.'}
+          {isPending && 'Complete checkout to activate this subscription.'}
+          {isPaymentFailed && 'Update your billing details to resume deliveries.'}
+        </p>
+        <ul className="mt-4 divide-y divide-border">
+          {subscription.items.map((item) => (
+            <li key={item.id} className="flex items-center gap-4 py-3">
+              <ProductThumb
+                title={item.product.title}
+                image={item.variant?.image || item.product.image}
+                className="w-16"
+              />
+              <div className="min-w-0 flex-1">
+                <Link href={`/products/${item.product.id}`} className="quiet-link tap font-bold">
+                  {item.product.title}
+                </Link>
+                {item.variant && (
+                  <p className="mt-0! text-muted-foreground">
+                    {[item.variant.size, item.variant.color, item.variant.material].filter(Boolean).join(', ')}
+                  </p>
+                )}
+              </div>
+              <p className="mt-0! text-right tabular-nums">
+                {item.quantity} at {formatPrice(item.priceAtSubscription * (1 - item.discountPercent / 100))}
+                <s className="block text-muted-foreground">{formatPrice(item.priceAtSubscription)}</s>
+              </p>
+            </li>
+          ))}
+        </ul>
       </div>
 
-      {/* Main content */}
-      <div className="p-4">
-        {/* Items preview */}
-        <div className="flex items-start gap-4">
-          <div className="flex -space-x-2">
-            {subscription.items.slice(0, 3).map((item) => (
-              <div
-                key={item.id}
-                className="relative size-12 overflow-hidden rounded-full border-2 border-white bg-muted"
-              >
-                <Image
-                  src={item.variant?.image || item.product.image}
-                  alt={item.product.title}
-                  fill
-                  className="object-cover"
-                  sizes="48px"
-                />
-              </div>
-            ))}
-            {subscription.items.length > 3 && (
-              <div className="flex size-12 items-center justify-center rounded-full border-2 border-white bg-muted text-xs font-medium text-muted-foreground">
-                +{subscription.items.length - 3}
-              </div>
+      <div>
+        <dl className="tabular-nums">
+          <div className="flex justify-between gap-4 py-1">
+            <dt>Subtotal</dt>
+            <dd>{formatPrice(totals.subtotal)}</dd>
+          </div>
+          <div className="flex justify-between gap-4 py-1">
+            <dt>Subscriber discount</dt>
+            <dd>-{formatPrice(totals.totalDiscount)}</dd>
+          </div>
+          <div className="mt-2 flex justify-between gap-4 border-t-2 border-foreground pt-3 text-lg font-bold">
+            <dt>Each delivery</dt>
+            <dd>{formatPrice(totals.total)}</dd>
+          </div>
+        </dl>
+        {!isCancelled && (
+          <div className="mt-5 flex flex-wrap gap-3">
+            {isPaused && (
+              <Button onClick={handlePauseResume} disabled={isLoading}>
+                Resume
+              </Button>
             )}
-          </div>
-          <div className="flex-1">
-            <p className="text-sm font-medium text-foreground">
-              {subscription.items.length} item{subscription.items.length > 1 ? 's' : ''}
-            </p>
-            <p className="text-xs text-muted-foreground">
-              {FREQUENCY_LABELS[subscription.frequency]}
-            </p>
-          </div>
-          <div className="text-right">
-            <p className="text-sm font-semibold text-foreground">
-              {formatPrice(totals.total)}
-            </p>
-            <p className="text-xs text-green-700 dark:text-green-400">
-              Save {formatPrice(totals.totalDiscount)}
-            </p>
-          </div>
-        </div>
-
-        {/* Next delivery info */}
-        {isActive && (
-          <div className="mt-4 flex items-center rounded-lg bg-green-50 px-3 py-2 dark:bg-green-950/40">
-            <Truck className="mr-2 size-5 text-green-700 dark:text-green-400" />
-            <span className="text-sm text-green-800 dark:text-green-200">
-              Next delivery: {nextDeliveryDate.toLocaleDateString('en-US', {
-                weekday: 'short',
-                month: 'short',
-                day: 'numeric',
-              })}
-            </span>
-          </div>
-        )}
-
-        {isPaused && (
-          <div className="mt-4 flex items-center rounded-lg bg-yellow-50 px-3 py-2 dark:bg-yellow-950/40">
-            <Pause className="mr-2 size-5 text-yellow-600 dark:text-yellow-400" />
-            <span className="text-sm text-yellow-800 dark:text-yellow-200">
-              Subscription is paused. Resume to continue deliveries.
-            </span>
-          </div>
-        )}
-
-        {isPending && (
-          <div className="mt-4 flex items-center rounded-lg bg-blue-50 px-3 py-2 dark:bg-blue-950/40">
-            <CalendarDays className="mr-2 size-5 text-blue-600 dark:text-blue-400" />
-            <span className="text-sm text-blue-800 dark:text-blue-200">
-              Complete checkout to activate this subscription.
-            </span>
-          </div>
-        )}
-
-        {isPaymentFailed && (
-          <div className="mt-4 flex items-center rounded-lg bg-orange-50 px-3 py-2 dark:bg-orange-950/40">
-            <RefreshCw className="mr-2 size-5 text-orange-600 dark:text-orange-400" />
-            <span className="text-sm text-orange-800 dark:text-orange-200">
-              Payment failed. Update billing details to resume deliveries.
-            </span>
-          </div>
-        )}
-
-        {/* Expanded content */}
-        {isExpanded && (
-          <div className="mt-4 border-t border-border pt-4 tabular-nums">
-            {/* Items list */}
-            <h4 className="mb-2 text-sm font-medium text-foreground">Items</h4>
-            <ul className="divide-y divide-border">
-              {subscription.items.map((item) => {
-                const discountedPrice = item.priceAtSubscription * (1 - item.discountPercent / 100);
-                return (
-                  <li key={item.id} className="flex items-center gap-3 py-2">
-                    <div className="relative size-10 shrink-0 overflow-hidden rounded bg-muted">
-                      <Image
-                        src={item.variant?.image || item.product.image}
-                        alt={item.product.title}
-                        fill
-                        className="object-cover"
-                        sizes="40px"
-                      />
-                    </div>
-                    <div className="min-w-0 flex-1">
-                      <Link
-                        href={`/products/${item.product.id}`}
-                        className="text-sm font-medium text-foreground hover:text-green-700"
-                      >
-                        {item.product.title}
-                      </Link>
-                      {item.variant && (
-                        <p className="text-xs text-muted-foreground">
-                          {[item.variant.size, item.variant.color, item.variant.material]
-                            .filter(Boolean)
-                            .join(' / ')}
-                        </p>
-                      )}
-                    </div>
-                    <div className="text-right">
-                      <p className="text-sm text-foreground">
-                        {item.quantity} x {formatPrice(discountedPrice)}
-                      </p>
-                      <p className="text-xs text-muted-foreground line-through">
-                        {formatPrice(item.priceAtSubscription)}
-                      </p>
-                    </div>
-                  </li>
-                );
-              })}
-            </ul>
-
-            {/* Summary */}
-            <div className="mt-4 border-t border-border pt-4 tabular-nums">
-              <div className="flex justify-between text-sm">
-                <span className="text-muted-foreground">Subtotal</span>
-                <span className="text-foreground">{formatPrice(totals.subtotal)}</span>
-              </div>
-              <div className="flex justify-between text-sm">
-                <span className="text-green-700 dark:text-green-400">Subscribe & Save discount</span>
-                <span className="text-green-700 dark:text-green-400">-{formatPrice(totals.totalDiscount)}</span>
-              </div>
-              <div className="mt-2 flex justify-between border-t border-border pt-2 text-sm font-semibold">
-                <span className="text-foreground">Total per delivery</span>
-                <span className="text-foreground">{formatPrice(totals.total)}</span>
-              </div>
-            </div>
-          </div>
-        )}
-      </div>
-
-      {/* Actions */}
-      {!isCancelled && (
-        <div className="border-t border-border bg-muted px-4 py-3">
-          <div className="flex flex-wrap gap-2">
+            {isPaymentFailed && (
+              <Button onClick={handleManageBilling} disabled={isLoading}>
+                Update billing
+              </Button>
+            )}
             {isActive && (
               <>
-                <button
-                  type="button"
-                  onClick={handleSkipDelivery}
-                  disabled={isLoading}
-                  className="inline-flex items-center rounded-md border border-border bg-card px-3 py-1.5 text-xs font-medium text-foreground hover:bg-muted disabled:cursor-not-allowed disabled:opacity-50"
-                >
-                  <RefreshCw className="mr-1.5 size-4" />
+                <Button variant="outline" onClick={handleSkipDelivery} disabled={isLoading}>
                   Skip next delivery
-                </button>
-                <button
-                  type="button"
-                  onClick={handlePauseResume}
-                  disabled={isLoading}
-                  className="inline-flex items-center rounded-md border border-border bg-card px-3 py-1.5 text-xs font-medium text-foreground hover:bg-muted disabled:cursor-not-allowed disabled:opacity-50"
-                >
-                  <Pause className="mr-1.5 size-4" />
+                </Button>
+                <Button variant="outline" onClick={handlePauseResume} disabled={isLoading}>
                   Pause
-                </button>
+                </Button>
               </>
             )}
-            {isPaused && (
-              <button
-                type="button"
-                onClick={handlePauseResume}
-                disabled={isLoading}
-                className="inline-flex items-center rounded-md border border-green-600 bg-green-700 px-3 py-1.5 text-xs font-medium text-white hover:bg-green-800 disabled:cursor-not-allowed disabled:opacity-50"
-              >
-                <Play className="mr-1.5 size-4" />
-                Resume
-              </button>
-            )}
-            {(isActive || isPaused || isPaymentFailed) && (
-              <button
-                type="button"
-                onClick={handleManageBilling}
-                disabled={isLoading}
-                className="inline-flex items-center rounded-md border border-blue-300 bg-card px-3 py-1.5 text-xs font-medium text-blue-700 hover:bg-blue-50 disabled:cursor-not-allowed disabled:opacity-50 dark:border-blue-800 dark:text-blue-300"
-              >
-                <CalendarDays className="mr-1.5 size-4" />
+            {(isActive || isPaused) && (
+              <Button variant="outline" onClick={handleManageBilling} disabled={isLoading}>
                 Update billing
-              </button>
+              </Button>
             )}
-            <button
-              type="button"
-              onClick={handleCancel}
-              disabled={isLoading}
-              className="inline-flex items-center rounded-md border border-red-300 bg-card px-3 py-1.5 text-xs font-medium text-red-700 hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50 dark:border-red-800 dark:text-red-300"
-            >
-              <X className="mr-1.5 size-4" />
+            <Button variant="destructive" onClick={handleCancel} disabled={isLoading}>
               Cancel
-            </button>
+            </Button>
           </div>
-        </div>
-      )}
-    </div>
+        )}
+        <p className="mt-4! text-muted-foreground">
+          Subscription <span translate="no">{subscription.visibleId}</span>
+        </p>
+      </div>
+    </li>
   );
 }
 

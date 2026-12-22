@@ -3,13 +3,13 @@ import { QuizPageClient } from './quiz-page-client';
 
 export const metadata: Metadata = {
   alternates: { canonical: '/quiz' },
-  title: 'Product Quiz | Find Your Perfect Eco-Friendly Products',
+  title: 'Quiz: what should you swap first?',
   description:
-    'Take our quick quiz to discover sustainable products tailored to your lifestyle and preferences. Get personalized recommendations in less than 2 minutes.',
+    'Five questions about your home, then the Link Flame guides that fit your answers. About two minutes, no account needed.',
   openGraph: {
-    title: 'Product Quiz',
+    title: 'What should you swap first?',
     description:
-      'Discover eco-friendly products tailored to your lifestyle. Take our 2-minute quiz for personalized recommendations.',
+      'Five questions about your home, then the Link Flame guides that fit your answers.',
     type: 'website',
   },
 };

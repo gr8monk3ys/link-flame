@@ -23,25 +23,33 @@ function walk(dir: string): string[] {
 describe("self-hosted fonts", () => {
   it("references woff2 files that exist on disk", () => {
     const srcs = [...FONTS_TS.matchAll(/(?:src|path):\s*"([^"]+\.woff2)"/g)].map((m) => m[1])
-    expect(srcs.length).toBeGreaterThanOrEqual(5)
+    expect(srcs).toHaveLength(2)
     for (const src of srcs) {
       expect({ src, exists: existsSync(join(ROOT, "lib", src)) }).toEqual({ src, exists: true })
     }
   })
 
-  it("exposes the three voices as CSS variables", () => {
-    for (const v of ["--font-display", "--font-body", "--font-mono"]) {
+  it("exposes the two voices as CSS variables", () => {
+    for (const v of ["--font-display", "--font-body"]) {
       expect(FONTS_TS).toContain(`variable: "${v}"`)
     }
   })
 
-  it("preloads the body only, and keeps the mono label from swapping", () => {
-    expect(FONTS_TS.match(/preload: false/g)).toHaveLength(2)
-    expect(FONTS_TS).toContain('display: "optional"')
+  it("preloads both, because the first heading and the first line use them", () => {
+    expect(FONTS_TS.match(/preload: true/g)).toHaveLength(2)
+    expect(FONTS_TS.match(/display: "swap"/g)).toHaveLength(2)
   })
 
-  it("applies all three variables on <html>", () => {
-    for (const v of ["fontDisplay.variable", "fontBody.variable", "fontMono.variable"]) {
+  it("names a stand-in the stylesheet declares, sized like the real font", () => {
+    const css = readFileSync(join(ROOT, "styles/globals.css"), "utf8")
+    for (const name of ["Display Stand-in", "Body Stand-in"]) {
+      expect(FONTS_TS).toContain(`"${name}"`)
+      expect(css).toMatch(new RegExp(`font-family: "${name}";[^}]*size-adjust:`))
+    }
+  })
+
+  it("applies both variables on <html>", () => {
+    for (const v of ["fontDisplay.variable", "fontBody.variable"]) {
       expect(LAYOUT).toContain(v)
     }
   })
@@ -54,7 +62,7 @@ describe("self-hosted fonts", () => {
     expect(offenders).toEqual([])
   })
 
-  it("no longer declares Inter or Lora", () => {
-    expect(FONTS_TS).not.toMatch(/\bInter\b|\bLora\b/)
+  it("declares no font from an earlier design", () => {
+    expect(FONTS_TS).not.toMatch(/(?:Inter|Lora|Fraunces|Instrument|Plex)/i)
   })
 })
