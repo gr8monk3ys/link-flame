@@ -20,10 +20,6 @@ interface Order {
   giftRecipientName: string | null;
   giftMessage: string | null;
   hidePrice: boolean;
-  user: {
-    name: string;
-    email: string;
-  } | null;
 }
 
 const CARRIER_OPTIONS = [
@@ -153,7 +149,7 @@ export default function AdminOrdersPage() {
     if (!order) return;
 
     const confirmed = window.confirm(
-      `Are you sure you want to refund order #${orderId}?\n\nAmount: ${formatPrice(order.amount)}\nCustomer: ${order.customerName || order.user?.name || 'Unknown'}\n\nThis action cannot be undone.`
+      `Are you sure you want to refund order #${orderId}?\n\nAmount: ${formatPrice(order.amount)}\nCustomer: ${order.customerName || 'Unknown'}\n\nThis action cannot be undone.`
     );
 
     if (!confirmed) return;
@@ -344,10 +340,10 @@ export default function AdminOrdersPage() {
                   </td>
                   <td className="whitespace-nowrap px-2 py-3 first:pl-0">
                     <div className="font-bold">
-                      {order.user?.name || order.customerName}
+                      {order.customerName}
                     </div>
                     <div className="text-muted-foreground">
-                      {order.user?.email || order.customerEmail}
+                      {order.customerEmail}
                     </div>
                   </td>
                   <td className="whitespace-nowrap px-2 py-3 first:pl-0 text-foreground">

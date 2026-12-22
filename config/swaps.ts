@@ -13,8 +13,7 @@
  * - "Could not confirm" means we looked and could not verify it. It does not
  *   mean the claim is false, so never write "not certified".
  * - When a page is read again, update `checkedOn` and the price together.
- * - `affiliateUrl` is set only after a program has accepted the shop. Setting
- *   it marks the link as paid on the page (see `lib/swaps.ts`).
+ * - Paid links do not go here. They go in `config/affiliate-links.ts`.
  */
 
 export const SWAP_CATEGORIES = [
@@ -56,8 +55,6 @@ export interface Swap {
   checkedOn: string
   /** The brand's own product page. */
   url: string
-  /** Paid link. Set only once a program has accepted the shop. */
-  affiliateUrl?: string
   materials: string
   brandClaims: readonly string[]
   confirmed: readonly (SwapFinding & { sourceUrl: string })[]
@@ -304,10 +301,10 @@ export const SWAPS: readonly Swap[] = [
     product: "Sandwich 2-Pack",
     category: "Food packaging",
     replaces: "Single-use plastic sandwich and snack bags",
-    price: "$20.24",
+    price: "$16.19",
     priceNote:
-      "Shown as a sale price against a regular price of $26.99. A sold-out notice was also on the page, so stock was unclear.",
-    checkedOn: CHECKED_ON,
+      "Shown as a sale price against a regular price of $26.99. A low-stock notice was also on the page, so stock was unclear.",
+    checkedOn: "2026-12-22",
     url: STASHER,
     materials:
       "Food-grade platinum silicone. The brand says it is free of lead, latex, BPA, BPS and phthalates.",

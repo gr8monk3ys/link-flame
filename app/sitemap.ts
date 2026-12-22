@@ -2,6 +2,8 @@ import { MetadataRoute } from 'next'
 import { prisma } from '@/lib/prisma'
 import { logger } from '@/lib/logger'
 import { getBaseUrl } from '@/lib/url'
+import { GUIDES } from '@/config/guides'
+import { PICKS_READ_ON } from '@/config/picks'
 import { SWAPS } from '@/config/swaps'
 import { forSaleWhere } from "@/lib/fulfillment";
 import { shopifyRedirect, shopifyStoreUrl } from "@/lib/shopify";
@@ -37,6 +39,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: 'monthly',
       priority: 0.9,
     },
+    ...GUIDES.map(({ slug }) => ({
+      url: `${baseUrl}/guides/${slug}`,
+      lastModified: new Date(PICKS_READ_ON),
+      changeFrequency: 'monthly' as const,
+      priority: 0.8,
+    })),
     {
       url: `${baseUrl}/about-us`,
       lastModified: new Date(),
