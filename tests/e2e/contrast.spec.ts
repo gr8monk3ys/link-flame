@@ -16,6 +16,7 @@ import { test, expect, type Page } from '@playwright/test'
 const PAGES = [
   '/',
   '/products',
+  '/guides',
   '/blogs',
   '/brands',
   '/cart',
