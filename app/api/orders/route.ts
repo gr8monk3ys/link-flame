@@ -38,7 +38,8 @@ const SHIPPING_STATUS_LABELS: Record<string, string> = {
  *
  * Returns paginated list of orders for the authenticated user.
  * If the user has ADMIN role and passes ?admin=true, returns all orders
- * (not filtered by userId) with user relation included.
+ * (not filtered by userId). Order has no user relation (guest orders carry a
+ * session id), so admins see customerName / customerEmail.
  *
  * Query params:
  * - page: Page number (default: 1)
@@ -105,15 +106,6 @@ export async function GET(req: Request) {
               },
             },
           },
-          // Include user relation for admin view
-          ...(isAdmin ? {
-            user: {
-              select: {
-                name: true,
-                email: true,
-              },
-            },
-          } : {}),
         },
         orderBy: {
           createdAt: "desc",

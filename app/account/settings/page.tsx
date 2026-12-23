@@ -2,14 +2,10 @@
 
 import { useEffect, useState, useCallback } from "react";
 import { useSession, signOut } from "next-auth/react";
-import Link from "next/link";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { AccountSpinner, BackLink, SignInNeeded } from "@/components/account/AccountParts";
+import { Field } from "@/components/account/AuthPage";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { toast } from "sonner";
-import { User, Lock, AlertTriangle, Loader2, Check, ArrowLeft } from "lucide-react";
 import { formatDate } from "@/lib/utils";
 
 interface UserProfile {
@@ -235,281 +231,141 @@ export default function AccountSettingsPage() {
     }
   };
 
-  if (!isLoaded) {
-    return (
-      <div className="container flex items-center justify-center py-10">
-        <span role="status"><span className="inline-flex shrink-0 animate-spin"><Loader2 className="size-8" /></span><span className="sr-only">Loading…</span></span>
-      </div>
-    );
-  }
-
-  if (!isSignedIn) {
-    return (
-      <div className="container py-10">
-        <Card>
-          <CardHeader>
-            <CardTitle as="h1">Sign In Required</CardTitle>
-            <CardDescription>
-              Please sign in to access your account settings.
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <Link
-              href="/auth/signin"
-              className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90"
-            >
-              Sign In
-            </Link>
-          </CardContent>
-        </Card>
-      </div>
-    );
-  }
+  if (!isLoaded) return <AccountSpinner />;
+  if (!isSignedIn) return <SignInNeeded to="change your settings" callbackUrl="/account/settings" />;
 
   return (
-    <div className="container max-w-4xl py-10">
-      <div className="mb-6">
-        <Link href="/account/orders" className="inline-flex items-center gap-1 text-sm text-primary hover:underline">
-          <ArrowLeft className="size-4" />
-          Back to Orders
-        </Link>
-      </div>
+    <div className="pb-20">
+      <BackLink />
+      <h1>Settings</h1>
 
-      <div className="mb-8">
-        <h1 className="text-3xl font-bold">Account Settings</h1>
-        <p className="mt-2 text-muted-foreground">
-          Manage your profile, security, and account preferences
-        </p>
-      </div>
+      <SettingsSection id="profile" title="Name and email">
+        {loadingProfile ? (
+          <AccountSpinner />
+        ) : (
+          <form onSubmit={handleUpdateProfile} className="space-y-5">
+            <Field
+              id="name"
+              name="profileName"
+              label="Name"
+              type="text"
+              autoComplete="name"
+              value={profileName}
+              onChange={(e) => setProfileName(e.target.value)}
+            />
+            <Field
+              id="email"
+              name="profileEmail"
+              label="Email"
+              type="email"
+              autoComplete="email"
+              spellCheck={false}
+              hint="If you change your email, you will need to sign in again."
+              value={profileEmail}
+              onChange={(e) => setProfileEmail(e.target.value)}
+            />
+            <Button type="submit" disabled={savingProfile}>
+              {savingProfile ? "Saving…" : "Save changes"}
+            </Button>
+            {profile && (
+              <p className="text-muted-foreground">
+                Account opened {formatDate(profile.createdAt, "long")}
+                {profile.role === "ADMIN" ? ". This is an admin account." : "."}
+              </p>
+            )}
+          </form>
+        )}
+      </SettingsSection>
 
-      <Tabs defaultValue="profile" className="space-y-6">
-        <TabsList className="grid w-full grid-cols-3">
-          <TabsTrigger value="profile" className="flex items-center gap-2">
-            <User className="size-4" />
-            Profile
-          </TabsTrigger>
-          <TabsTrigger value="security" className="flex items-center gap-2">
-            <Lock className="size-4" />
-            Security
-          </TabsTrigger>
-          <TabsTrigger value="danger" className="flex items-center gap-2">
-            <AlertTriangle className="size-4" />
-            Danger Zone
-          </TabsTrigger>
-        </TabsList>
+      <SettingsSection id="security" title="Password">
+        <form onSubmit={handleChangePassword} className="space-y-5">
+          <Field
+            id="currentPassword"
+            name="currentPassword"
+            label="Current password"
+            type="password"
+            autoComplete="current-password"
+            value={currentPassword}
+            onChange={(e) => setCurrentPassword(e.target.value)}
+          />
+          <Field
+            id="newPassword"
+            name="newPassword"
+            label="New password"
+            type="password"
+            autoComplete="new-password"
+            hint="At least 8 characters."
+            value={newPassword}
+            onChange={(e) => setNewPassword(e.target.value)}
+          />
+          <Field
+            id="confirmPassword"
+            name="confirmPassword"
+            label="New password again"
+            type="password"
+            autoComplete="new-password"
+            value={confirmPassword}
+            onChange={(e) => setConfirmPassword(e.target.value)}
+          />
+          <Button type="submit" variant="outline" disabled={changingPassword}>
+            {changingPassword ? "Changing password…" : "Change password"}
+          </Button>
+        </form>
+      </SettingsSection>
 
-        {/* Profile Tab */}
-        <TabsContent value="profile">
-          <Card>
-            <CardHeader>
-              <CardTitle as="h2">Profile Information</CardTitle>
-              <CardDescription>
-                Update your personal details and account information
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              {loadingProfile ? (
-                <div className="flex items-center justify-center py-8">
-                  <span role="status"><span className="inline-flex shrink-0 animate-spin"><Loader2 className="size-6" /></span><span className="sr-only">Loading…</span></span>
-                </div>
-              ) : (
-                <form onSubmit={handleUpdateProfile} className="space-y-6">
-                  <div className="space-y-4">
-                    <div className="space-y-2">
-                      <Label htmlFor="name">Name</Label>
-                      <Input name="profileName" autoComplete="name"
-                        id="name"
-                        value={profileName}
-                        onChange={(e) => setProfileName(e.target.value)}
-                        placeholder="Your name"
-                      />
-                    </div>
-
-                    <div className="space-y-2">
-                      <Label htmlFor="email">Email</Label>
-                      <Input name="profileEmail" autoComplete="email" spellCheck={false}
-                        id="email"
-                        type="email"
-                        value={profileEmail}
-                        onChange={(e) => setProfileEmail(e.target.value)}
-                        placeholder="your@email.com"
-                      />
-                      <p className="text-xs text-muted-foreground">
-                        Changing your email will require you to sign in again
-                      </p>
-                    </div>
-
-                    {profile && (
-                      <div className="border-t pt-4">
-                        <div className="grid grid-cols-2 gap-4 text-sm">
-                          <div>
-                            <span className="text-muted-foreground">Account created:</span>
-                            <p className="font-medium">
-                              {formatDate(profile.createdAt, "long")}
-                            </p>
-                          </div>
-                          <div>
-                            <span className="text-muted-foreground">Account type:</span>
-                            <p className="font-medium capitalize">{profile.role.toLowerCase()}</p>
-                          </div>
-                        </div>
-                      </div>
-                    )}
-                  </div>
-
-                  <Button type="submit" disabled={savingProfile}>
-                    {savingProfile ? (
-                      <>
-                        <span className="mr-2 inline-flex shrink-0 animate-spin"><Loader2 className="size-4" /></span>
-                        Saving…
-                      </>
-                    ) : (
-                      <>
-                        <Check className="mr-2 size-4" />
-                        Save Changes
-                      </>
-                    )}
-                  </Button>
-                </form>
-              )}
-            </CardContent>
-          </Card>
-        </TabsContent>
-
-        {/* Security Tab */}
-        <TabsContent value="security">
-          <Card>
-            <CardHeader>
-              <CardTitle as="h2">Change Password</CardTitle>
-              <CardDescription>
-                Update your password to keep your account secure
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <form onSubmit={handleChangePassword} className="space-y-6">
-                <div className="space-y-4">
-                  <div className="space-y-2">
-                    <Label htmlFor="currentPassword">Current Password</Label>
-                    <Input name="currentPassword" autoComplete="current-password"
-                      id="currentPassword"
-                      type="password"
-                      value={currentPassword}
-                      onChange={(e) => setCurrentPassword(e.target.value)}
-                      placeholder="Enter your current password"
-                    />
-                  </div>
-
-                  <div className="space-y-2">
-                    <Label htmlFor="newPassword">New Password</Label>
-                    <Input name="newPassword" autoComplete="new-password"
-                      id="newPassword"
-                      type="password"
-                      value={newPassword}
-                      onChange={(e) => setNewPassword(e.target.value)}
-                      placeholder="Enter your new password"
-                    />
-                    <p className="text-xs text-muted-foreground">
-                      Must be at least 8 characters long
-                    </p>
-                  </div>
-
-                  <div className="space-y-2">
-                    <Label htmlFor="confirmPassword">Confirm New Password</Label>
-                    <Input name="confirmPassword" autoComplete="new-password"
-                      id="confirmPassword"
-                      type="password"
-                      value={confirmPassword}
-                      onChange={(e) => setConfirmPassword(e.target.value)}
-                      placeholder="Confirm your new password"
-                    />
-                  </div>
-                </div>
-
-                <Button type="submit" disabled={changingPassword}>
-                  {changingPassword ? (
-                    <>
-                      <span className="mr-2 inline-flex shrink-0 animate-spin"><Loader2 className="size-4" /></span>
-                      Changing Password…
-                    </>
-                  ) : (
-                    "Change Password"
-                  )}
-                </Button>
-              </form>
-            </CardContent>
-          </Card>
-        </TabsContent>
-
-        {/* Danger Zone Tab */}
-        <TabsContent value="danger">
-          <Card className="border-destructive">
-            <CardHeader>
-              <CardTitle as="h2" className="text-destructive">Delete Account</CardTitle>
-              <CardDescription>
-                Permanently delete your account and all associated data. This action cannot be undone.
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <div className="mb-6 rounded-md bg-destructive/10 p-4">
-                <div className="flex items-start gap-3">
-                  <AlertTriangle className="mt-0.5 size-5 text-destructive" />
-                  <div className="text-sm">
-                    <p className="font-semibold text-destructive">Warning: This is irreversible</p>
-                    <ul className="mt-2 space-y-1 text-muted-foreground">
-                      <li>• Your profile and account data will be permanently deleted</li>
-                      <li>• Your reviews will be removed</li>
-                      <li>• Your saved items and cart will be cleared</li>
-                      <li>• Order history will be anonymized for our records</li>
-                    </ul>
-                  </div>
-                </div>
-              </div>
-
-              <form onSubmit={handleDeleteAccount} className="space-y-6">
-                <div className="space-y-4">
-                  <div className="space-y-2">
-                    <Label htmlFor="deletePassword">Password</Label>
-                    <Input name="deletePassword" autoComplete="current-password"
-                      id="deletePassword"
-                      type="password"
-                      value={deletePassword}
-                      onChange={(e) => setDeletePassword(e.target.value)}
-                      placeholder="Enter your password to confirm"
-                    />
-                  </div>
-
-                  <div className="space-y-2">
-                    <Label htmlFor="deleteConfirmation">
-                      Type <span className="font-mono font-bold">DELETE MY ACCOUNT</span> to confirm
-                    </Label>
-                    <Input name="deleteConfirmation" autoComplete="off"
-                      id="deleteConfirmation"
-                      value={deleteConfirmation}
-                      onChange={(e) => setDeleteConfirmation(e.target.value)}
-                      placeholder="DELETE MY ACCOUNT"
-                    />
-                  </div>
-                </div>
-
-                <Button
-                  type="submit"
-                  variant="destructive"
-                  disabled={deletingAccount || deleteConfirmation !== "DELETE MY ACCOUNT"}
-                >
-                  {deletingAccount ? (
-                    <>
-                      <span className="mr-2 inline-flex shrink-0 animate-spin"><Loader2 className="size-4" /></span>
-                      Deleting Account…
-                    </>
-                  ) : (
-                    "Delete My Account"
-                  )}
-                </Button>
-              </form>
-            </CardContent>
-          </Card>
-        </TabsContent>
-      </Tabs>
+      <SettingsSection id="delete" title="Delete account">
+        <p className="mt-0! text-lg font-bold text-destructive">This cannot be undone.</p>
+        <ul className="mt-3 list-disc space-y-1 pl-5">
+          <li>Your profile and account data will be permanently deleted</li>
+          <li>Your reviews will be removed</li>
+          <li>Your saved items and cart will be cleared</li>
+          <li>Order history will be anonymized for our records</li>
+        </ul>
+        <p className="mt-4!">Save your guides first: the orders page will be gone.</p>
+        <form onSubmit={handleDeleteAccount} className="mt-6 space-y-5">
+          <Field
+            id="deletePassword"
+            name="deletePassword"
+            label="Password"
+            type="password"
+            autoComplete="current-password"
+            value={deletePassword}
+            onChange={(e) => setDeletePassword(e.target.value)}
+          />
+          <Field
+            id="deleteConfirmation"
+            name="deleteConfirmation"
+            label={
+              <>
+                Type <span className="font-mono">DELETE MY ACCOUNT</span> to confirm
+              </>
+            }
+            type="text"
+            autoComplete="off"
+            value={deleteConfirmation}
+            onChange={(e) => setDeleteConfirmation(e.target.value)}
+          />
+          <Button
+            type="submit"
+            variant="destructive"
+            disabled={deletingAccount || deleteConfirmation !== "DELETE MY ACCOUNT"}
+          >
+            {deletingAccount ? "Deleting account…" : "Delete my account"}
+          </Button>
+        </form>
+      </SettingsSection>
     </div>
+  );
+}
+
+function SettingsSection({ id, title, children }: { id: string; title: string; children: React.ReactNode }) {
+  return (
+    <section
+      aria-labelledby={`${id}-heading`}
+      className="mt-8 grid gap-6 border-t-2 border-foreground pt-8 lg:grid-cols-[1fr_1.7fr] lg:gap-16"
+    >
+      <h2 id={`${id}-heading`}>{title}</h2>
+      <div className="max-w-md">{children}</div>
+    </section>
   );
 }

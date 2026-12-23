@@ -1,84 +1,77 @@
 import { Metadata } from "next";
 import Link from "next/link";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+
+import { SmallLabel } from "@/components/matchbox/Matchbox";
 import { NewsletterSignup } from "@/components/shared/newsletter-signup";
+import { Button } from "@/components/ui/button";
+import { FREE_GUIDE } from "@/config/free-guide";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/community/join" },
   title: "Join the Community",
   description:
-    "Join Link Flame's community to get sustainable living tips, early drops, and exclusive rewards.",
+    "Two ways to join Link Flame: an email when a new guide or checked swap is ready, and an account that keeps your saved items.",
 };
+
+const ACCOUNT = [
+  "A list of saved items",
+  "Any past orders and their downloads in one place",
+];
 
 export default function JoinCommunityPage() {
   return (
-    <div className="container max-w-4xl py-10">
-      <div className="mb-10">
-        <h1 className="font-serif text-3xl font-semibold md:text-4xl">Join the Link Flame Community</h1>
-        <p className="mt-3 max-w-2xl text-muted-foreground">
-          Get eco-friendly tips, curated product drops, and a little extra motivation to keep your
-          sustainable habits going.
-        </p>
-      </div>
+    <div className="pb-20">
+      <section className="grid items-center gap-x-16 gap-y-8 pb-12 sm:grid-cols-[1fr_minmax(0,15rem)] lg:pb-16 lg:pt-6">
+        <div>
+          <h1>Join by email, or with an account</h1>
+          <p className="mt-5 max-w-xl text-lg text-muted-foreground">
+            There is no forum and nothing to pay. There is a mailing list, and there are accounts.
+            Take either one, or both. The guides need neither.
+          </p>
+        </div>
+        <SmallLabel art="together" tone="yellow" className="hidden sm:block" />
+      </section>
 
-      <div className="grid gap-6 md:grid-cols-3">
-        <Card>
-          <CardHeader>
-            <CardTitle as="h2">Eco Tips</CardTitle>
-            <CardDescription>Practical, low-effort wins you can actually keep.</CardDescription>
-          </CardHeader>
-        </Card>
-        <Card>
-          <CardHeader>
-            <CardTitle as="h2">New Products</CardTitle>
-            <CardDescription>Hear first when a new guide or print goes on sale.</CardDescription>
-          </CardHeader>
-        </Card>
-        <Card>
-          <CardHeader>
-            <CardTitle as="h2">Rewards</CardTitle>
-            <CardDescription>Earn points on purchases and redeem for discounts.</CardDescription>
-          </CardHeader>
-        </Card>
-      </div>
+      <div className="grid gap-5 lg:grid-cols-[1.25fr_1fr]">
+        <section aria-labelledby="email-heading" className="tone-red rounded-md p-6 sm:p-10">
+          <h2 id="email-heading">The mailing list</h2>
+          <p className="mt-4 max-w-lg text-lg">
+            We write when a new guide or a checked swap is ready. There is no fixed schedule, and
+            every email has an unsubscribe link.
+          </p>
+          <NewsletterSignup
+            title="Put me on the list"
+            description="One field. We ask for nothing else."
+            className="mt-8 max-w-lg"
+          />
+          <p className="mt-8">
+            Want {FREE_GUIDE.title}, our one-day guide, as well? It is{" "}
+            <Link href="/free-guide" className="link font-bold">
+              on its own page
+            </Link>
+            .
+          </p>
+        </section>
 
-      <div className="mt-10 grid gap-6 md:grid-cols-2">
-        <Card>
-          <CardHeader>
-            <CardTitle as="h2">Create your account</CardTitle>
-            <CardDescription>Save wishlists, track orders, and unlock rewards.</CardDescription>
-          </CardHeader>
-          <CardContent className="flex gap-3">
-            <Button asChild>
-              <Link href="/auth/signup">Sign up</Link>
+        <section aria-labelledby="account-heading" className="border-2 border-foreground p-6 sm:p-10">
+          <h2 id="account-heading">An account</h2>
+          <ul className="mt-5 divide-y divide-border border-y border-border text-lg">
+            {ACCOUNT.map((item) => (
+              <li key={item} className="py-3">
+                {item}
+              </li>
+            ))}
+          </ul>
+          <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-3">
+            <Button asChild size="lg" variant="outline">
+              <Link href="/auth/signup">Create an account</Link>
             </Button>
-            <Button asChild variant="outline">
-              <Link href="/auth/signin">Sign in</Link>
-            </Button>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader>
-            <CardTitle as="h2">Browse eco-living guides</CardTitle>
-            <CardDescription>Zero waste, clean transport, and a greener home.</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <Button asChild variant="outline">
-              <Link href="/guides-and-tips">Explore guides</Link>
-            </Button>
-          </CardContent>
-        </Card>
-      </div>
-
-      <div className="mt-12">
-        <NewsletterSignup
-          title="Stay in Touch"
-          description="Get updates on new arrivals, sales, and eco-living guides."
-        />
+            <Link href="/auth/signin" className="link tap font-bold">
+              Sign in
+            </Link>
+          </div>
+        </section>
       </div>
     </div>
   );
 }
-

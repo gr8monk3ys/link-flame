@@ -13,21 +13,21 @@ export const metadata: Metadata = {
 export default function ReturnPolicyPage() {
   return (
     <div className="container max-w-3xl py-16">
-      <h1 className="mb-2 text-3xl font-extrabold leading-tight tracking-tighter md:text-4xl md:leading-10">
+      <h1 className="mb-2 text-3xl font-extrabold leading-tight md:text-4xl md:leading-10">
         Return &amp; Refund Policy
       </h1>
       <p className="mb-8 text-sm text-muted-foreground">
-        Last updated: November 8, 2026
+        Last updated: December 22, 2026
       </p>
 
       <div className="prose prose-lg max-w-none dark:prose-invert">
         <p className="text-muted-foreground">
-          Link Flame sells two kinds of things: PDF guides you download, and
-          printed items made to order. They are handled differently, so this
-          policy covers each in turn.
+          Link Flame sells nothing right now, and its PDF guides are free
+          downloads. This policy covers orders placed earlier: guides that were
+          paid for, and printed items made to order.
         </p>
 
-        <h2>Digital Guides: 30-Day Money-Back</h2>
+        <h2>Guides You Paid For: 30-Day Money-Back</h2>
         <p className="text-muted-foreground">
           If a guide is not useful to you, email us within{' '}
           <strong>30 days of your purchase</strong> and we will refund it. You

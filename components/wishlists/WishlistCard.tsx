@@ -1,10 +1,11 @@
 'use client';
 
 import { useState } from 'react';
-import Image from 'next/image';
 import Link from 'next/link';
-import { Heart, Lock, Globe, MoreVertical, Pencil, Trash2, Share2 } from 'lucide-react';
+import { SmallLabel } from '@/components/matchbox/Matchbox';
+import { ProductThumb } from '@/components/matchbox/ProductThumb';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 import {
   Dialog,
   DialogContent,
@@ -13,7 +14,6 @@ import {
   DialogDescription,
   DialogFooter,
 } from '@/components/ui/dialog';
-import { cn } from '@/lib/utils';
 
 export interface WishlistItem {
   id: string;
@@ -57,15 +57,13 @@ export function WishlistCard({
   onDelete,
   onShare,
 }: WishlistCardProps) {
-  const [showMenu, setShowMenu] = useState(false);
   const [showRenameDialog, setShowRenameDialog] = useState(false);
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
   const [newName, setNewName] = useState(wishlist.name);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  // Get up to 4 preview images
-  const previewItems = wishlist.items.slice(0, 4);
-  const hasMore = wishlist.itemCount > 4;
+  const previewItems = wishlist.items.slice(0, 3);
+  const href = `/account/saved?wishlist=${wishlist.id}`;
 
   const handleRename = async () => {
     if (!newName.trim() || newName === wishlist.name) {
@@ -98,179 +96,76 @@ export function WishlistCard({
       await onTogglePublic?.(wishlist.id, !wishlist.isPublic);
     } finally {
       setIsSubmitting(false);
-      setShowMenu(false);
     }
   };
 
   return (
     <>
-      <div className="group relative overflow-hidden rounded-lg border bg-card transition-shadow hover:shadow-md">
-        {/* Preview Grid */}
-        <Link href={`/account/saved?wishlist=${wishlist.id}`}>
-          <div className="relative aspect-square bg-muted">
-            {previewItems.length === 0 ? (
-              <div className="absolute inset-0 flex items-center justify-center">
-                <Heart className="size-12 text-muted-foreground/30" />
-              </div>
-            ) : (
-              <div className="grid h-full grid-cols-2">
-                {[0, 1, 2, 3].map((index) => (
-                  <div
-                    key={index}
-                    className={cn(
-                      'relative bg-muted',
-                      index === 0 && 'border-b border-r',
-                      index === 1 && 'border-b',
-                      index === 2 && 'border-r'
-                    )}
-                  >
-                    {previewItems[index] ? (
-                      <Image
-                        src={previewItems[index].product.image}
-                        alt={previewItems[index].product.title}
-                        fill
-                        className="object-cover"
-                        sizes="(max-width: 768px) 50vw, 25vw"
-                      />
-                    ) : null}
-                    {index === 3 && hasMore && (
-                      <div className="absolute inset-0 flex items-center justify-center bg-black/50">
-                        <span className="font-medium text-white">
-                          +{wishlist.itemCount - 3}
-                        </span>
-                      </div>
-                    )}
-                  </div>
-                ))}
-              </div>
+      <li className="flex flex-col gap-4 py-6 sm:flex-row sm:items-center sm:gap-8">
+        <Link href={href} tabIndex={-1} aria-hidden="true" className="flex w-60 shrink-0 gap-2">
+          {previewItems.length === 0 ? (
+            <SmallLabel art="bag" tone="yellow" className="w-20" />
+          ) : (
+            previewItems.map((item) => (
+              <ProductThumb key={item.id} title={item.product.title} image={item.product.image} className="w-[4.5rem]" />
+            ))
+          )}
+        </Link>
+        <div className="min-w-0 flex-1">
+          <h2 className="text-card-title">
+            <Link href={href} className="quiet-link wrap-break-word">
+              {wishlist.name}
+            </Link>
+          </h2>
+          <p className="mt-1! text-muted-foreground">
+            {wishlist.itemCount} {wishlist.itemCount === 1 ? 'item' : 'items'},{' '}
+            {wishlist.isPublic ? 'anyone with the link can see it' : 'only you can see it'}
+          </p>
+          <div className="mt-2 flex flex-wrap gap-x-5">
+            <button type="button" className="link tap font-semibold" onClick={handleTogglePublic} disabled={isSubmitting}>
+              {wishlist.isPublic ? 'Make private' : 'Make public'}
+              <span className="sr-only">: {wishlist.name}</span>
+            </button>
+            {wishlist.isPublic && wishlist.shareToken && (
+              <button type="button" className="link tap font-semibold" onClick={() => onShare?.(wishlist.shareToken!)}>
+                Copy share link
+                <span className="sr-only">: {wishlist.name}</span>
+              </button>
+            )}
+            {!wishlist.isDefault && (
+              <>
+                <button type="button" className="link tap font-semibold" onClick={() => setShowRenameDialog(true)}>
+                  Rename
+                  <span className="sr-only">: {wishlist.name}</span>
+                </button>
+                <button
+                  type="button"
+                  className="link tap font-semibold text-destructive"
+                  onClick={() => setShowDeleteDialog(true)}
+                >
+                  Delete
+                  <span className="sr-only">: {wishlist.name}</span>
+                </button>
+              </>
             )}
           </div>
-        </Link>
-
-        {/* Card Footer */}
-        <div className="p-4">
-          <div className="flex items-start justify-between gap-2">
-            <div className="min-w-0">
-              <div className="flex items-center gap-2">
-                <h3 className="line-clamp-1 font-semibold">{wishlist.name}</h3>
-                {wishlist.isDefault && (
-                  <Heart className="size-4 shrink-0 fill-red-500 text-red-500" />
-                )}
-                {wishlist.isPublic ? (
-                  <Globe className="size-4 shrink-0 text-green-500" />
-                ) : (
-                  <Lock className="size-4 shrink-0 text-muted-foreground" />
-                )}
-              </div>
-              <p className="text-sm text-muted-foreground">
-                {wishlist.itemCount} {wishlist.itemCount === 1 ? 'item' : 'items'}
-              </p>
-            </div>
-
-            {/* Action Menu */}
-            <div
-              className="relative"
-              onKeyDown={(e) => {
-                if (e.key === 'Escape') setShowMenu(false);
-              }}
-            >
-              <Button
-                variant="ghost"
-                size="icon"
-                className="size-8"
-                onClick={() => setShowMenu((v) => !v)}
-                aria-haspopup="menu"
-                aria-expanded={showMenu}
-              >
-                <MoreVertical className="size-4" />
-                <span className="sr-only">Actions</span>
-              </Button>
-
-              {showMenu && (
-                <>
-                  {/* Click-away layer for pointer users; Escape closes for keyboard users. */}
-                  <div
-                    className="fixed inset-0 z-10"
-                    onClick={() => setShowMenu(false)}
-                    aria-hidden="true"
-                  />
-                  <div className="absolute right-0 top-full z-20 mt-1 w-48 rounded-md border bg-popover shadow-md">
-                    {!wishlist.isDefault && (
-                      <button
-                        className="flex w-full items-center gap-2 px-3 py-2 text-sm hover:bg-muted"
-                        onClick={() => {
-                          setShowMenu(false);
-                          setShowRenameDialog(true);
-                        }}
-                      >
-                        <Pencil className="size-4" />
-                        Rename
-                      </button>
-                    )}
-                    <button
-                      className="flex w-full items-center gap-2 px-3 py-2 text-sm hover:bg-muted"
-                      onClick={handleTogglePublic}
-                      disabled={isSubmitting}
-                    >
-                      {wishlist.isPublic ? (
-                        <>
-                          <Lock className="size-4" />
-                          Make Private
-                        </>
-                      ) : (
-                        <>
-                          <Globe className="size-4" />
-                          Make Public
-                        </>
-                      )}
-                    </button>
-                    {wishlist.isPublic && wishlist.shareToken && (
-                      <button
-                        className="flex w-full items-center gap-2 px-3 py-2 text-sm hover:bg-muted"
-                        onClick={() => {
-                          onShare?.(wishlist.shareToken!);
-                          setShowMenu(false);
-                        }}
-                      >
-                        <Share2 className="size-4" />
-                        Copy Share Link
-                      </button>
-                    )}
-                    {!wishlist.isDefault && (
-                      <button
-                        className="flex w-full items-center gap-2 px-3 py-2 text-sm text-destructive hover:bg-muted"
-                        onClick={() => {
-                          setShowMenu(false);
-                          setShowDeleteDialog(true);
-                        }}
-                      >
-                        <Trash2 className="size-4" />
-                        Delete
-                      </button>
-                    )}
-                  </div>
-                </>
-              )}
-            </div>
-          </div>
         </div>
-      </div>
+      </li>
 
       {/* Rename Dialog */}
       <Dialog open={showRenameDialog} onOpenChange={setShowRenameDialog}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Rename Wishlist</DialogTitle>
+            <DialogTitle>Rename this list</DialogTitle>
             <DialogDescription>
-              Enter a new name for your wishlist
+              Pick a name you will recognise.
             </DialogDescription>
           </DialogHeader>
-          <input aria-label="Wishlist name" name="newName" autoComplete="off"
+          <Input aria-label="Wishlist name" name="newName" autoComplete="off"
             type="text"
             value={newName}
             onChange={(e) => setNewName(e.target.value)}
-            className="w-full rounded-md border px-3 py-2 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary"
-            placeholder="e.g. Kitchen Upgrades"
+            
             autoFocus
             onKeyDown={(e) => {
               if (e.key === 'Enter') handleRename();
@@ -294,10 +189,9 @@ export function WishlistCard({
       <Dialog open={showDeleteDialog} onOpenChange={setShowDeleteDialog}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Delete Wishlist</DialogTitle>
+            <DialogTitle>Delete this list?</DialogTitle>
             <DialogDescription>
-              Are you sure you want to delete &ldquo;{wishlist.name}&rdquo;? All items will be
-              moved to your Favorites list.
+              Everything in &ldquo;{wishlist.name}&rdquo; moves to your Favorites list.
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>

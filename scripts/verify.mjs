@@ -7,7 +7,7 @@
 //   bun run verify -- lint unit    # just those groups
 //
 // Groups (one per CI job):
-//   lint        Lint & Type Check   eslint, design-system check, depcruise, tsc
+//   lint        Lint & Type Check   eslint, design-system check, depcruise, tsc, agent ratchet
 //   unit        Unit Tests          vitest
 //   build       Build               next build, inline-script CSP hashes
 //   e2e         E2E Tests           prisma db push + seed, Playwright
@@ -69,6 +69,7 @@ const groups = {
     run('Design system check', 'bun', ['run', 'design:check'])
     run('Module boundaries', 'bun', ['run', 'depcruise'])
     run('TypeScript type check', 'bunx', ['tsc', '--noEmit'])
+    run('Agent ratchet (no new suppressions)', 'python3', ['scripts/agent_ratchet.py'])
   },
 
   unit() {

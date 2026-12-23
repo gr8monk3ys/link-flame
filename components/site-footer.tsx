@@ -1,158 +1,119 @@
 import Link from "next/link"
-import { Icons } from "@/components/shared/icons"
+
 import { Logo } from "@/components/brand/Logo"
-import { siteConfig } from "@/config/site"
-import { NewsletterSignup } from "@/components/shared/newsletter-signup"
-import { cn } from "@/lib/utils"
-import { SustainabilityCommitment } from "@/components/sustainability/SustainabilityCommitment"
 import { CookieSettingsButton } from "@/components/layout/cookie-consent"
+import { Icons } from "@/components/shared/icons"
+import { NewsletterSignup } from "@/components/shared/newsletter-signup"
+import { siteConfig } from "@/config/site"
+import { cn } from "@/lib/utils"
 
 interface SiteFooterProps {
   className?: string
 }
 
-const QUICK_LINKS = [
-  { href: "/about-us", label: "About Us" },
-  { href: "/free-guide", label: "Free guide" },
-  { href: "/swaps", label: "Checked swaps" },
-  { href: "/blogs", label: "Blog" },
-  { href: "/guides-and-tips", label: "Guides & Tips" },
-  { href: "/community/join", label: "Join Community" },
-  { href: "/write-for-us", label: "Write for Us" },
-  { href: "/contact", label: "Contact Us" },
-]
-
-const CATEGORY_LINKS = [
-  { href: "/guides-and-tips/green-home", label: "Green Home & Garden" },
-  { href: "/guides-and-tips/fashion-beauty", label: "Eco Fashion & Beauty" },
-  { href: "/guides-and-tips/zero-waste", label: "Zero Waste Living" },
-  { href: "/guides-and-tips/sustainable-travel", label: "Sustainable Travel" },
+const COLUMNS = [
+  {
+    title: "Start here",
+    links: [
+      { href: "/guides", label: "Free guides" },
+      { href: "/swaps", label: "Checked swaps" },
+      { href: "/free-guide", label: "The one-day count" },
+      { href: "/quiz", label: "Find your swap" },
+      { href: "/account/orders", label: "Your orders" },
+    ],
+  },
+  {
+    title: "Learn",
+    links: [
+      { href: "/guides-and-tips/green-home", label: "Home and garden" },
+      { href: "/guides-and-tips/zero-waste", label: "Zero waste" },
+      { href: "/guides-and-tips/fashion-beauty", label: "Clothes and beauty" },
+      { href: "/guides-and-tips/sustainable-travel", label: "Travel" },
+      { href: "/blogs", label: "Blog" },
+    ],
+  },
+  {
+    title: "Link Flame",
+    links: [
+      { href: "/about-us", label: "About us" },
+      { href: "/sustainability", label: "What we stand for" },
+      { href: "/community/join", label: "Join the community" },
+      { href: "/write-for-us", label: "Write for us" },
+      { href: "/contact", label: "Contact" },
+    ],
+  },
 ]
 
 const LEGAL_LINKS = [
-  { href: "/terms", label: "Terms of Service" },
-  { href: "/privacy", label: "Privacy Policy" },
-  { href: "/shipping-policy", label: "Shipping Policy" },
+  { href: "/terms", label: "Terms" },
+  { href: "/privacy", label: "Privacy" },
+  { href: "/shipping-policy", label: "Shipping" },
   { href: "/return-policy", label: "Returns" },
 ]
 
-const footerLink =
-  "ink-underline label-link text-sm text-muted-foreground transition-colors duration-150 hover:text-foreground"
+const SOCIAL = [
+  { href: siteConfig.links.twitter, label: "Twitter", Icon: Icons.twitter },
+  { href: siteConfig.links.github, label: "GitHub", Icon: Icons.gitHub },
+  { href: siteConfig.links.instagram, label: "Instagram", Icon: Icons.instagram },
+]
 
-/**
- * The footer: a 60% hairline above, an asymmetric `1.1fr / 2fr` split (the
- * shop's own line at the left, four columns at the right), column heads as
- * wall labels, links in body sans with the ink underline, and a hairline
- * before the legal line. No fill change — it is the same paper as the page.
- */
+const footerLink = "quiet-link tap"
+
+/** The bottom of the box: the striker, then the maker's panel. */
 export function SiteFooter({ className }: SiteFooterProps) {
   return (
-    <footer className={cn("border-t border-border/60", className)}>
-      <div className="container py-12 md:py-16 lg:py-20">
-        <div className="grid gap-10 lg:grid-cols-[1.1fr_2fr] lg:gap-16">
-          {/* Company Info */}
-          <div className="space-y-6">
-            <div className="space-y-4">
-              <Link href="/" className="inline-flex">
-                <Logo size={22} />
-              </Link>
-              <p className="max-w-sm text-sm text-muted-foreground">
-                Your trusted guide to sustainable living and eco-friendly products.
-                Making environmentally conscious choices easier for everyone.
-              </p>
-            </div>
-
-            {/* Newsletter: in the wide left column, where its field has room. */}
+    <footer className={cn("tone-teal", className)}>
+      <div className="striker h-5" />
+      <div className="container px-4 pb-10 pt-14 sm:px-6 lg:px-8">
+        <div className="grid gap-12 lg:grid-cols-[1fr_1.6fr] lg:gap-20">
+          <div className="max-w-md">
+            <Link href="/" className="inline-flex">
+              <Logo size={30} />
+            </Link>
             <NewsletterSignup
-              className="max-w-sm"
-              title="Stay Connected"
-              description="We write when a new guide or a checked swap is ready. There is no fixed schedule."
+              className="mt-7"
+              description="An email when a new guide or a checked swap is ready. No schedule, and you can unsubscribe any time."
             />
-
-            <div className="flex gap-4">
-              <a
-                href={siteConfig.links.twitter}
-                target="_blank"
-                rel="noreferrer"
-                className="label-link text-muted-foreground transition-colors duration-150 hover:text-primary"
-              >
-                <Icons.twitter className="size-5" />
-                <span className="sr-only">Twitter</span>
-              </a>
-              <a
-                href={siteConfig.links.github}
-                target="_blank"
-                rel="noreferrer"
-                className="label-link text-muted-foreground transition-colors duration-150 hover:text-primary"
-              >
-                <Icons.gitHub className="size-5" />
-                <span className="sr-only">GitHub</span>
-              </a>
-              <a
-                href={siteConfig.links.instagram}
-                target="_blank"
-                rel="noreferrer"
-                className="label-link text-muted-foreground transition-colors duration-150 hover:text-primary"
-              >
-                <Icons.instagram className="size-5" />
-                <span className="sr-only">Instagram</span>
-              </a>
-            </div>
           </div>
 
-          <div className="grid gap-10 sm:grid-cols-3 lg:gap-8">
-            {/* Quick Links */}
-            <div>
-              <h3 className="label-mono mb-4">Quick Links</h3>
-              <ul className="space-y-2">
-                {QUICK_LINKS.map((link) => (
-                  <li key={link.href}>
-                    <Link href={link.href} className={footerLink}>
-                      {link.label}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            {/* Categories */}
-            <div>
-              <h3 className="label-mono mb-4">Categories</h3>
-              <ul className="space-y-2">
-                {CATEGORY_LINKS.map((link) => (
-                  <li key={link.href}>
-                    <Link href={link.href} className={footerLink}>
-                      {link.label}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            {/* Sustainability */}
-            <div>
-              <SustainabilityCommitment variant="footer" />
-            </div>
+          <div className="grid grid-cols-2 gap-x-6 gap-y-10 sm:grid-cols-3">
+            {COLUMNS.map((column) => (
+              <div key={column.title}>
+                <h3>{column.title}</h3>
+                <ul className="mt-3 sm:space-y-1.5">
+                  {column.links.map((link) => (
+                    <li key={link.href}>
+                      <Link href={link.href} className={footerLink}>
+                        {link.label}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
           </div>
         </div>
 
-        {/* Legal line */}
-        <div className="mt-12 border-t border-border/60 pt-8">
-          <div className="flex flex-col items-center justify-between gap-4 md:flex-row">
-            <div className="label-mono normal-case tracking-normal">
-              &copy; {new Date().getFullYear()} {siteConfig.name}. All rights reserved. Built by{" "}
-              <a href="https://lscaturchio.xyz" className="ink-underline hover:text-foreground">
-                Lorenzo Scaturchio
+        <div className="mt-12 flex flex-col gap-x-8 gap-y-4 border-t-2 border-border pt-6 md:flex-row md:items-center md:justify-between">
+          <p className="text-base">
+            &copy; {new Date().getFullYear()} {siteConfig.name}. Built by{" "}
+            <a href="https://lscaturchio.xyz" className="link">
+              Lorenzo Scaturchio
+            </a>
+          </p>
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-1">
+            {LEGAL_LINKS.map((link) => (
+              <Link key={link.href} href={link.href} className={footerLink}>
+                {link.label}
+              </Link>
+            ))}
+            <CookieSettingsButton className={footerLink} />
+            {SOCIAL.map(({ href, label, Icon }) => (
+              <a key={label} href={href} target="_blank" rel="noreferrer" className={footerLink}>
+                <Icon className="size-5" />
+                <span className="sr-only">{label}</span>
               </a>
-            </div>
-            <div className="flex flex-wrap gap-4">
-              {LEGAL_LINKS.map((link) => (
-                <Link key={link.href} href={link.href} className={footerLink}>
-                  {link.label}
-                </Link>
-              ))}
-              <CookieSettingsButton className={footerLink} />
-            </div>
+            ))}
           </div>
         </div>
       </div>

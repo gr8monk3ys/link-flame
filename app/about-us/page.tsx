@@ -1,170 +1,171 @@
 import type { Metadata } from "next"
 import Link from "next/link"
-import { Leaf, Scale, ShieldCheck, Recycle } from "lucide-react"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { NewsletterSignup } from "@/components/shared/newsletter-signup"
-import { buttonVariants } from "@/components/ui/button"
+
+import { Matchbox, SmallLabel } from "@/components/matchbox/Matchbox"
+import { SWAPS } from "@/config/swaps"
 
 export const metadata: Metadata = {
   alternates: { canonical: "/about-us" },
   title: "About Us",
   description:
-    "Link Flame is a small shop that sells its own guides and printed goods for low-waste living.",
+    "Link Flame writes free PDF guides to low-waste living, and checks other brands' swaps.",
 }
 
-const values = [
+const HERE = [
   {
-    title: "Measured impact",
-    description:
-      "Where we state an impact number, we say how we got it. Where we do not have one yet, we say that instead of guessing.",
-    icon: Scale,
+    href: "/guides",
+    name: "Our own guides",
+    body: "Three PDFs we write ourselves. They are free, with nothing to sign up for.",
   },
   {
-    title: "Our own products only",
-    description:
-      "We write the guides ourselves and design the printed items. We do not resell other brands, so we know what is in everything we sell. Our Checked swaps pages only link to other shops.",
-    icon: ShieldCheck,
+    href: "/swaps",
+    name: `${SWAPS.length} checked swaps`,
+    body: "Pages about other brands' products. Each one says what is proven and what is not.",
   },
   {
-    title: "Nothing in a warehouse",
-    description:
-      "We sell digital guides only, so we hold no stock that may never sell.",
-    icon: Recycle,
-  },
-  {
-    title: "Giving back, when we can",
-    description:
-      "We want to join 1% for the Planet once the shop has revenue to give. We are not a member yet, and we will say so until we are.",
-    icon: Leaf,
+    href: "/free-guide",
+    name: "A one-day count",
+    body: "The short guide: one tally sheet, so you can count before you buy anything.",
   },
 ]
 
-const screeningSteps = [
+const NOT_HERE = [
   {
-    title: "Materials",
-    description:
-      "What is it made of, and what happens to it at end of life? Durable for years beats disposable.",
+    name: "A checkout",
+    body: "We sell nothing today. The checked swaps link to other shops, and a paid link says so next to it.",
   },
   {
-    title: "Maker",
-    description:
-      "We write the guides. For other brands' products, each checked swap page names the maker and what is proven.",
+    name: "Products we have not checked",
+    body: "If we ever sell one, its page will say what is proven and what is not, like the swap pages do.",
   },
   {
-    title: "Impact math",
-    description:
-      "If a product replaces a single-use item, we say which one and how we counted. The impact page shows what we have and what we do not.",
+    name: "Numbers from nowhere",
+    body: "Where we state an impact number, we say how we got it. Where we have none, we say that.",
   },
   {
-    title: "Review",
-    description:
-      "We reread our own guides and product pages, and fix what is wrong or out of date.",
+    name: "Badges we have not earned",
+    body: "We hold no certifications, and we are not a member of 1% for the Planet. We want to join once we have revenue to give.",
+  },
+]
+
+const QUESTIONS = [
+  {
+    question: "What is it made of?",
+    answer:
+      "And what happens to it at the end of its life? Something that lasts for years beats something you throw away.",
+  },
+  {
+    question: "Who makes it?",
+    answer:
+      "Guides are ours. For another brand's product, the swap page names the maker and links to the maker's own page.",
+  },
+  {
+    question: "What does it replace?",
+    answer:
+      "If it stands in for a single-use item, we say which one. If we give a number, we say how we counted.",
+  },
+  {
+    question: "Is it still right?",
+    answer:
+      "We reread our own guides and pages, and fix what is wrong or out of date. Swap pages carry the date we last read the source.",
   },
 ]
 
 export default function AboutUsPage() {
   return (
-    <section className="container grid items-center gap-6 pb-8 pt-6 md:py-10">
-      {/* Hero Section */}
-      <div className="flex max-w-[980px] flex-col items-start gap-2">
-        <h1 className="font-serif text-3xl leading-tight tracking-tight md:text-4xl md:leading-10">
-          About Link Flame
-        </h1>
-        <p className="max-w-[700px] text-lg text-muted-foreground">
-          Link Flame is a small shop for everyday swaps — the bottle, brush, and
-          wrap you use daily, minus the plastic. We sell few things on
-          purpose, and all of them are our own: three PDF guides and a bundle
-          of the three. For the swaps themselves, our checked swap pages point
-          to other brands&rsquo; products and say what is proven and what is not.
-        </p>
-      </div>
-
-      {/* Our Values */}
-      <div className="my-12">
-        <h2 className="mb-6 font-serif text-2xl tracking-tight">What we stand on</h2>
-        <div className="grid gap-6 md:grid-cols-2">
-          {values.map((value) => (
-            <Card key={value.title}>
-              <CardHeader>
-                <div className="flex items-center gap-3">
-                  <div className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary/10">
-                    <value.icon className="size-5 text-primary" aria-hidden="true" />
-                  </div>
-                  <CardTitle>{value.title}</CardTitle>
-                </div>
-              </CardHeader>
-              <CardContent>
-                <p className="text-muted-foreground">{value.description}</p>
-              </CardContent>
-            </Card>
-          ))}
+    <div className="pb-20">
+      <section className="grid items-center gap-10 pb-14 lg:grid-cols-[1.25fr_1fr] lg:gap-20 lg:pb-20 lg:pt-8">
+        <div>
+          <h1>Small, on purpose</h1>
+          <p className="mt-6 max-w-xl text-xl leading-normal">
+            Link Flame is for everyday swaps: the bottle, brush and wrap you use daily, minus the
+            plastic. The guides are free, and we wrote all of them.
+          </p>
         </div>
-      </div>
+        <Matchbox
+          art="set"
+          tone="yellow"
+          title="The whole box"
+          bottom={`Contents: 4 free guides, ${SWAPS.length} checked swaps`}
+          open={24}
+        />
+      </section>
 
-      {/* Screening Process */}
-      <div className="my-12">
-        <h2 className="mb-6 font-serif text-2xl tracking-tight">
-          How we decide what to sell
-        </h2>
-        <Card>
-          <CardContent className="pt-6">
-            <div className="space-y-4">
-              {screeningSteps.map((step, index) => (
-                <div key={step.title} className="flex items-start gap-4">
-                  <div className="flex size-8 shrink-0 items-center justify-center rounded-lg border bg-muted font-medium">
-                    {index + 1}
-                  </div>
-                  <div>
-                    <h3 className="font-semibold">{step.title}</h3>
-                    <p className="text-muted-foreground">{step.description}</p>
-                  </div>
-                </div>
+      <section className="bleed tone-teal">
+        <div className="grid gap-12 py-14 lg:grid-cols-2 lg:gap-0 lg:py-20">
+          <div className="lg:pr-16">
+            <h2>What is here</h2>
+            <ul className="mt-6 divide-y divide-border">
+              {HERE.map((item) => (
+                <li key={item.name} className="py-5 first:pt-0">
+                  <Link href={item.href} className="link tap text-xl font-bold">
+                    {item.name}
+                  </Link>
+                  <p className="mt-1! max-w-md text-muted-foreground">{item.body}</p>
+                </li>
               ))}
-            </div>
-          </CardContent>
-        </Card>
-      </div>
-
-      {/* Contact Section */}
-      <div className="my-12">
-        <h2 className="mb-6 font-serif text-2xl tracking-tight">Get in touch</h2>
-        <div className="grid gap-6 md:grid-cols-2">
-          <Card>
-            <CardHeader>
-              <CardTitle>Contact us</CardTitle>
-              <CardDescription>
-                Questions about an order or a product? Send us a note.
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <Link href="/contact" className={buttonVariants()}>
-                Contact us
-              </Link>
-            </CardContent>
-          </Card>
-          <Card>
-            <CardHeader>
-              <CardTitle>Write for us</CardTitle>
-              <CardDescription>
-                Our guides are written by people who actually live this way. If
-                that&rsquo;s you, pitch us.
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <Link href="/write-for-us" className={buttonVariants()}>
-                See our writer guidelines
-              </Link>
-            </CardContent>
-          </Card>
+            </ul>
+          </div>
+          <div className="lg:border-l lg:border-border lg:pl-16">
+            <h2>What is not</h2>
+            <ul className="mt-6 divide-y divide-border">
+              {NOT_HERE.map((item) => (
+                <li key={item.name} className="py-5 first:pt-0">
+                  <h3 className="font-sans text-xl font-bold">{item.name}</h3>
+                  <p className="mt-1! max-w-md text-muted-foreground">{item.body}</p>
+                </li>
+              ))}
+            </ul>
+          </div>
         </div>
-      </div>
+      </section>
 
-      {/* Newsletter */}
-      <NewsletterSignup
-        title="Join Our Community"
-        description="Get low-waste living tips and updates when we publish something new."
-        className="my-12"
-      />
-    </section>
+      <section aria-labelledby="questions-heading" className="py-16 lg:py-24">
+        <h2 id="questions-heading" className="max-w-xl">
+          Four questions before anything goes on the site
+        </h2>
+        <dl className="mt-9 border-t-2 border-foreground">
+          {QUESTIONS.map((item) => (
+            <div
+              key={item.question}
+              className="grid gap-x-12 gap-y-1 border-b border-border py-6 md:grid-cols-[1fr_1.7fr]"
+            >
+              <dt className="font-display text-[1.625rem] leading-tight" data-voice="display">
+                {item.question}
+              </dt>
+              <dd className="max-w-xl text-lg text-muted-foreground">{item.answer}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+
+      <section aria-labelledby="touch-heading">
+        <h2 id="touch-heading">Write to us, or for us</h2>
+        <ul className="mt-8 grid gap-10 md:grid-cols-2">
+          <li>
+            <Link href="/contact" className="group grid grid-cols-[6.5rem_1fr] items-center gap-6 sm:grid-cols-[9rem_1fr]">
+              <SmallLabel art="letter" tone="red" />
+              <span>
+                <span className="block text-xl font-bold underline-offset-4 group-hover:underline">Send a message</span>
+                <span className="mt-1 block text-muted-foreground">
+                  A question about an order or a guide, or a mistake you found.
+                </span>
+              </span>
+            </Link>
+          </li>
+          <li>
+            <Link href="/write-for-us" className="group grid grid-cols-[6.5rem_1fr] items-center gap-6 sm:grid-cols-[9rem_1fr]">
+              <SmallLabel art="news" tone="white" />
+              <span>
+                <span className="block text-xl font-bold underline-offset-4 group-hover:underline">Pitch an article</span>
+                <span className="mt-1 block text-muted-foreground">
+                  What the blog takes, and what to send us.
+                </span>
+              </span>
+            </Link>
+          </li>
+        </ul>
+      </section>
+    </div>
   )
 }

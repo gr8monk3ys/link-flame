@@ -803,7 +803,7 @@ export function generateNewsletterConfirmationHTML(email: string, unsubscribeUrl
             </div>
 
             <p style="margin: 0 0 20px 0; font-size: 16px;">
-              What we send: a short note when a new guide or a checked swap is ready, and low-waste methods we have tried ourselves. There is no fixed schedule.
+              What we send: a short note when a new guide or a checked swap is ready. There is no fixed schedule.
             </p>
 
             <p style="margin: 24px 0 0 0; font-size: 14px; color: #6b7280; text-align: center;">

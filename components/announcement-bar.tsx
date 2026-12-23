@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { cn } from "@/lib/utils";
-import { LIMITS } from "@/config/constants";
 
 const STORAGE_KEY = "linkflame_announcement_dismissed_v1";
 const DISMISSED_CLASS = "announcement-dismissed";
@@ -22,9 +21,7 @@ export const PRE_PAINT_SCRIPT = `try{if(localStorage.getItem(${JSON.stringify(
 )})}catch(e){}`;
 
 /**
- * A hairline-bottomed strip of paper with the three store facts set as wall
- * labels and the rewards link in Moss ink — not a filled band (DESIGN.md →
- * Colors → The One Pen Rule: ink marks action and emphasis, never area).
+ * One fact on a teal strip.
  */
 export function AnnouncementBar({ className }: { className?: string }) {
   // The bar is in the server HTML. It used to start `dismissed` and appear
@@ -62,28 +59,19 @@ export function AnnouncementBar({ className }: { className?: string }) {
       <script dangerouslySetInnerHTML={{ __html: PRE_PAINT_SCRIPT }} />
       <div
         data-announcement-bar=""
-        className={cn("border-b border-border bg-background text-foreground", className)}
+        className={cn("tone-teal", className)}
         role="region"
-        aria-label="Store announcement"
+        aria-label="Announcement"
       >
-        <div className="container flex items-center justify-between gap-3 py-2">
-          <div className="label-mono flex flex-wrap items-center gap-x-3 gap-y-1">
-            <span>Guides download instantly</span>
-            <span aria-hidden>·</span>
-            <span>Free US shipping over ${LIMITS.freeShippingThreshold}</span>
-            <span aria-hidden>·</span>
-            <Link
-              href="/account/loyalty"
-              className="ink-underline label-link text-primary"
-            >
-              Members earn rewards on every order
-            </Link>
-          </div>
+        <div className="container flex items-center justify-between gap-3 px-4 py-1 sm:px-6 lg:px-8">
+          <Link href="/guides" className="link tap text-sm font-semibold">
+            Every guide is a free download
+          </Link>
 
           <button
             type="button"
             onClick={onDismiss}
-            className="inline-flex size-6 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors duration-150 hover:text-foreground"
+            className="inline-flex size-8 shrink-0 items-center justify-center rounded-sm text-xl font-bold hover:bg-accent"
             aria-label="Dismiss announcement"
           >
             <span aria-hidden>×</span>

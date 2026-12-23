@@ -1,225 +1,100 @@
 import type { Metadata } from "next"
-import { Button } from "@/components/ui/button"
-import { Card } from "@/components/ui/card"
 import Link from "next/link"
-import { NewsletterSignup } from "@/components/shared/newsletter-signup"
+
+import { fashionBeauty } from "@/components/guides-and-tips/subjects"
+import { SwapRows } from "@/components/guides-and-tips/swap-rows"
+import { TopicIndex } from "@/components/guides-and-tips/topic-index"
+import { LabelArt, type LabelArtName } from "@/components/matchbox/LabelArt"
+import { type Tone, TONE_CLASS } from "@/components/matchbox/Matchbox"
+import { cn } from "@/lib/utils"
 
 export const metadata: Metadata = {
   alternates: { canonical: "/guides-and-tips/fashion-beauty" },
   title: "Eco Fashion & Beauty Guide",
   description:
-    "Explore sustainable fashion and clean beauty recommendations for everyday routines.",
+    "Three rules for a wardrobe that lasts and three for the bathroom shelf, with checked swaps from other brands.",
 }
+
+const CUPBOARDS: { title: string; art: LabelArtName; tone: Tone; rules: [string, string][] }[] = [
+  {
+    title: "The wardrobe",
+    art: "clothes",
+    tone: "red",
+    rules: [
+      ["Choose quality over quantity", "One coat you wear for years beats three you do not."],
+      ["Consider second-hand", "Look there before you look at anything new."],
+      ["Support ethical brands", "Favor the ones that say who made it, and where."],
+    ],
+  },
+  {
+    title: "The bathroom shelf",
+    art: "bathroom",
+    tone: "yellow",
+    rules: [
+      ["Read the ingredient label", "The list on the back tells you more than the front does."],
+      ["Look for plastic-free packaging", "Bars, tins, paper and refills all count."],
+      ["Choose cruelty-free", "Check for a certifier's mark, not just the word."],
+    ],
+  },
+]
 
 export default function FashionBeautyPage() {
   return (
-    <div className="container max-w-4xl py-10">
-      <div className="mb-10 text-center">
-        <h1 className="mb-4 text-3xl font-extrabold leading-tight tracking-tighter md:text-4xl md:leading-10">
-          Eco-Friendly Fashion & Beauty
-        </h1>
-        <p className="text-xl text-muted-foreground">
-          Discover sustainable fashion and clean beauty products that are good for you and the planet
+    <>
+      <header className="pb-10 pt-2 lg:pt-6">
+        <Link href="/guides-and-tips" className="link tap font-bold">
+          Guides and tips
+        </Link>
+        <h1 className="mt-2 max-w-[16ch]">Fashion and beauty: finish what you have first</h1>
+        <p className="mt-4! max-w-[55ch] text-lg text-muted-foreground">
+          The shirt you own and the bottle that is half full are already made. When they are
+          done, these are the rules for what replaces them.
         </p>
+      </header>
+
+      <div className="grid gap-5 lg:grid-cols-2">
+        {CUPBOARDS.map((cupboard) => (
+          <section
+            key={cupboard.title}
+            aria-label={cupboard.title}
+            className={cn("rounded-md p-3", TONE_CLASS[cupboard.tone])}
+          >
+            <div className="h-full rounded-sm border-2 border-border p-5 sm:p-8">
+              <div className="flex items-center justify-between gap-4">
+                <h2>{cupboard.title}</h2>
+                <LabelArt name={cupboard.art} className="w-24 shrink-0 sm:w-36" />
+              </div>
+              <ul className="mt-4 divide-y-2 divide-border">
+                {cupboard.rules.map(([rule, why]) => (
+                  <li key={rule} className="py-4">
+                    <h3>{rule}</h3>
+                    <p className="mt-1!">{why}</p>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </section>
+        ))}
       </div>
 
-      <div className="space-y-10">
-        {/* Featured Categories */}
-        <section>
-          <h2 className="mb-6 text-2xl font-bold">Popular Categories</h2>
-          <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
-            <Card className="p-6 text-center transition-shadow hover:shadow-lg">
-              <h3 className="mb-2 font-bold">Sustainable Fashion</h3>
-              <p className="mb-4 text-sm text-muted-foreground">
-                Eco-friendly clothing and accessories
-              </p>
-              <Button asChild variant="outline" className="w-full">
-                <Link href="/guides-and-tips/fashion-beauty/sustainable-fashion">Explore</Link>
-              </Button>
-            </Card>
+      <section
+        aria-labelledby="shelf-heading"
+        className="grid gap-6 py-12 lg:grid-cols-[1fr_1.7fr] lg:gap-16 lg:py-16"
+      >
+        <div>
+          <h2 id="shelf-heading">For the shelf, checked</h2>
+          <p className="mt-4! max-w-[45ch] text-muted-foreground">
+            From other brands. We do not sell or test these. Each page says what we could confirm
+            and what we could not.
+          </p>
+          <Link href="/swaps" className="link tap mt-3 font-bold">
+            See every checked swap
+          </Link>
+        </div>
+        <SwapRows categories={["Bathroom"]} />
+      </section>
 
-            <Card className="p-6 text-center transition-shadow hover:shadow-lg">
-              <h3 className="mb-2 font-bold">Clean Beauty</h3>
-              <p className="mb-4 text-sm text-muted-foreground">
-                Natural and organic beauty products
-              </p>
-              <Button asChild variant="outline" className="w-full">
-                <Link href="/guides-and-tips/fashion-beauty/clean-beauty">Explore</Link>
-              </Button>
-            </Card>
-
-            <Card className="p-6 text-center transition-shadow hover:shadow-lg">
-              <h3 className="mb-2 font-bold">Ethical Jewelry</h3>
-              <p className="mb-4 text-sm text-muted-foreground">
-                Sustainably sourced accessories
-              </p>
-              <Button asChild variant="outline" className="w-full">
-                <Link href="/guides-and-tips/fashion-beauty/ethical-jewelry">Explore</Link>
-              </Button>
-            </Card>
-          </div>
-        </section>
-
-        {/* Featured Content */}
-        <section>
-          <h2 className="mb-6 text-2xl font-bold">Featured Guides</h2>
-          <div className="grid gap-6">
-            <Card className="p-6">
-              <div className="flex flex-col gap-6 md:flex-row">
-                <div className="md:w-2/3">
-                  <h3 className="mb-2 text-xl font-bold">
-                    Building a Sustainable Wardrobe
-                  </h3>
-                  <p className="mb-4 text-muted-foreground">
-                    Learn how to create a capsule wardrobe with eco-friendly pieces that last
-                  </p>
-                  <Button asChild>
-                    <Link href="/guides-and-tips/fashion-beauty/sustainable-wardrobe">Read Guide</Link>
-                  </Button>
-                </div>
-                <div className="rounded-lg bg-muted md:w-1/3"></div>
-              </div>
-            </Card>
-
-            <Card className="p-6">
-              <div className="flex flex-col gap-6 md:flex-row">
-                <div className="md:w-2/3">
-                  <h3 className="mb-2 text-xl font-bold">
-                    Natural Skincare Essentials
-                  </h3>
-                  <p className="mb-4 text-muted-foreground">
-                    Discover clean beauty products that are good for your skin and the environment
-                  </p>
-                  <Button asChild>
-                    <Link href="/guides-and-tips/fashion-beauty/natural-skincare">Read Guide</Link>
-                  </Button>
-                </div>
-                <div className="rounded-lg bg-muted md:w-1/3"></div>
-              </div>
-            </Card>
-          </div>
-        </section>
-
-        {/* Tips Section */}
-        <section>
-          <h2 className="mb-6 text-2xl font-bold">Quick Tips</h2>
-          <div className="grid gap-6 md:grid-cols-2">
-            <Card className="p-6">
-              <h3 className="mb-4 font-bold">Sustainable Fashion Tips</h3>
-              <ul className="space-y-2">
-                <li className="flex items-start space-x-2">
-                  <svg aria-hidden="true"
-                    className="size-6 shrink-0 text-green-500"
-                    fill="none"
-                    viewBox="0 0 24 24"
-                    stroke="currentColor"
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth={2}
-                      d="M5 13l4 4L19 7"
-                    />
-                  </svg>
-                  <span>Choose quality over quantity</span>
-                </li>
-                <li className="flex items-start space-x-2">
-                  <svg aria-hidden="true"
-                    className="size-6 shrink-0 text-green-500"
-                    fill="none"
-                    viewBox="0 0 24 24"
-                    stroke="currentColor"
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth={2}
-                      d="M5 13l4 4L19 7"
-                    />
-                  </svg>
-                  <span>Support ethical brands</span>
-                </li>
-                <li className="flex items-start space-x-2">
-                  <svg aria-hidden="true"
-                    className="size-6 shrink-0 text-green-500"
-                    fill="none"
-                    viewBox="0 0 24 24"
-                    stroke="currentColor"
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth={2}
-                      d="M5 13l4 4L19 7"
-                    />
-                  </svg>
-                  <span>Consider second-hand options</span>
-                </li>
-              </ul>
-            </Card>
-
-            <Card className="p-6">
-              <h3 className="mb-4 font-bold">Clean Beauty Tips</h3>
-              <ul className="space-y-2">
-                <li className="flex items-start space-x-2">
-                  <svg aria-hidden="true"
-                    className="size-6 shrink-0 text-green-500"
-                    fill="none"
-                    viewBox="0 0 24 24"
-                    stroke="currentColor"
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth={2}
-                      d="M5 13l4 4L19 7"
-                    />
-                  </svg>
-                  <span>Read ingredient labels carefully</span>
-                </li>
-                <li className="flex items-start space-x-2">
-                  <svg aria-hidden="true"
-                    className="size-6 shrink-0 text-green-500"
-                    fill="none"
-                    viewBox="0 0 24 24"
-                    stroke="currentColor"
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth={2}
-                      d="M5 13l4 4L19 7"
-                    />
-                  </svg>
-                  <span>Look for plastic-free packaging</span>
-                </li>
-                <li className="flex items-start space-x-2">
-                  <svg aria-hidden="true"
-                    className="size-6 shrink-0 text-green-500"
-                    fill="none"
-                    viewBox="0 0 24 24"
-                    stroke="currentColor"
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth={2}
-                      d="M5 13l4 4L19 7"
-                    />
-                  </svg>
-                  <span>Choose cruelty-free products</span>
-                </li>
-              </ul>
-            </Card>
-          </div>
-        </section>
-
-        {/* Newsletter Section */}
-        <NewsletterSignup
-          title="Stay Updated"
-          description="Get the latest sustainable fashion and clean beauty tips delivered to your inbox."
-        />
-      </div>
-    </div>
+      <TopicIndex subject={fashionBeauty} />
+    </>
   )
 }

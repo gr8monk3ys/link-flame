@@ -1,5 +1,6 @@
 import { Metadata } from "next"
 import { notFound } from "next/navigation"
+import { forSaleWhere } from "@/lib/fulfillment"
 import { prisma } from "@/lib/prisma"
 import { BundleBuilder } from "@/components/bundles/BundleBuilder"
 import { cache } from 'react'
@@ -53,8 +54,8 @@ const getBundle = cache(async (slug: string) => {
 
   if (bundle.isCustomizable) {
     const where = bundle.category
-      ? { category: bundle.category, inventory: { gt: 0 } }
-      : { inventory: { gt: 0 } }
+      ? { ...forSaleWhere(), category: bundle.category, inventory: { gt: 0 } }
+      : { ...forSaleWhere(), inventory: { gt: 0 } }
 
     const products = await prisma.product.findMany({
       where,
@@ -122,8 +123,8 @@ export async function generateMetadata({
       bundle.description ||
       `Save ${bundle.discountPercent}% with our ${bundle.title} bundle. ${
         bundle.isCustomizable
-          ? "Build your own kit!"
-          : "Get everything you need in one package."
+          ? "Choose what goes in."
+          : "Sold together, for less than one by one."
       }`,
     openGraph: {
       title: bundle.title,

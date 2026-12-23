@@ -14,7 +14,6 @@ interface QuizQuestionProps {
   questionType: 'SINGLE_CHOICE' | 'MULTIPLE_CHOICE';
   selectedValue: string | string[] | null;
   onSelect: (value: string | string[]) => void;
-  isAnimating?: boolean;
 }
 
 export function QuizQuestion({
@@ -23,7 +22,6 @@ export function QuizQuestion({
   questionType,
   selectedValue,
   onSelect,
-  isAnimating = false,
 }: QuizQuestionProps) {
   const handleOptionClick = (value: string) => {
     if (questionType === 'SINGLE_CHOICE') {
@@ -49,26 +47,20 @@ export function QuizQuestion({
   };
 
   return (
-    <div
-      key={question}
-      className={cn(
-        'transition-[transform,opacity] duration-300 ease-out',
-        isAnimating ? 'translate-x-4 opacity-0' : 'translate-x-0 opacity-100',
-        isAnimating && 'pointer-events-none'
-      )}
-    >
-      <h2 className="mb-6 text-xl font-semibold text-foreground sm:text-2xl">
-        {question}
-      </h2>
+    <fieldset key={question}>
+      <legend data-voice="display" className="font-display text-[clamp(2rem,4vw,3rem)] leading-none text-balance">
+        {/* The hint below says it once, in every multiple-choice question. */}
+        <h1 className="[font-size:inherit] leading-none">
+          {question.replace(/ \(Select all that apply\)$/i, '')}
+        </h1>
+      </legend>
 
       {questionType === 'MULTIPLE_CHOICE' && (
-        <p className="mb-4 text-sm text-muted-foreground">
-          Select all that apply
-        </p>
+        <p className="mt-3 text-lg text-muted-foreground">Pick as many as you like.</p>
       )}
 
-      <div className="grid gap-3">
-        {options.map((option, index) => {
+      <div className="mt-6 grid gap-3">
+        {options.map((option) => {
           const isSelected = isOptionSelected(option.value);
 
           return (
@@ -76,45 +68,28 @@ export function QuizQuestion({
               key={option.value}
               onClick={() => handleOptionClick(option.value)}
               className={cn(
-                'group relative flex w-full items-center gap-4 rounded-lg border-2 p-4 text-left transition-colors duration-200',
-                'hover:border-primary/50 hover:bg-primary/5',
-                'focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2',
+                'flex min-h-14 w-full items-center gap-4 rounded-md border-2 px-4 py-3 text-left text-lg font-semibold transition-colors duration-100',
                 isSelected
-                  ? 'border-primary bg-primary/10 shadow-xs'
-                  : 'border-border bg-card'
+                  ? 'border-ink bg-sulphur text-ink'
+                  : 'border-input bg-background hover:border-foreground hover:bg-accent'
               )}
-              style={{
-                animationDelay: `${index * 50}ms`,
-              }}
               type="button"
               aria-pressed={isSelected}
             >
-              {/* Selection indicator */}
-              <div
-                className={cn(
-                  'flex size-6 shrink-0 items-center justify-center rounded-full border-2 transition-colors duration-200',
-                  questionType === 'SINGLE_CHOICE' ? 'rounded-full' : 'rounded-md',
-                  isSelected
-                    ? 'border-primary bg-primary text-primary-foreground'
-                    : 'border-muted-foreground/40 group-hover:border-primary/50'
-                )}
-              >
-                {isSelected && <Check className="size-4" />}
-              </div>
-
-              {/* Option label */}
               <span
                 className={cn(
-                  'text-base transition-colors sm:text-lg',
-                  isSelected ? 'font-medium text-foreground' : 'text-muted-foreground'
+                  'flex size-6 shrink-0 items-center justify-center border-2',
+                  questionType === 'SINGLE_CHOICE' ? 'rounded-full' : 'rounded-sm',
+                  isSelected ? 'border-ink bg-ink text-white' : 'border-input'
                 )}
               >
-                {option.label}
+                {isSelected && <Check className="size-4" aria-hidden="true" strokeWidth={3} />}
               </span>
+              {option.label.replace(' - ', ': ')}
             </button>
           );
         })}
       </div>
-    </div>
+    </fieldset>
   );
 }

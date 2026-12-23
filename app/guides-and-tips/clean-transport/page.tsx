@@ -1,68 +1,50 @@
-import { Metadata } from "next"
-import { Button } from "@/components/ui/button"
-import { Card } from "@/components/ui/card"
-import { TransportCalculator } from "@/components/guides-and-tips/transport-calculator"
+import type { Metadata } from "next"
 import Link from "next/link"
+
+import { cleanTransport } from "@/components/guides-and-tips/subjects"
+import { TopicIndex } from "@/components/guides-and-tips/topic-index"
+import { TransportCalculator } from "@/components/guides-and-tips/transport-calculator"
 
 export const metadata: Metadata = {
   alternates: { canonical: "/guides-and-tips/clean-transport" },
   title: "Clean Transportation",
-  description: "Discover eco-friendly transportation options, from electric vehicles to sustainable travel gear.",
+  description:
+    "Work out a year of your commute by car, transit, e-bike or on foot: the distance, the CO₂ and the cost.",
 }
 
 export default function CleanTransportPage() {
   return (
-    <div className="container py-10">
-      <div className="mb-8 flex max-w-[980px] flex-col items-start gap-2">
-        <h1 className="text-3xl font-extrabold leading-tight tracking-tighter md:text-4xl md:leading-10">
-          Clean Transportation
-        </h1>
-        <p className="max-w-[700px] text-lg text-muted-foreground">
-          Explore sustainable transportation options and calculate your travel impact.
-        </p>
-      </div>
-
-      <div className="grid gap-8 md:grid-cols-2">
-        {/* Featured Categories */}
-        <Card className="p-6">
-          <h2 className="mb-4 text-xl font-semibold">Transportation Guides</h2>
-          <div className="space-y-4">
-            <Link href="/guides-and-tips/clean-transport/ev-guide" className="block hover:underline">
-              Electric Vehicle Buying Guide
-            </Link>
-            <Link href="/guides-and-tips/clean-transport/e-bikes" className="block hover:underline">
-              E-Bike Comparison Guide
-            </Link>
-            <Link href="/guides-and-tips/clean-transport/eco-travel" className="block hover:underline">
-              Sustainable Travel Tips
-            </Link>
-            <Link href="/guides-and-tips/clean-transport/charging" className="block hover:underline">
-              EV Charging Guide
-            </Link>
-          </div>
-          <Button asChild className="mt-4">
-            <Link href="/guides-and-tips/clean-transport/guides">View All Guides</Link>
-          </Button>
-        </Card>
-
-        {/* Calculator Section */}
-        <Card className="p-6">
-          <h2 className="mb-4 text-xl font-semibold">Transport Impact Calculator</h2>
+    <>
+      <section id="commute-calculator" className="bleed tone-teal -mt-8 scroll-mt-20">
+        <div className="py-10 lg:py-14">
+          <Link href="/guides-and-tips" className="link tap font-bold">
+            Guides and tips
+          </Link>
+          <h1 className="mt-2 max-w-[18ch]">Clean transportation: what does your commute add up to?</h1>
           <TransportCalculator />
-        </Card>
-      </div>
+        </div>
+      </section>
 
-      {/* Shop CTA */}
-      <div className="my-8 rounded-lg bg-primary/5 p-8 text-center">
-        <h2 className="text-2xl font-semibold">Cutting waste beyond the commute?</h2>
-        <p className="mx-auto mt-2 max-w-[600px] text-muted-foreground">
-          The shop covers the everyday side of lower-impact living — kitchen,
-          bathroom, and laundry swaps, each with its measured yearly impact.
-        </p>
-        <Button asChild className="mt-6">
-          <Link href="/collections">Shop all products</Link>
-        </Button>
-      </div>
-    </div>
+      <section
+        aria-labelledby="habits-heading"
+        className="grid gap-6 py-12 lg:grid-cols-[1fr_1.7fr] lg:gap-16 lg:py-16"
+      >
+        <h2 id="habits-heading">Smaller changes that still count</h2>
+        <ul className="divide-y divide-border text-lg">
+          <li className="pb-4">Walk, cycle or take transit for the short trips.</li>
+          <li className="py-4">Combine errands into one drive, and keep the tires properly inflated.</li>
+          <li className="py-4">When you buy gear, choose what can be repaired.</li>
+          <li className="pt-4">
+            Going further than work? See{" "}
+            <Link href="/guides-and-tips/sustainable-travel" className="link font-bold">
+              what to pack and how to book
+            </Link>
+            .
+          </li>
+        </ul>
+      </section>
+
+      <TopicIndex subject={cleanTransport} />
+    </>
   )
 }

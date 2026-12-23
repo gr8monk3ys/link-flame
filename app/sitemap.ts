@@ -2,6 +2,8 @@ import { MetadataRoute } from 'next'
 import { prisma } from '@/lib/prisma'
 import { logger } from '@/lib/logger'
 import { getBaseUrl } from '@/lib/url'
+import { GUIDES } from '@/config/guides'
+import { PICKS_READ_ON } from '@/config/picks'
 import { SWAPS } from '@/config/swaps'
 import { forSaleWhere } from "@/lib/fulfillment";
 import { shopifyRedirect, shopifyStoreUrl } from "@/lib/shopify";
@@ -32,11 +34,17 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.8,
     },
     {
-      url: `${baseUrl}/products`,
+      url: `${baseUrl}/guides`,
       lastModified: new Date(),
-      changeFrequency: 'daily',
+      changeFrequency: 'monthly',
       priority: 0.9,
     },
+    ...GUIDES.map(({ slug }) => ({
+      url: `${baseUrl}/guides/${slug}`,
+      lastModified: new Date(PICKS_READ_ON),
+      changeFrequency: 'monthly' as const,
+      priority: 0.8,
+    })),
     {
       url: `${baseUrl}/about-us`,
       lastModified: new Date(),
@@ -45,12 +53,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     },
     {
       url: `${baseUrl}/blogs`,
-      lastModified: new Date(),
-      changeFrequency: 'daily',
-      priority: 0.9,
-    },
-    {
-      url: `${baseUrl}/collections`,
       lastModified: new Date(),
       changeFrequency: 'daily',
       priority: 0.9,
@@ -178,14 +180,23 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   // Dynamic product routes
   let productRoutes: MetadataRoute.Sitemap = []
-  if (productsResult.status === 'fulfilled') {
+  if (productsResult.status === 'fulfilled' && productsResult.value.length > 0) {
+    // The listings redirect to /guides while nothing is for sale (lib/store-closed.ts).
+    for (const path of ['/products', '/collections']) {
+      staticRoutes.push({
+        url: `${baseUrl}${path}`,
+        lastModified: new Date(),
+        changeFrequency: 'daily',
+        priority: 0.9,
+      })
+    }
     productRoutes = productsResult.value.map((product) => ({
       url: `${baseUrl}/products/${product.id}`,
       lastModified: product.updatedAt,
       changeFrequency: 'weekly' as const,
       priority: 0.6,
     }))
-  } else {
+  } else if (productsResult.status === 'rejected') {
     logger.error('Error generating product sitemap', productsResult.reason)
   }
 

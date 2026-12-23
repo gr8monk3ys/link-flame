@@ -1,13 +1,12 @@
 "use client"
 
 import { useMemo, useCallback } from "react"
-import Image from "next/image"
+import { Minus, Plus } from "lucide-react"
+
+import { ProductThumb } from "@/components/matchbox/ProductThumb"
 import { Button } from "@/components/ui/button"
-import { Card, CardContent } from "@/components/ui/card"
 import { Checkbox } from "@/components/ui/checkbox"
-import { Badge } from "@/components/ui/badge"
 import { cn, formatPrice } from "@/lib/utils"
-import { Minus, Plus, Lock } from "lucide-react"
 
 interface Product {
   id: string
@@ -39,7 +38,6 @@ interface BundleProductSelectorProps {
   selectedItems: SelectedItem[]
   onSelectionChange: (items: SelectedItem[]) => void
   maxItems?: number | null
-  className?: string
 }
 
 export function BundleProductSelector({
@@ -48,7 +46,6 @@ export function BundleProductSelector({
   selectedItems,
   onSelectionChange,
   maxItems,
-  className,
 }: BundleProductSelectorProps) {
   // Combine bundle products and available products, avoiding duplicates
   // Memoize to prevent recalculation on every render
@@ -145,129 +142,79 @@ export function BundleProductSelector({
   )
 
   return (
-    <div className={cn("space-y-4", className)}>
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {allProducts.map((product) => {
-          const selection = getSelection(product.id)
-          const isSelected = !!selection
-          const effectivePrice = product.salePrice || product.price
-          const isOutOfStock = product.inventory === 0
-          const canAdd = !maxItems || totalSelected < maxItems || isSelected
+    <ul className="divide-y divide-border border-y-2 border-foreground">
+      {allProducts.map((product) => {
+        const selection = getSelection(product.id)
+        const isSelected = !!selection
+        const effectivePrice = product.salePrice || product.price
+        const isOutOfStock = product.inventory === 0
+        const canAdd = !maxItems || totalSelected < maxItems || isSelected
+        const note = product.isRequired ? "Always included" : isOutOfStock ? "Out of stock" : product.category
+        const checkboxId = `bundle-item-${product.id}`
 
-          return (
-            <Card
-              key={product.id}
+        return (
+          <li key={product.id} className="grid grid-cols-[1.25rem_5rem_1fr_auto] items-center gap-x-4 py-4 sm:grid-cols-[1.25rem_7rem_1fr_auto] sm:gap-x-6">
+            <Checkbox
+              id={checkboxId}
+              checked={isSelected}
+              onCheckedChange={() => handleToggle(product)}
+              disabled={isOutOfStock || product.isRequired || (!isSelected && !canAdd)}
+              aria-label={`Select ${product.title}`}
+            />
+            {/* The picture and the name tick the box too: a bigger target than the box alone. */}
+            <label
+              htmlFor={checkboxId}
               className={cn(
-                "overflow-hidden transition-[box-shadow,opacity]",
-                isSelected && "ring-2 ring-primary",
-                isOutOfStock && "opacity-50"
+                "col-span-2 grid grid-cols-subgrid items-center",
+                !isOutOfStock && !product.isRequired && "cursor-pointer"
               )}
             >
-              <CardContent className="p-0">
-                <div className="flex gap-3 p-3">
-                  {/* Product Image */}
-                  <div className="relative size-20 shrink-0 overflow-hidden rounded-md">
-                    <Image
-                      src={product.image}
-                      alt={product.title}
-                      fill
-                      className="object-cover"
-                      sizes="80px"
-                    />
-                    {product.isRequired && (
-                      <div className="absolute inset-0 flex items-center justify-center bg-black/50">
-                        <Lock className="size-5 text-white" />
-                      </div>
-                    )}
-                  </div>
+              <ProductThumb title={product.title} image={product.image} className={cn("w-full", isOutOfStock && "opacity-50")} />
+              <span>
+                <span className="block font-bold leading-snug sm:text-lg">{product.title}</span>
+                <span className="block text-muted-foreground">{note}</span>
+              </span>
+            </label>
+            <span className="text-right tabular-nums">
+              <span className="font-bold">{formatPrice(effectivePrice)}</span>
+              {product.salePrice != null && product.salePrice < product.price && (
+                <s className="block text-muted-foreground">{formatPrice(product.price)}</s>
+              )}
+            </span>
 
-                  {/* Product Info */}
-                  <div className="flex flex-1 flex-col">
-                    <div className="flex items-start justify-between gap-2">
-                      <div className="min-w-0 flex-1">
-                        <h4 className="line-clamp-1 text-sm font-medium">
-                          {product.title}
-                        </h4>
-                        <div className="flex items-baseline gap-2">
-                          <span className="text-sm font-semibold">
-                            {formatPrice(effectivePrice)}
-                          </span>
-                          {product.salePrice != null && (
-                            <span className="text-xs text-muted-foreground line-through">
-                              {formatPrice(product.price)}
-                            </span>
-                          )}
-                        </div>
-                      </div>
-
-                      {/* Selection Checkbox */}
-                      <Checkbox
-                        checked={isSelected}
-                        onCheckedChange={() => handleToggle(product)}
-                        disabled={
-                          isOutOfStock ||
-                          product.isRequired ||
-                          (!isSelected && !canAdd)
-                        }
-                        aria-label={`Select ${product.title}`}
-                      />
-                    </div>
-
-                    {/* Badges */}
-                    <div className="mt-1 flex flex-wrap gap-1">
-                      {product.isRequired && (
-                        <Badge variant="secondary" className="text-xs">
-                          Required
-                        </Badge>
-                      )}
-                      {isOutOfStock && (
-                        <Badge variant="destructive" className="text-xs">
-                          Out of Stock
-                        </Badge>
-                      )}
-                    </div>
-
-                    {/* Quantity Controls */}
-                    {isSelected && !product.isRequired && (
-                      <div className="mt-2 flex items-center gap-2">
-                        <Button
-                          variant="outline"
-                          size="icon"
-                          className="size-7"
-                          onClick={() => handleQuantityChange(product.id, -1)}
-                          disabled={selection!.quantity <= 1}
-                          aria-label="Decrease quantity"
-                        >
-                          <Minus className="size-3" />
-                        </Button>
-                        <span className="w-8 text-center text-sm font-medium">
-                          {selection!.quantity}
-                        </span>
-                        <Button
-                          variant="outline"
-                          size="icon"
-                          className="size-7"
-                          onClick={() => handleQuantityChange(product.id, 1)}
-                          disabled={
-                            selection!.quantity >= product.maxQuantity ||
-                            (maxItems ? totalSelected >= maxItems : false)
-                          }
-                          aria-label="Increase quantity"
-                        >
-                          <Plus className="size-3" />
-                        </Button>
-                        <span className="text-xs text-muted-foreground">
-                          Max: {product.maxQuantity}
-                        </span>
-                      </div>
-                    )}
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-          )
-        })}
-      </div>
-    </div>
+            {/* With a limit of one, the tick box says it all. */}
+            {isSelected && product.maxQuantity > 1 && (
+              <div className="col-span-2 col-start-3 mt-3 flex items-center gap-2">
+                <Button
+                  variant="outline"
+                  size="icon"
+                  onClick={() => handleQuantityChange(product.id, -1)}
+                  disabled={selection.quantity <= 1}
+                  aria-label={`Decrease quantity of ${product.title}`}
+                >
+                  <Minus className="size-4" />
+                </Button>
+                <span className="w-8 text-center font-bold tabular-nums" aria-live="polite">
+                  {selection.quantity}
+                </span>
+                <Button
+                  variant="outline"
+                  size="icon"
+                  onClick={() => handleQuantityChange(product.id, 1)}
+                  disabled={
+                    selection.quantity >= product.maxQuantity ||
+                    (maxItems ? totalSelected >= maxItems : false)
+                  }
+                  aria-label={`Increase quantity of ${product.title}`}
+                >
+                  <Plus className="size-4" />
+                </Button>
+                <span className="text-muted-foreground">up to {product.maxQuantity}</span>
+              </div>
+            )}
+          </li>
+        )
+      })}
+    </ul>
   )
 }

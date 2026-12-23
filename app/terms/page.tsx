@@ -13,11 +13,11 @@ export const metadata: Metadata = {
 export default function TermsPage() {
   return (
     <div className="container max-w-3xl py-16">
-      <h1 className="mb-2 text-3xl font-extrabold leading-tight tracking-tighter md:text-4xl md:leading-10">
+      <h1 className="mb-2 text-3xl font-extrabold leading-tight md:text-4xl md:leading-10">
         Terms of Service
       </h1>
       <p className="mb-8 text-sm text-muted-foreground">
-        Last updated: November 8, 2026
+        Last updated: December 22, 2026
       </p>
 
       <div className="prose prose-lg max-w-none dark:prose-invert">
@@ -134,8 +134,7 @@ export default function TermsPage() {
             Shipping Policy
           </Link>
           . By placing an order, you agree to the terms outlined in that policy.
-          Digital guides are delivered by download link immediately after
-          payment. Printed items are made to order by our print partner,
+          Digital guides are free downloads. Printed items are made to order by our print partner,
           Printful, and shipped to you; risk of loss passes to you on
           delivery.
         </p>
@@ -147,7 +146,7 @@ export default function TermsPage() {
             Return &amp; Refund Policy
           </Link>
           . By making a purchase, you agree to the terms outlined in that
-          policy. In short: digital guides carry a 30-day money-back refund,
+          policy. In short: guides you paid for carry a 30-day money-back refund,
           and printed items are made to order, so they are refundable or
           reprinted for misprints, damage or defects but not for change of
           mind.
@@ -155,10 +154,9 @@ export default function TermsPage() {
 
         <h2>6a. Digital Products</h2>
         <p className="text-muted-foreground">
-          When you buy a digital guide you receive a personal, non-transferable
-          licence to download and use it for yourself. Each download link works
-          up to 10 times. You may not resell, share publicly or redistribute
-          the files.
+          Our PDF guides are free. You may print them, copy them and pass them
+          on, as long as you keep them whole and do not sell them. If you paid
+          for a guide earlier, the same terms now apply to your copy.
         </p>
 
         <h2>7. User Content</h2>
@@ -194,8 +192,9 @@ export default function TermsPage() {
         <p className="text-muted-foreground">
           You may not reproduce, distribute, modify, create derivative works
           from, publicly display, or otherwise use any of our content without
-          prior written permission from Link Flame, except for personal,
-          non-commercial use such as viewing products and placing orders.
+          prior written permission from Link Flame, except as section 6a allows
+          for the PDF guides and for personal, non-commercial use such as
+          viewing products and placing orders.
         </p>
 
         <h2>9. Disclaimer of Warranties</h2>

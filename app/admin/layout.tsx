@@ -1,14 +1,6 @@
 import { redirect } from 'next/navigation';
 import Link from 'next/link';
 import { getServerAuth } from '@/lib/auth';
-import {
-  LayoutDashboard,
-  Package,
-  ShoppingCart,
-  Users,
-  Settings,
-  LogOut
-} from 'lucide-react';
 
 // Keeps the per-request CSP nonce policy honest (lib/csp.ts): nonce routes
 // must render per request. Already true here via getServerAuth, made explicit
@@ -28,44 +20,41 @@ export default async function AdminLayout({
   }
 
   const navigation = [
-    { name: 'Dashboard', href: '/admin', icon: LayoutDashboard },
-    { name: 'Products', href: '/admin/products', icon: Package },
-    { name: 'Orders', href: '/admin/orders', icon: ShoppingCart },
-    { name: 'Users', href: '/admin/users', icon: Users },
-    { name: 'Settings', href: '/admin/settings', icon: Settings },
+    { name: 'Dashboard', href: '/admin' },
+    { name: 'Products', href: '/admin/products' },
+    { name: 'Orders', href: '/admin/orders' },
   ];
 
   return (
-    <div className="min-h-screen bg-muted">
+    <div className="pb-20">
       {/* Admin Navbar */}
-      <nav className="sticky top-0 z-10 border-b border-border bg-card">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="flex h-16 justify-between">
+      <nav className="border-b-2 border-foreground pb-3" aria-label="Admin account">
+        <div>
+          <div className="flex flex-wrap items-center justify-between gap-x-6">
             <div className="flex">
-              <Link href="/admin" className="flex items-center">
-                <span className="text-xl font-bold text-green-700 dark:text-green-400">
+              <Link href="/admin" className="tap">
+                <span className="text-xl font-bold">
                   Link Flame
                 </span>
-                <span className="ml-2 rounded bg-green-100 px-2 py-1 text-xs font-medium text-green-800 dark:bg-green-900/30 dark:text-green-200">
+                <span className="badge ml-2">
                   Admin
                 </span>
               </Link>
             </div>
-            <div className="flex items-center gap-4">
-              <span className="max-w-48 truncate text-sm text-foreground">
+            <div className="flex flex-wrap items-center gap-x-5">
+              <span className="max-w-48 truncate">
                 {user?.name || user?.email}
               </span>
               <Link
                 href="/"
-                className="text-sm text-muted-foreground hover:text-foreground"
+                className="link tap"
               >
                 View Site
               </Link>
               <Link
                 href="/auth/signout"
-                className="flex items-center gap-1 text-sm text-red-600 hover:text-red-700 dark:text-red-400"
+                className="link tap"
               >
-                <LogOut className="size-4" />
                 Sign Out
               </Link>
             </div>
@@ -73,20 +62,18 @@ export default async function AdminLayout({
         </div>
       </nav>
 
-      <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-        <div className="flex gap-8">
+      <div className="pt-4 lg:pt-8">
+        <div className="flex flex-col gap-6 lg:flex-row lg:gap-12">
           {/* Sidebar */}
-          <aside className="w-64 shrink-0">
-            <nav className="space-y-1">
+          <aside className="shrink-0 lg:w-40">
+            <nav className="flex flex-wrap gap-x-6 lg:flex-col" aria-label="Admin sections">
               {navigation.map((item) => {
-                const Icon = item.icon;
                 return (
                   <Link
                     key={item.name}
                     href={item.href}
-                    className="flex items-center gap-3 rounded-lg px-4 py-3 text-sm font-medium text-foreground transition-colors hover:bg-muted hover:text-primary"
+                    className="quiet-link flex min-h-11 items-center font-bold"
                   >
-                    <Icon className="size-5" />
                     {item.name}
                   </Link>
                 );

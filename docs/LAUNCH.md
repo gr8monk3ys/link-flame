@@ -15,7 +15,7 @@ This list takes Link Flame from the placeholder demo catalogue to a shop that se
 
 Printful's base costs (November 2026): the tote is $15.87, the tee is $17.60 (2XL $19.60, 3XL $21.60), plus Printful's shipping. Check them again in the Printful dashboard before launch.
 
-The guide PDFs and manuscripts are paid products. They are **not** in this public repository. They are in the private repository `gr8monk3ys/link-flame-products` (manuscripts, rendered PDFs, `listings.md`), cloned next to this one.
+**Since 2026-12-22 the guides are free** (`GUIDE_SALES_OPEN` in `config/constants.ts` is false): they download from `/guides`, the prices above no longer apply, and the steps below about selling them are history. The PDFs live in `public/downloads/`. The manuscripts are in the private repository `gr8monk3ys/link-flame-products` (manuscripts, rendered PDFs, `listings.md`), cloned next to this one.
 
 ## How an order flows
 

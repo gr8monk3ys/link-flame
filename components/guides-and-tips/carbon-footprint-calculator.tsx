@@ -1,13 +1,20 @@
 "use client"
 
 import { useState } from "react"
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
-import { Card } from "@/components/ui/card"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { Slider } from "@/components/ui/slider"
 import Link from "next/link"
+
+import {
+  Answer,
+  Assumptions,
+  Calculator,
+  CheckField,
+  ChoiceField,
+  FieldGroup,
+  Figures,
+  NumberField,
+} from "@/components/guides-and-tips/calculator"
+import { Label } from "@/components/ui/label"
+import { Slider } from "@/components/ui/slider"
 import { formatNumber } from "@/lib/utils"
 
 interface FootprintFactors {
@@ -64,16 +71,15 @@ const CO2_FACTORS = {
 
 export function CarbonFootprintCalculator() {
   const [factors, setFactors] = useState<FootprintFactors>(DEFAULT_FACTORS)
-  const [showResults, setShowResults] = useState(false)
 
   const calculateFootprint = () => {
     // Home Energy
-    const electricityEmissions = 
+    const electricityEmissions =
       factors.homeEnergy.electricity * 12 * CO2_FACTORS.electricity * (1 - factors.homeEnergy.renewable / 100)
     const gasEmissions = factors.homeEnergy.gas * 12 * CO2_FACTORS.gas
 
     // Transportation
-    const carEmissions = 
+    const carEmissions =
       (factors.transportation.carMiles / factors.transportation.carEfficiency) * CO2_FACTORS.car
     const transitEmissions = factors.transportation.publicTransit * CO2_FACTORS.publicTransit
     const flightEmissions = factors.transportation.flights * CO2_FACTORS.flight
@@ -82,12 +88,12 @@ export function CarbonFootprintCalculator() {
     const dietEmissions = CO2_FACTORS.diet[factors.lifestyle.dietType] * 2204.62 // convert metric tons to lbs
 
     // Calculate total and adjustments
-    let totalEmissions = 
-      electricityEmissions + 
-      gasEmissions + 
-      carEmissions + 
-      transitEmissions + 
-      flightEmissions + 
+    let totalEmissions =
+      electricityEmissions +
+      gasEmissions +
+      carEmissions +
+      transitEmissions +
+      flightEmissions +
       dietEmissions
 
     // Apply recycling and composting reductions
@@ -105,252 +111,182 @@ export function CarbonFootprintCalculator() {
   }
 
   const impact = calculateFootprint()
+  const { homeEnergy, transportation, lifestyle } = factors
+  // 0 mpg divides by zero; ask for a number instead of printing infinity.
+  const known = Number.isFinite(impact.total)
+
+  const setHome = (change: Partial<FootprintFactors["homeEnergy"]>) =>
+    setFactors((prev) => ({ ...prev, homeEnergy: { ...prev.homeEnergy, ...change } }))
+  const setTransport = (change: Partial<FootprintFactors["transportation"]>) =>
+    setFactors((prev) => ({ ...prev, transportation: { ...prev.transportation, ...change } }))
+  const setLifestyle = (change: Partial<FootprintFactors["lifestyle"]>) =>
+    setFactors((prev) => ({ ...prev, lifestyle: { ...prev.lifestyle, ...change } }))
+
+  const actions = [
+    impact.breakdown.home > 4 && {
+      href: "#energy-calculator",
+      text: "Home energy is a large part of yours. See what an upgrade might save.",
+    },
+    impact.breakdown.transport > 4 && {
+      href: "/guides-and-tips/clean-transport",
+      text: "Travel is a large part of yours. Compare ways to get to work.",
+    },
+    impact.breakdown.lifestyle > 3 && {
+      href: "/guides-and-tips/zero-waste",
+      text: "Diet is a large part of yours. Start with the food you throw away.",
+    },
+  ].filter((action) => action !== false)
 
   return (
-    <div className="space-y-8">
-      {/* Home Energy Section */}
-      <Card className="p-6">
-        <h3 className="mb-4 text-lg font-semibold">Home Energy</h3>
-        <div className="space-y-4">
-          <div>
-            <Label htmlFor="carbon-monthly-electricity-usage">Monthly Electricity Usage (kWh)</Label>
-            <Input inputMode="decimal" name="electricity" autoComplete="off" id="carbon-monthly-electricity-usage"
-              type="number"
-              value={factors.homeEnergy.electricity}
-              onChange={(e) => 
-                setFactors((prev) => ({
-                  ...prev,
-                  homeEnergy: {
-                    ...prev.homeEnergy,
-                    electricity: Number(e.target.value)
-                  }
-                }))
-              }
+    <Calculator
+      answer={
+        <Answer
+          title="Your carbon footprint"
+          value={known ? formatNumber(impact.total, 1) : "?"}
+          unit={known ? "metric tons CO₂e/year" : "The car needs an MPG above 0"}
+        >
+          <p className="mt-3! hidden lg:block">
+            The average American footprint is 16 metric tons CO₂e/year.
+          </p>
+        </Answer>
+      }
+      detail={
+        <>
+          {known ? (
+            <Figures
+              rows={[
+                ["Home energy", `${formatNumber(impact.breakdown.home, 1)} tons`],
+                ["Transportation", `${formatNumber(impact.breakdown.transport, 1)} tons`],
+                ["Diet", `${formatNumber(impact.breakdown.lifestyle, 1)} tons`],
+              ]}
             />
-          </div>
-          <div>
-            <Label htmlFor="carbon-monthly-natural-gas-usage">Monthly Natural Gas Usage (therms)</Label>
-            <Input inputMode="decimal" name="gas" autoComplete="off" id="carbon-monthly-natural-gas-usage"
-              type="number"
-              value={factors.homeEnergy.gas}
-              onChange={(e) => 
-                setFactors((prev) => ({
-                  ...prev,
-                  homeEnergy: {
-                    ...prev.homeEnergy,
-                    gas: Number(e.target.value)
-                  }
-                }))
-              }
-            />
-          </div>
-          <div>
-            <Label>Renewable Energy Percentage</Label>
-            <Slider
-              thumbLabel="Renewable energy percentage"
-              value={[factors.homeEnergy.renewable]}
-              onValueChange={(value) => 
-                setFactors((prev) => ({
-                  ...prev,
-                  homeEnergy: {
-                    ...prev.homeEnergy,
-                    renewable: value[0] ?? prev.homeEnergy.renewable
-                  }
-                }))
-              }
-              max={100}
-              step={1}
-            />
-            <span className="text-sm text-muted-foreground">{factors.homeEnergy.renewable}%</span>
-          </div>
-        </div>
-      </Card>
-
-      {/* Transportation Section */}
-      <Card className="p-6">
-        <h3 className="mb-4 text-lg font-semibold">Transportation</h3>
-        <div className="space-y-4">
-          <div>
-            <Label htmlFor="carbon-annual-car-miles">Annual Car Miles</Label>
-            <Input inputMode="decimal" name="carMiles" autoComplete="off" id="carbon-annual-car-miles"
-              type="number"
-              value={factors.transportation.carMiles}
-              onChange={(e) => 
-                setFactors((prev) => ({
-                  ...prev,
-                  transportation: {
-                    ...prev.transportation,
-                    carMiles: Number(e.target.value)
-                  }
-                }))
-              }
-            />
-          </div>
-          <div>
-            <Label htmlFor="carbon-car-fuel-efficiency">Car Fuel Efficiency (MPG)</Label>
-            <Input inputMode="decimal" name="carEfficiency" autoComplete="off" id="carbon-car-fuel-efficiency"
-              type="number"
-              value={factors.transportation.carEfficiency}
-              onChange={(e) => 
-                setFactors((prev) => ({
-                  ...prev,
-                  transportation: {
-                    ...prev.transportation,
-                    carEfficiency: Number(e.target.value)
-                  }
-                }))
-              }
-            />
-          </div>
-          <div>
-            <Label htmlFor="carbon-annual-public-transit-miles">Annual Public Transit Miles</Label>
-            <Input inputMode="decimal" name="publicTransit" autoComplete="off" id="carbon-annual-public-transit-miles"
-              type="number"
-              value={factors.transportation.publicTransit}
-              onChange={(e) => 
-                setFactors((prev) => ({
-                  ...prev,
-                  transportation: {
-                    ...prev.transportation,
-                    publicTransit: Number(e.target.value)
-                  }
-                }))
-              }
-            />
-          </div>
-          <div>
-            <Label htmlFor="carbon-flights-per-year">Flights per Year</Label>
-            <Input inputMode="numeric" name="flights" autoComplete="off" id="carbon-flights-per-year"
-              type="number"
-              value={factors.transportation.flights}
-              onChange={(e) => 
-                setFactors((prev) => ({
-                  ...prev,
-                  transportation: {
-                    ...prev.transportation,
-                    flights: Number(e.target.value)
-                  }
-                }))
-              }
-            />
-          </div>
-        </div>
-      </Card>
-
-      {/* Lifestyle Section */}
-      <Card className="p-6">
-        <h3 className="mb-4 text-lg font-semibold">Lifestyle</h3>
-        <div className="space-y-4">
-          <div>
-            <Label htmlFor="carbon-diet-type">Diet Type</Label>
-            <Select
-              value={factors.lifestyle.dietType}
-              onValueChange={(value: "meat-heavy" | "average" | "vegetarian" | "vegan") =>
-                setFactors((prev) => ({
-                  ...prev,
-                  lifestyle: {
-                    ...prev.lifestyle,
-                    dietType: value
-                  }
-                }))
-              }
-            >
-              <SelectTrigger id="carbon-diet-type">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="meat-heavy">Meat Heavy</SelectItem>
-                <SelectItem value="average">Average</SelectItem>
-                <SelectItem value="vegetarian">Vegetarian</SelectItem>
-                <SelectItem value="vegan">Vegan</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
-          <div className="space-y-2">
-            <label className="flex cursor-pointer items-center space-x-2">
-              <input
-                type="checkbox"
-                checked={factors.lifestyle.recycling}
-                onChange={(e) => 
-                  setFactors((prev) => ({
-                    ...prev,
-                    lifestyle: {
-                      ...prev.lifestyle,
-                      recycling: e.target.checked
-                    }
-                  }))
-                }
-                className="size-4 rounded border-border"
-              />
-              <span className="text-sm font-medium leading-none">Regular Recycling</span>
-            </label>
-            <label className="flex cursor-pointer items-center space-x-2">
-              <input
-                type="checkbox"
-                checked={factors.lifestyle.composting}
-                onChange={(e) => 
-                  setFactors((prev) => ({
-                    ...prev,
-                    lifestyle: {
-                      ...prev.lifestyle,
-                      composting: e.target.checked
-                    }
-                  }))
-                }
-                className="size-4 rounded border-border"
-              />
-              <span className="text-sm font-medium leading-none">Home Composting</span>
-            </label>
-          </div>
-        </div>
-      </Card>
-
-      {/* Results Section */}
-      <Card className="p-6" role="status" aria-live="polite">
-        <h3 className="mb-4 text-lg font-semibold">Your Carbon Footprint</h3>
-        <div className="space-y-4">
-          <div>
-            <p className="text-2xl font-bold">{formatNumber(impact.total, 1)} metric tons CO₂e/year</p>
-            <p className="text-sm text-muted-foreground">
-              The average American footprint is 16 metric tons CO₂e/year
+          ) : null}
+          <p className="mt-3! lg:hidden">
+            The average American footprint is 16 metric tons CO₂e/year.
+          </p>
+          {actions.length > 0 ? (
+            <ul className="mt-3 space-y-2">
+              {actions.map((action) => (
+                <li key={action.href}>
+                  <Link href={action.href} className="link tap font-bold">
+                    {action.text}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          ) : null}
+          <Assumptions>
+            <p>
+              {CO2_FACTORS.electricity} lb of CO₂ per kWh, {CO2_FACTORS.gas} lb per therm of gas,{" "}
+              {CO2_FACTORS.car} lb per gallon of gasoline, {CO2_FACTORS.publicTransit} lb per
+              transit mile and {formatNumber(CO2_FACTORS.flight)} lb per average domestic flight.
             </p>
-          </div>
-          <div className="space-y-2">
-            <p>Breakdown:</p>
-            <ul className="list-inside list-disc space-y-1 text-sm">
-              <li>Home Energy: {formatNumber(impact.breakdown.home, 1)} tons CO₂e</li>
-              <li>Transportation: {formatNumber(impact.breakdown.transport, 1)} tons CO₂e</li>
-              <li>Lifestyle: {formatNumber(impact.breakdown.lifestyle, 1)} tons CO₂e</li>
-            </ul>
-          </div>
-          <div className="space-y-2">
-            <p className="font-semibold">Recommended Actions:</p>
-            <ul className="space-y-2">
-              {impact.breakdown.home > 4 && (
-                <li>
-                  <Link href="/guides-and-tips/green-home" className="text-primary hover:underline">
-                    → Explore home energy efficiency upgrades
-                  </Link>
-                </li>
-              )}
-              {impact.breakdown.transport > 4 && (
-                <li>
-                  <Link href="/guides-and-tips/clean-transport" className="text-primary hover:underline">
-                    → Consider electric or hybrid vehicles
-                  </Link>
-                </li>
-              )}
-              {impact.breakdown.lifestyle > 3 && (
-                <li>
-                  <Link href="/guides-and-tips/zero-waste" className="text-primary hover:underline">
-                    → Learn about reducing waste and sustainable diet choices
-                  </Link>
-                </li>
-              )}
-            </ul>
-          </div>
-        </div>
-      </Card>
-    </div>
+            <p>
+              A year of eating counts as {CO2_FACTORS.diet["meat-heavy"]} metric tons with a lot of
+              meat, {CO2_FACTORS.diet.average} on average, {CO2_FACTORS.diet.vegetarian} vegetarian
+              and {CO2_FACTORS.diet.vegan} vegan.
+            </p>
+            <p>
+              Recycling takes 5% off the total and composting 2%. The three lines above are before
+              that.
+            </p>
+          </Assumptions>
+        </>
+      }
+      fields={
+        <>
+          <FieldGroup title="Home energy">
+            <NumberField
+              id="carbon-monthly-electricity-usage"
+              name="electricity"
+              label="Electricity a month (kWh)"
+              value={homeEnergy.electricity}
+              onChange={(electricity) => setHome({ electricity })}
+            />
+            <NumberField
+              id="carbon-monthly-natural-gas-usage"
+              name="gas"
+              label="Natural gas a month (therms)"
+              value={homeEnergy.gas}
+              onChange={(gas) => setHome({ gas })}
+            />
+            <div className="sm:col-span-2">
+              <div className="flex items-baseline justify-between gap-4">
+                <Label>Electricity from renewables</Label>
+                <span className="text-lg font-bold">{homeEnergy.renewable}%</span>
+              </div>
+              <Slider
+                thumbLabel="Renewable energy percentage"
+                value={[homeEnergy.renewable]}
+                onValueChange={(value) => setHome({ renewable: value[0] ?? homeEnergy.renewable })}
+                max={100}
+                step={1}
+                className="h-11"
+              />
+            </div>
+          </FieldGroup>
+
+          <FieldGroup title="Transportation">
+            <NumberField
+              id="carbon-annual-car-miles"
+              name="carMiles"
+              label="Car miles a year"
+              value={transportation.carMiles}
+              onChange={(carMiles) => setTransport({ carMiles })}
+            />
+            <NumberField
+              id="carbon-car-fuel-efficiency"
+              name="carEfficiency"
+              label="Car fuel efficiency (MPG)"
+              min={1}
+              value={transportation.carEfficiency}
+              onChange={(carEfficiency) => setTransport({ carEfficiency })}
+            />
+            <NumberField
+              id="carbon-annual-public-transit-miles"
+              name="publicTransit"
+              label="Public transit miles a year"
+              value={transportation.publicTransit}
+              onChange={(publicTransit) => setTransport({ publicTransit })}
+            />
+            <NumberField
+              id="carbon-flights-per-year"
+              name="flights"
+              label="Flights a year"
+              inputMode="numeric"
+              value={transportation.flights}
+              onChange={(flights) => setTransport({ flights })}
+            />
+          </FieldGroup>
+
+          <FieldGroup title="Food and waste">
+            <ChoiceField
+              id="carbon-diet-type"
+              label="What you eat"
+              value={lifestyle.dietType}
+              onChange={(dietType) => setLifestyle({ dietType })}
+              options={[
+                ["meat-heavy", "A lot of meat"],
+                ["average", "Average"],
+                ["vegetarian", "Vegetarian"],
+                ["vegan", "Vegan"],
+              ]}
+            />
+            <div className="self-end">
+              <CheckField
+                label="We recycle regularly"
+                checked={lifestyle.recycling}
+                onChange={(recycling) => setLifestyle({ recycling })}
+              />
+              <CheckField
+                label="We compost at home"
+                checked={lifestyle.composting}
+                onChange={(composting) => setLifestyle({ composting })}
+              />
+            </div>
+          </FieldGroup>
+        </>
+      }
+    />
   )
 }

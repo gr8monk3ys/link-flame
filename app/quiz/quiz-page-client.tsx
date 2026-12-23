@@ -6,9 +6,8 @@ import { Button } from '@/components/ui/button';
 import { QuizProgress } from '@/components/quiz/QuizProgress';
 import { QuizQuestion } from '@/components/quiz/QuizQuestion';
 import { QuizResults } from '@/components/quiz/QuizResults';
-import { cn } from '@/lib/utils';
 import { csrfHeaders, fetchCsrfToken } from '@/lib/csrf-client';
-import { ArrowLeft, ArrowRight, Loader2, Leaf, Sparkles } from 'lucide-react';
+import { SmallLabel } from '@/components/matchbox/Matchbox';
 
 interface QuizOption {
   value: string;
@@ -161,182 +160,94 @@ export function QuizPageClient() {
   const isLastQuestion = currentQuestionIndex === questions.length - 1;
 
   return (
-    <div className="flex min-h-[calc(100vh-4rem)] items-center justify-center py-12">
-      <div className="container max-w-3xl px-4">
-        {/* Intro Screen */}
-        {state === 'intro' && (
-          <div
-            className={cn(
-              'space-y-8 text-center',
-              'duration-500 animate-in fade-in-0 slide-in-from-bottom-4'
-            )}
-          >
-            {/* Hero section */}
-            <div className="space-y-4">
-              <div className="mx-auto mb-6 flex size-20 items-center justify-center rounded-full bg-primary/10">
-                <Leaf className="size-10 text-primary" />
-              </div>
-              <h1 className="text-3xl font-bold tracking-tight sm:text-4xl md:text-5xl">
-                Find Your Perfect
-                <br />
-                <span className="text-primary">Eco-Friendly Products</span>
-              </h1>
-              <p className="mx-auto max-w-lg text-lg text-muted-foreground sm:text-xl">
-                Answer a few quick questions about your lifestyle and preferences,
-                and we&rsquo;ll recommend sustainable products tailored just for you.
-              </p>
-            </div>
-
-            {/* How it works */}
-            <div className="mx-auto grid max-w-2xl gap-6 py-8 sm:grid-cols-3">
-              <div className="flex flex-col items-center gap-3 p-4">
-                <div className="flex size-12 items-center justify-center rounded-full bg-muted text-xl font-semibold">
-                  1
-                </div>
-                <h2 className="font-medium">Tell Us About You</h2>
-                <p className="text-center text-sm text-muted-foreground">
-                  Share your sustainability goals and preferences
-                </p>
-              </div>
-              <div className="flex flex-col items-center gap-3 p-4">
-                <div className="flex size-12 items-center justify-center rounded-full bg-muted text-xl font-semibold">
-                  2
-                </div>
-                <h2 className="font-medium">We Analyze</h2>
-                <p className="text-center text-sm text-muted-foreground">
-                  Our algorithm finds products that match your needs
-                </p>
-              </div>
-              <div className="flex flex-col items-center gap-3 p-4">
-                <div className="flex size-12 items-center justify-center rounded-full bg-muted text-xl font-semibold">
-                  3
-                </div>
-                <h2 className="font-medium">Get Recommendations</h2>
-                <p className="text-center text-sm text-muted-foreground">
-                  Discover personalized eco-friendly products
-                </p>
-              </div>
-            </div>
-
-            {/* CTA */}
-            <div className="space-y-4">
-              <Button
-                size="lg"
-                onClick={handleStartQuiz}
-                disabled={isLoadingQuestions}
-                className="gap-2 px-12 py-6 text-lg"
-              >
-                {isLoadingQuestions ? (
-                  <>
-                    <span className="inline-flex shrink-0 animate-spin"><Loader2 className="size-5" /></span>
-                    Loading…
-                  </>
-                ) : (
-                  <>
-                    <Sparkles className="size-5" />
-                    Start Quiz
-                  </>
-                )}
-              </Button>
-              <p className="text-sm text-muted-foreground">
-                Takes less than 2 minutes - No account required
-              </p>
-            </div>
-
-            {error && (
-              <p className="mt-4 text-sm text-destructive" role="alert">{error}</p>
-            )}
-          </div>
-        )}
-
-        {/* Questions Screen */}
-        {state === 'questions' && currentQuestion && (
-          <div className="space-y-8 duration-300 animate-in fade-in-0">
-            <QuizProgress
-              currentStep={currentQuestionIndex + 1}
-              totalSteps={questions.length}
-            />
-
-            <div className="rounded-xl border bg-card p-6 shadow-xs sm:p-8">
-              <QuizQuestion
-                question={currentQuestion.question}
-                options={currentQuestion.options}
-                questionType={currentQuestion.questionType}
-                selectedValue={answers[currentQuestion.visibleId] || null}
-                onSelect={handleAnswer}
-              />
-            </div>
-
-            {error && (
-              <p className="text-center text-sm text-destructive" role="alert">{error}</p>
-            )}
-
-            <div className="flex items-center justify-between">
-              <Button
-                variant="ghost"
-                onClick={handleBack}
-              >
-                <ArrowLeft className="mr-2 size-4" />
-                Back
-              </Button>
-
-              {isLastQuestion ? (
-                <Button
-                  size="lg"
-                  onClick={handleSubmit}
-                  disabled={!canProceed() || isSubmitting}
-                >
-                  {isSubmitting ? (
-                    <>
-                      <span className="mr-2 inline-flex shrink-0 animate-spin"><Loader2 className="size-4" /></span>
-                      Getting Results…
-                    </>
-                  ) : (
-                    <>
-                      Get My Recommendations
-                      <Sparkles className="ml-2 size-4" />
-                    </>
-                  )}
-                </Button>
-              ) : (
-                <Button
-                  size="lg"
-                  onClick={handleNext}
-                  disabled={!canProceed()}
-                >
-                  Next
-                  <ArrowRight className="ml-2 size-4" />
-                </Button>
-              )}
-            </div>
-          </div>
-        )}
-
-        {/* Loading Screen */}
-        {state === 'loading' && (
-          <div className="py-16 text-center duration-300 animate-in fade-in-0">
-            <span role="status"><span className="mx-auto mb-6 flex w-fit shrink-0 animate-spin"><Loader2 className="size-16 text-primary" /></span><span className="sr-only">Loading…</span></span>
-            <h2 className="mb-2 text-2xl font-semibold">
-              Finding Your Perfect Products
-            </h2>
-            <p className="text-muted-foreground">
-              Analyzing your preferences to curate personalized recommendations…
+    <div className="mx-auto w-full max-w-3xl pb-20 pt-4 sm:pt-10">
+      {state === 'intro' && (
+        <div className="grid items-center gap-8 sm:grid-cols-[1fr_16rem]">
+          <div>
+            <h1>What should you swap first?</h1>
+            <p className="mt-5 max-w-lg text-lg text-muted-foreground">
+              Five questions about your home: which room to start with, what matters to you, and
+              how many of you there are. Then we show the guides that fit your answers.
             </p>
+            <Button
+              size="lg"
+              onClick={handleStartQuiz}
+              disabled={isLoadingQuestions}
+              className="mt-8"
+            >
+              {isLoadingQuestions ? 'Loading…' : 'Start the quiz'}
+            </Button>
+            <p className="mt-4 text-muted-foreground">
+              It takes about two minutes, and you don&rsquo;t need an account.
+            </p>
+            {error && (
+              <p className="mt-4 text-destructive" role="alert">{error}</p>
+            )}
           </div>
-        )}
+          <SmallLabel art="match" tone="yellow" className="max-w-52 sm:max-w-none" />
+        </div>
+      )}
 
-        {/* Results Screen */}
-        {state === 'results' && results && (
-          <div className="duration-500 animate-in fade-in-0 slide-in-from-bottom-4">
-            <QuizResults
-              visibleId={results.visibleId}
-              products={results.products}
-              onRetakeQuiz={handleRetakeQuiz}
-              showShareButton={true}
+      {/* The questions did not arrive: say so, with a way to try again. */}
+      {state === 'questions' && !currentQuestion && !isLoadingQuestions && (
+        <div role="alert">
+          <h1 className="text-section-title">The questions did not load</h1>
+          <p className="mt-3 text-lg text-muted-foreground">{error ?? 'Please try again in a moment.'}</p>
+          <Button onClick={fetchQuestions} className="mt-6">Try again</Button>
+        </div>
+      )}
+
+      {state === 'questions' && currentQuestion && (
+        <div>
+          <QuizProgress currentStep={currentQuestionIndex + 1} totalSteps={questions.length} />
+
+          <div className="mt-8">
+            <QuizQuestion
+              question={currentQuestion.question}
+              options={currentQuestion.options}
+              questionType={currentQuestion.questionType}
+              selectedValue={answers[currentQuestion.visibleId] || null}
+              onSelect={handleAnswer}
             />
           </div>
-        )}
-      </div>
+
+          {error && (
+            <p className="mt-6 text-destructive" role="alert">{error}</p>
+          )}
+
+          <div className="mt-8 flex items-center justify-between gap-4">
+            <Button variant="outline" size="lg" onClick={handleBack}>
+              Back
+            </Button>
+
+            {isLastQuestion ? (
+              <Button size="lg" onClick={handleSubmit} disabled={!canProceed() || isSubmitting}>
+                {isSubmitting ? 'Finding your guides…' : 'See my guides'}
+              </Button>
+            ) : (
+              <Button size="lg" onClick={handleNext} disabled={!canProceed()}>
+                Next
+              </Button>
+            )}
+          </div>
+        </div>
+      )}
+
+      {state === 'loading' && (
+        <div className="py-16 text-center" role="status">
+          <span className="loading-spinner mx-auto block" />
+          <p className="mt-6 text-lg font-bold">Finding your guides…</p>
+        </div>
+      )}
+
+      {state === 'results' && results && (
+        <QuizResults
+          visibleId={results.visibleId}
+          products={results.products}
+          area={typeof answers.q1 === 'string' ? answers.q1 : undefined}
+          onRetakeQuiz={handleRetakeQuiz}
+        />
+      )}
     </div>
   );
 }

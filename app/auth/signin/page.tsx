@@ -5,10 +5,8 @@ import { useState, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { getSafeCallbackUrl } from "@/lib/safe-redirect";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { AuthPage, Field, FormError } from "@/components/account/AuthPage";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 
 function SignInForm() {
   const router = useRouter();
@@ -33,82 +31,64 @@ function SignInForm() {
       });
 
       if (result?.error) {
-        setError("Invalid email or password");
+        setError("That email and password don’t match an account. Check both and try again.");
       } else {
         router.push(callbackUrl);
         router.refresh();
       }
     } catch (err) {
-      setError("An error occurred. Please try again.");
+      setError("Sign-in didn’t go through. Please try again.");
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div className="container flex min-h-[calc(100vh-200px)] items-center justify-center">
-      <Card className="w-full max-w-md">
-        <CardHeader>
-          <CardTitle as="h1">Sign In</CardTitle>
-          <CardDescription>
-            Enter your credentials to access your account
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <form onSubmit={handleSubmit} className="space-y-4">
-            <div className="space-y-2">
-              <Label htmlFor="email">Email</Label>
-              <Input name="email" autoComplete="email" spellCheck={false}
-                id="email"
-                type="email"
-                placeholder="you@example.com"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                required
-                disabled={loading}
-              />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="password">Password</Label>
-              <Input name="password" autoComplete="current-password"
-                id="password"
-                type="password"
-                placeholder="••••••••"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                required
-                disabled={loading}
-              />
-            </div>
-            {error && (
-              <div className="rounded bg-red-50 p-3 text-sm text-red-600 dark:bg-red-950/40 dark:text-red-400" role="alert">
-                {error}
-              </div>
-            )}
-            <div className="flex justify-end">
-              <Link href="/auth/forgot-password" className="text-sm text-primary hover:underline">
-                Forgot password?
-              </Link>
-            </div>
-            <Button type="submit" className="w-full" disabled={loading}>
-              {loading ? "Signing in…" : "Sign In"}
-            </Button>
-          </form>
-          <div className="mt-4 text-center text-sm">
-            Don&rsquo;t have an account?{" "}
-            <Link href="/auth/signup" className="text-primary hover:underline">
-              Sign up
-            </Link>
-          </div>
-        </CardContent>
-      </Card>
-    </div>
+    <AuthPage art="key" title="Sign in">
+      <form onSubmit={handleSubmit} className="space-y-5">
+        <Field
+          id="email"
+          name="email"
+          label="Email"
+          type="email"
+          autoComplete="email"
+          spellCheck={false}
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          required
+          disabled={loading}
+        />
+        <Field
+          id="password"
+          name="password"
+          label="Password"
+          type="password"
+          autoComplete="current-password"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          required
+          disabled={loading}
+        />
+        <FormError>{error}</FormError>
+        <Button type="submit" size="lg" className="w-full" disabled={loading}>
+          {loading ? "Signing in…" : "Sign in"}
+        </Button>
+      </form>
+      <div className="mt-5 flex flex-wrap justify-between gap-x-6 gap-y-1">
+        <Link href="/auth/signup" className="link tap font-semibold">
+          Create an account
+        </Link>
+        <Link href="/auth/forgot-password" className="link tap font-semibold">
+          Forgot password?
+        </Link>
+      </div>
+    </AuthPage>
   );
 }
 
 export default function SignInPage() {
   return (
-    <Suspense fallback={<div className="container flex min-h-[calc(100vh-200px)] items-center justify-center" role="status">Loading…</div>}>
+    <Suspense fallback={<div className="py-20 text-center" role="status">Loading…</div>}>
       <SignInForm />
     </Suspense>
   );

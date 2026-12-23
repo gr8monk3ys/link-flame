@@ -2,9 +2,8 @@ import * as React from "react"
 
 import { cn } from "@/lib/utils"
 
-// Paper Card on Paper, one hairline, 18px corners, no shadow at rest or on
-// hover (DESIGN.md → Elevation → The Flat Paper Rule). An interactive card
-// warms its border on hover at the call site (`hover:border-primary/45`).
+// A panel for a form or a summary: one solid keyline, no shadow. A list is not
+// a card; use rows.
 const Card = React.forwardRef<
   HTMLDivElement,
   React.HTMLAttributes<HTMLDivElement>
@@ -12,7 +11,7 @@ const Card = React.forwardRef<
   <div
     ref={ref}
     className={cn(
-      "rounded-xl border border-border bg-card text-card-foreground transition-colors duration-200",
+      "rounded-lg border-2 border-foreground/15 bg-card text-card-foreground",
       className
     )}
     {...props}
@@ -38,8 +37,7 @@ CardHeader.displayName = "CardHeader"
  * <h1> needs <h2>; defaulting every one to <h3> skipped a level and failed
  * `heading-order`. The fix is the level, never demoting the heading to a div.
  *
- * The title is set in the display face at Card Title size (DESIGN.md →
- * Typography → Hierarchy); the base layer gives every heading Fraunces.
+ * The base layer sets every h1 to h3 in the display face.
  */
 const CardTitle = React.forwardRef<
   HTMLHeadingElement,

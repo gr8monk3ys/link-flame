@@ -1,11 +1,11 @@
 #!/usr/bin/env node
 /**
- * generate-brand.mjs — every static brand asset, from one path.
+ * generate-brand.mjs: every static brand asset, from one path.
  *
  *   bun run brand:generate        (node scripts/generate-brand.mjs)
  *
- * The mark is the leaf-flame: a square Moss plate with a leaf whose tip rises
- * into a flame cut out of it in paper (components/brand/Logo.tsx has the
+ * The mark is the leaf-flame: a square of match red with a leaf whose tip rises
+ * into a flame cut out of it (components/brand/Logo.tsx has the
  * rationale). This script is the source of truth for everything under
  * public/brand/, the favicons, app icons and OG image in public/, and
  * docs/brand/lockups.png; the output is committed so the build never runs it.
@@ -33,6 +33,8 @@ import { fileURLToPath } from "node:url"
 import { Resvg } from "@resvg/resvg-js"
 import pngToIco from "png-to-ico"
 
+import { TONES, labelArtSvg } from "./lib/label-art.mjs"
+
 // opentype.js ships CJS; createRequire keeps this file plain ESM.
 const require = createRequire(import.meta.url)
 const opentype = require("opentype.js")
@@ -41,18 +43,20 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..")
 const PUBLIC = join(ROOT, "public")
 const BRAND = join(PUBLIC, "brand")
 const DOCS = join(ROOT, "docs", "brand")
-const DISPLAY_FONT = join(ROOT, "node_modules/@fontsource/fraunces/files/fraunces-latin-700-normal.woff")
-const MONO_FONT = join(ROOT, "node_modules/@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-500-normal.woff")
+const DISPLAY_FONT = join(
+  ROOT,
+  "node_modules/@fontsource/londrina-solid/files/londrina-solid-latin-900-normal.woff"
+)
 
 /* ------------------------------------------------------------------ tokens */
 
-// The notebook palette. Literal because an SVG file has no CSS variables.
-const MOSS = "#456336" // hsl(100 30% 30%)
-const MOSS_NIGHT = "#abc99c" // hsl(100 30% 70%)
-const PAPER = "#f9f8f5"
-const NIGHT = "#111317"
-const INK = "#1a1f23"
-const NIGHT_INK = "#fafafa"
+// The label inks. Literal because an SVG file has no CSS variables.
+const RED = "#c82419" // hsl(4 78% 44%)
+const YELLOW = "#fbc523" // hsl(45 96% 56%)
+const WHITE = "#ffffff"
+const NIGHT = "#092125" // hsl(189 62% 9%)
+const INK = "#0f2229" // hsl(195 45% 11%)
+const NIGHT_INK = "#f7f5ed"
 
 /* -------------------------------------------------------------------- mark */
 
@@ -64,9 +68,9 @@ const MARK_PATH =
 const LEAF_PATH = MARK_PATH.slice(MARK_PATH.indexOf("M16"), MARK_PATH.indexOf("M10.4"))
 const MARK_UNITS = 24
 
-// Fraunces 700: sCapHeight 1400 / unitsPerEm 2000.
-const CAP_HEIGHT = 0.7
-const TRACKING = -0.02
+// Londrina Solid 900: sCapHeight 722 / unitsPerEm 1000.
+const CAP_HEIGHT = 0.722
+const TRACKING = 0.004
 
 const markPath = (fill) => `<path fill="${fill}" fill-rule="evenodd" d="${MARK_PATH}"/>`
 
@@ -77,18 +81,18 @@ function markSvg(fill) {
 
 /**
  * The mark with the leaf filled (the favicon form). Outside the plate stays
- * transparent, but the leaf is paper rather than a hole so the favicon reads
+ * transparent, but the leaf is white rather than a hole so the favicon reads
  * the same on a light and a dark tab strip. The slit is part of MARK_PATH, so
- * it is drawn in ink on top of the paper leaf.
+ * it is drawn in ink on top of the white leaf.
  */
 function faviconSvg() {
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${MARK_UNITS} ${MARK_UNITS}"><path fill="${PAPER}" d="${LEAF_PATH}"/>${markPath(MOSS)}</svg>`
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${MARK_UNITS} ${MARK_UNITS}"><path fill="${WHITE}" d="${LEAF_PATH}"/>${markPath(RED)}</svg>`
 }
 
-/** The mark on a paper ground with `padding` (fraction of the side) around it. No transparency. */
+/** The mark bled to the edges, with `padding` (fraction of the side) around the leaf. No transparency. */
 function appIconSvg(padding) {
   const inner = 1 - padding * 2
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1 1"><rect width="1" height="1" fill="${PAPER}"/><g transform="translate(${padding} ${padding}) scale(${inner / MARK_UNITS})">${markPath(MOSS)}</g></svg>`
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1 1"><rect width="1" height="1" fill="${RED}"/><g transform="translate(${padding} ${padding}) scale(${inner / MARK_UNITS})"><path fill="${WHITE}" d="${LEAF_PATH}"/>${markPath(RED)}</g></svg>`
 }
 
 /* ---------------------------------------------------------------- wordmark */
@@ -202,41 +206,48 @@ function png(svg, width, background) {
 const dataUri = (buf) => `data:image/png;base64,${buf.toString("base64")}`
 
 /**
- * public/og.png — 1200×630 on paper: the mark, "Link Flame" in Fraunces 700
- * Ink with "Flame" in Moss, and the kicker in Plex Mono beneath. Flat; no
- * gradient, no photo.
+ * public/og.png, 1200 by 630: a matchbox label. Red ground, white keyline, the
+ * name in the block lettering, one struck match, and the striker underneath.
  */
-function ogSvg(display, mono) {
+function ogSvg(display) {
   const W = 1200
   const H = 630
-  const X = 96
-  const M = 112 // mark side
-  const cap = 104
-  const fontSize = cap / CAP_HEIGHT
-  const wm = wordmark(display, X, 400, fontSize)
-  if (wm.bbox.x2 > W - X) throw new Error(`og wordmark overflows: ${wm.bbox.x2}`)
-  const kicker = textPath(mono, "Everyday essentials, minus the plastic.", X, 470, 26, 0.02)
+  const STRIKER = 54
+  const INSET = 30
+  const X = 92
+  const { ground, one, two } = TONES.red
+  const link = textPath(display, "Link", X, 322, 212)
+  const flame = textPath(display, "Flame", X, 494, 212)
+  const line = textPath(display, "Everyday things, minus the plastic", X + 4, 126, 42)
+  const art = 500
+  if (flame.bbox.x2 > W - INSET - art) throw new Error(`og lettering overflows: ${flame.bbox.x2}`)
+  const dots = []
+  for (let y = H - STRIKER + 8; y < H; y += 12)
+    for (let x = 6; x < W; x += 12) dots.push(`M${x} ${y}h3v3h-3z`)
   return (
     `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">` +
-    `<rect width="${W}" height="${H}" fill="${PAPER}"/>` +
-    `<g transform="translate(${X} ${X}) scale(${r2(M / MARK_UNITS)})">${markPath(MOSS)}</g>` +
-    `<path fill="${INK}" d="${wm.link}"/>` +
-    `<path fill="${MOSS}" d="${wm.flame}"/>` +
-    `<path fill="${INK}" opacity="0.72" d="${kicker.d}"/>` +
+    `<rect width="${W}" height="${H}" fill="${ground}"/>` +
+    `<rect x="${INSET}" y="${INSET}" width="${W - INSET * 2}" height="${H - STRIKER - INSET * 2}" rx="6" fill="none" stroke="${one}" stroke-width="8"/>` +
+    `<path fill="${one}" d="${line.d}"/>` +
+    `<path fill="${one}" d="${link.d}"/>` +
+    `<path fill="${two}" d="${flame.d}"/>` +
+    labelArtSvg("match", "red", { x: W - INSET - art, y: 58, width: art }) +
+    `<rect y="${H - STRIKER}" width="${W}" height="${STRIKER}" fill="#542f2b"/>` +
+    `<path fill="#855047" d="${dots.join("")}"/>` +
     `</svg>`
   )
 }
 
 /**
- * docs/brand/lockups.png — a 2x contact sheet: the mark at 16/32/88, the two
+ * docs/brand/lockups.png, a 2x contact sheet: the mark at 16/32/88, the two
  * lockups, by day and by night.
  */
-function contactSheet(display, mono) {
+function contactSheet(display) {
   const W = 1200
   const H = 760
   const rows = [
-    { y: 0, bg: PAPER, mark: MOSS, ink: INK, label: "PAPER · MOSS #456336" },
-    { y: H / 2, bg: NIGHT, mark: MOSS_NIGHT, ink: NIGHT_INK, label: "NIGHT · MOSS #ABC99C" },
+    { y: 0, bg: WHITE, mark: RED, ink: INK, label: "On white: match red #c82419" },
+    { y: H / 2, bg: NIGHT, mark: YELLOW, ink: NIGHT_INK, label: "At night: sulphur yellow #fbc523" },
   ]
   const parts = []
   for (const row of rows) {
@@ -259,7 +270,7 @@ function contactSheet(display, mono) {
     parts.push(
       `<image x="${x + 48 + hw + 96}" y="${row.y + 40}" width="${sw}" height="${sw * 1.1}" preserveAspectRatio="xMidYMin" href="${dataUri(png(lockup("stacked"), sw * 2, row.bg))}"/>`
     )
-    const label = textPath(mono, `${row.label} · MARK 16 / 32 / 88 · HORIZONTAL · STACKED`, 48, row.y + H / 2 - 40, 13, 0.12)
+    const label = textPath(display, row.label, 48, row.y + H / 2 - 40, 24)
     parts.push(`<path fill="${row.ink}" opacity="0.6" d="${label.d}"/>`)
   }
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}">${parts.join("")}</svg>`
@@ -272,18 +283,17 @@ async function main() {
   await mkdir(BRAND, { recursive: true })
   await mkdir(DOCS, { recursive: true })
   const display = await loadFont(DISPLAY_FONT)
-  const mono = await loadFont(MONO_FONT)
 
   const lockup = (variant, night) =>
     lockupSvg(display, {
       variant,
-      markFill: night ? MOSS_NIGHT : MOSS,
+      markFill: night ? YELLOW : RED,
       inkFill: night ? NIGHT_INK : INK,
-      accentFill: night ? MOSS_NIGHT : MOSS,
+      accentFill: night ? YELLOW : RED,
     })
   const svgs = {
-    "mark.svg": markSvg(MOSS),
-    "mark-dark.svg": markSvg(MOSS_NIGHT),
+    "mark.svg": markSvg(RED),
+    "mark-dark.svg": markSvg(YELLOW),
     "mark-mono.svg": markSvg("#000"),
     "logo-horizontal.svg": lockup("horizontal", false),
     "logo-horizontal-dark.svg": lockup("horizontal", true),
@@ -300,13 +310,12 @@ async function main() {
   const pngs = {
     "favicon-16x16.png": png(favicon, 16),
     "favicon-32x32.png": png(favicon, 32),
-    "apple-touch-icon.png": png(appIconSvg(0.12), 180),
-    "android-chrome-192x192.png": png(appIconSvg(0.12), 192),
-    "android-chrome-512x512.png": png(appIconSvg(0.12), 512),
-    // Maskable safe zone is a circle of 80% diameter; a square inscribed in
-    // it has a side of 0.8/√2 ≈ 0.566, so 22% padding keeps the plate inside.
-    "android-chrome-512x512-maskable.png": png(appIconSvg(0.22), 512),
-    "og.png": png(ogSvg(display, mono), 1200),
+    "apple-touch-icon.png": png(appIconSvg(0.04), 180),
+    "android-chrome-192x192.png": png(appIconSvg(0.04), 192),
+    "android-chrome-512x512.png": png(appIconSvg(0.04), 512),
+    // The maskable safe zone is a circle of 80% diameter; this keeps the leaf inside it.
+    "android-chrome-512x512-maskable.png": png(appIconSvg(0.16), 512),
+    "og.png": png(ogSvg(display), 1200),
   }
   for (const [name, buf] of Object.entries(pngs)) {
     await writeFile(join(PUBLIC, name), buf)
@@ -316,7 +325,7 @@ async function main() {
     await pngToIco([png(favicon, 16), png(favicon, 32), png(favicon, 48)])
   )
 
-  await writeFile(join(DOCS, "lockups.png"), contactSheet(display, mono))
+  await writeFile(join(DOCS, "lockups.png"), contactSheet(display))
 
   console.log(
     `brand: ${Object.keys(svgs).length} SVGs in public/brand, icon.svg + ${Object.keys(pngs).length} PNGs + favicon.ico in public, docs/brand/lockups.png`

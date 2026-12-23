@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
+import { PICKS } from '@/config/picks'
 import { SWAP_CATEGORIES, SWAPS, type Swap } from '@/config/swaps'
 import {
   formatCheckedDate,
@@ -18,7 +19,6 @@ const HTTPS = /^https:\/\/[^\s]+$/
 function urlsOf(swap: Swap): string[] {
   return [
     swap.url,
-    ...(swap.affiliateUrl ? [swap.affiliateUrl] : []),
     ...swap.sources.map((source) => source.url),
     ...swap.confirmed.map((finding) => finding.sourceUrl),
     ...swap.notProven.flatMap((finding) => (finding.sourceUrl ? [finding.sourceUrl] : [])),
@@ -92,10 +92,6 @@ describe('checked swaps data', () => {
       expect(urlsOf(swap)).not.toContain('https://meliorameansbetter.com/products/laundry-powder')
     }
   })
-
-  it('ships with no paid link until a program has accepted the shop', () => {
-    expect(SWAPS.filter((swap) => swap.affiliateUrl)).toEqual([])
-  })
 })
 
 describe('swap helpers', () => {
@@ -114,17 +110,17 @@ describe('swap helpers', () => {
   })
 
   it('marks an unpaid link nofollow and a paid link sponsored', () => {
-    const unpaid = swapLink({ url: 'https://brand.example/p' })
+    const unpaid = swapLink({ slug: 'a', url: 'https://brand.example/p' }, {})
     expect(unpaid).toEqual({
       href: 'https://brand.example/p',
       paid: false,
       rel: 'nofollow noopener',
     })
 
-    const paid = swapLink({
-      url: 'https://brand.example/p',
-      affiliateUrl: 'https://network.example/r/123',
-    })
+    const paid = swapLink(
+      { slug: 'a', url: 'https://brand.example/p' },
+      { a: 'https://network.example/r/123' }
+    )
     expect(paid).toEqual({
       href: 'https://network.example/r/123',
       paid: true,
@@ -133,17 +129,18 @@ describe('swap helpers', () => {
   })
 
   it('cannot say "not paid" once a link is paid', () => {
-    const unpaid = { url: 'https://brand.example/p' }
-    const paid = { ...unpaid, affiliateUrl: 'https://network.example/r/123' }
+    const unpaid = { slug: 'a', url: 'https://brand.example/p' }
+    const paid = { slug: 'b', url: 'https://brand.example/q' }
+    const links = { b: 'https://network.example/r/123' }
 
-    expect(swapPageDisclosure(unpaid)).toContain('not paid')
-    expect(swapPageDisclosure(paid)).toContain('paid link')
-    expect(swapPageDisclosure(paid)).toContain('commission')
-    expect(swapPageDisclosure(paid)).not.toContain('not paid')
+    expect(swapPageDisclosure(unpaid, links)).toContain('not paid')
+    expect(swapPageDisclosure(paid, links)).toContain('paid link')
+    expect(swapPageDisclosure(paid, links)).toContain('commission')
+    expect(swapPageDisclosure(paid, links)).not.toContain('not paid')
 
-    expect(swapIndexDisclosure([unpaid])).toContain('No link on these pages is paid')
-    expect(swapIndexDisclosure([unpaid, paid])).toContain('commission')
-    expect(swapIndexDisclosure([unpaid, paid])).not.toContain('No link on these pages is paid')
+    expect(swapIndexDisclosure([unpaid], links)).toContain('No link on these pages is paid')
+    expect(swapIndexDisclosure([unpaid, paid], links)).toContain('commission')
+    expect(swapIndexDisclosure([unpaid, paid], links)).not.toContain('No link on these pages is paid')
   })
 
   it('reads the newest check date', () => {
@@ -168,5 +165,19 @@ describe('swap helpers', () => {
     expect(sourceHost('https://www.bcorporation.net/en-us/find-a-b-corp/')).toBe('bcorporation.net')
     expect(sourceHost('https://data.epa.gov/efservice/x')).toBe('data.epa.gov')
     expect(sourceHost('not a url')).toBe('not a url')
+  })
+})
+
+describe('a product on both a guide and a swap page', () => {
+  const amount = (price: string) => price.match(/\$\d+(?:\.\d{2})?/)?.[0]
+
+  it('shows the same price on both, as read from the same seller page', () => {
+    const shared = PICKS.flatMap((pick) =>
+      SWAPS.filter((swap) => swap.url === pick.url).map((swap) => ({ pick, swap }))
+    )
+    expect(shared.length).toBeGreaterThan(0)
+    for (const { pick, swap } of shared) {
+      expect(amount(swap.price), swap.slug).toBe(amount(pick.price))
+    }
   })
 })

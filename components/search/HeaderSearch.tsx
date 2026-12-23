@@ -78,17 +78,17 @@ export function HeaderSearch({ className }: HeaderSearchProps) {
           Name). The name now comes from whichever of the two layouts below is
           the visible one. */}
       <button type="button" onClick={openSearch} className={cn('inline-flex', className)}>
-        {/* Mobile: a round hairline pill with the icon */}
-        <span className="cta-secondary size-8 rounded-full sm:size-9 lg:hidden">
-          <Icons.search className="size-4" aria-hidden="true" />
+        {/* Mobile: the icon alone */}
+        <span className="cta-secondary size-11 rounded-md lg:hidden">
+          <Icons.search className="size-5" aria-hidden="true" />
           <span className="sr-only">Search</span>
         </span>
 
-        {/* Desktop: the same pill, stretched, with the shortcut as a wall label */}
-        <span className="cta-secondary hidden h-9 items-center gap-2 rounded-full px-3 text-sm text-muted-foreground lg:inline-flex">
-          <Icons.search className="size-4" aria-hidden="true" />
+        {/* Desktop: the word and its shortcut */}
+        <span className="cta-secondary hidden h-11 items-center gap-2 rounded-md px-3.5 text-base lg:inline-flex">
+          <Icons.search className="size-5" aria-hidden="true" />
           <span>Search…</span>
-          <kbd className="label-mono pointer-events-none ml-3 hidden select-none items-center gap-1 normal-case tracking-normal sm:inline-flex">
+          <kbd className="meta pointer-events-none ml-3 hidden select-none items-center gap-1 sm:inline-flex">
             <span>Cmd</span>K
           </kbd>
         </span>

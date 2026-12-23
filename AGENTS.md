@@ -16,7 +16,11 @@ them every time, not only when one happens to trigger:
   `/impeccable critique` or `/impeccable audit` on it before you're done.
 - **Ponytail** is always on: the simplest code that works, no unrequested
   abstractions or dependencies. Run `ponytail-review` on the diff before
-  opening a PR and cut what the task didn't need.
+  opening a PR and cut what the task didn't need. Simplest correct fix at the
+  root cause, not the smallest diff.
+- **Corrections become checks:** a mistake corrected twice becomes a lint,
+  type or test whose error names the fix; delete the prose once it lands.
+  `scripts/agent_ratchet.py` fails any new suppression or uncited TODO.
 - **Tests:** `./scripts/verify` is the fast gate (`bun install --frozen-lockfile`, then
   `bun run verify -- lint unit`: ESLint, design check, depcruise, `tsc`,
   Vitest; no Postgres). A hook runs it before a session can finish and won't
@@ -30,7 +34,7 @@ bun install --frozen-lockfile && cp .env.example .env    # DATABASE_URL, DIRECT_
 bunx prisma migrate dev && bunx prisma db seed
 bun run dev                       # localhost:3000
 bun run lint && bunx tsc --noEmit  # tests/ is excluded from tsconfig
-bunx vitest run                    # unit (~600 tests, happy-dom)
+bunx vitest run                    # unit (happy-dom)
 bun run test:integration          # needs a real DATABASE_URL
 bunx playwright test               # E2E against `next build && next start`; PLAYWRIGHT_DEV_SERVER=true for dev server
 bun run build
@@ -41,7 +45,7 @@ bun run verify                    # exactly what CI gates on; `bun run verify --
 
 Toolchain is Node 24 as the runtime (`.nvmrc`, `engines`, `NODE_VERSION` in every workflow, `node:24-alpine` in the Dockerfile) and bun as the package manager (`packageManager`, `oven/bun` in the Dockerfile).
 
-CI (`.github/workflows/ci.yml`) runs on every PR and push to main: `Validate` (bun install --frozen-lockfile + audit), `Lint & Type Check`, `Unit Tests` (Postgres service), `E2E Tests` (Playwright, seeded Postgres), `Build`, `Lighthouse (score floors)` (production build, floors in `scripts/check-lighthouse-score.mjs`), and `Migration Check` (PRs only). Main requires Validate, Lint & Type Check, Unit Tests, E2E Tests, Build and Migration Check. `deploy.yml` is manual-dispatch only (staging/production via GitHub secrets); production actually deploys through Vercel's Git integration on every push to main, and `vercel.json` disables preview deployments for other branches. `deploy-watchdog.yml` runs daily and fails if the newest main commit has no successful Production deployment.
+CI (`.github/workflows/ci.yml`) runs on every PR and push to main: `Validate` (bun install --frozen-lockfile + audit), `Lint & Type Check`, `Unit Tests` (Postgres service), `E2E Tests` (Playwright, seeded Postgres), `Build`, `Lighthouse (score floors)` (production build, floors in `scripts/check-lighthouse-score.mjs`), and `Migration Check` (PRs only). Main requires Validate, Lint & Type Check, Unit Tests, E2E Tests, Build, Migration Check and `merge-gate/review`. `deploy.yml` is manual-dispatch only (staging/production via GitHub secrets); production actually deploys through Vercel's Git integration on every push to main, and `vercel.json` disables preview deployments for other branches. `deploy-watchdog.yml` runs daily and fails if the newest main commit has no successful Production deployment.
 
 ## Releases
 
@@ -58,9 +62,8 @@ Commits follow Conventional Commits (`feat:`, `fix:`, `perf:`, `build:`, `chore:
 - `auth.config.ts` is Edge-safe (used by `proxy.ts`); `auth.ts` adds Credentials + Prisma + bcrypt. Never import Node-only modules into `auth.config.ts`.
 - `proxy.ts` protects `/account/*` and `/admin/*` and sets the CSP + request-id headers. Policy lives in `lib/csp.ts`: only the routes in `NONCE_ROUTE_PREFIXES` get a per-request nonce (and each has a `force-dynamic` layout); everything else is prerenderable. Never read `headers()`/`cookies()` in `app/layout.tsx` — it makes every route dynamic.
 - `lib/auth.ts` (`getServerAuth`, `requireRole`), `lib/csrf.ts`, `lib/api-response.ts`, `lib/env.ts` (Zod; warns, never throws at build), `lib/session.ts` (30-day guest cart cookie), `lib/providers/CartProvider.tsx`, `lib/rate-limit.ts` (Upstash when configured, in-memory otherwise; public catalog GETs use `checkPublicReadRateLimit`, memory only, to keep Upstash commands down), `lib/safe-redirect.ts` (the only accepted `callbackUrl` shapes).
-- API routes in `app/api/*`; each exports `dynamic = 'force-dynamic'` or the Vercel build tries to prerender it without a DB.
 - `prisma/schema.prisma` (Postgres, money is `@db.Decimal(10,2)`), `prisma/seed.ts`, migrations in `prisma/migrations/`. `prisma/migrations_legacy_sqlite/` is history only.
-- Styling: `DESIGN.md` is the design system ("The Stock Ledger": paper and night neutrals shared with lscaturchio.xyz and InfiniStar, Moss ink, Fraunces / Instrument Sans / IBM Plex Mono self-hosted through `lib/fonts.ts` with `next/font/local`, flat paper, square product plates, mono figures on hairline rows). Read it before touching a className. Tailwind v4: `styles/globals.css` is the whole theme — `@import "tailwindcss"`, the HSL tokens on `:root`/`.dark`, `@theme inline` mapping them onto utility names (`--color-*`, `--radius-*` clamped at 18px, `--font-display/-body/-mono`), the base layer (focus outline, selection, grain, reduced motion) and the notebook utilities (`label-mono`, `ink-underline`, `cta-primary`, `cta-secondary`, `input-field`, `plate`, `overlay-scrim`, `text-page-title` …); there is no `tailwind.config.js`. `@theme inline` is required so `hsl(var(--x))` resolves per element and `.dark` works; never define `--spacing-*` tokens there (they shadow `max-w-*`). `bun run design:check` (`scripts/check-design-system.mjs`, in CI after lint) fails the build on a raw palette hue, a shadow, a gradient, a blur, `font-display` off a heading or an entrance animation; the names the previous system left behind are counted in its `LEGACY` ratchet, whose counts may only fall — lower a baseline in the same PR that removes the sites, and delete the entry at zero. `tests/unit/design-tokens.test.ts` measures every token pair for 4.5:1 in both themes, `tests/unit/fonts.test.ts` rejects `next/font/google`, `tests/unit/tailwind-v4-renames.test.ts` rejects v3-only spellings. `cn()` in `lib/utils.ts` (`tailwind-merge` 3).
+- Styling: `DESIGN.md` is the design system (matchbox labels: match red, sulphur yellow, safety teal and white; Londrina Solid and Familjen Grotesk self-hosted through `lib/fonts.ts` with `next/font/local`; things we sell are drawn as boxes by `components/matchbox/`). Read it before touching a className. Tailwind v4: `styles/globals.css` is the whole theme: `@import "tailwindcss"`, the HSL tokens on `:root`/`.dark`, the `tone-red`/`tone-yellow`/`tone-teal`/`tone-white` classes that swap those tokens inside a printed panel, `@theme inline` mapping them onto utility names, the base layer, and the utilities (`meta`, `tap`, `link`, `quiet-link`, `cta-primary`, `cta-secondary`, `input-field`, `bleed`, `striker`, `overlay-scrim`, `text-page-title` …); there is no `tailwind.config.js`. `@theme inline` is required so `hsl(var(--x))` resolves per element and `.dark` and the tones work; never define `--spacing-*` tokens there (they shadow `max-w-*`). `bun run design:check` (`scripts/check-design-system.mjs`, in CI after lint) fails the build on a raw palette hue, a shadow, a gradient, a blur, all-caps, an entrance animation, or `font-display` off a heading without `data-voice="display"`. `tests/unit/design-tokens.test.ts` measures every token pair for 4.5:1 by day, by night and in each tone, `tests/unit/fonts.test.ts` rejects `next/font/google`, `tests/unit/tailwind-v4-renames.test.ts` rejects v3-only spellings. `cn()` in `lib/utils.ts` (`tailwind-merge` 3).
 
 - Module boundaries: `.dependency-cruiser.cjs` treats each `lib/<dir>/` as a deep module: import only its root files, never files in its subfolders, and no import cycles. `bun run depcruise` runs in `verify -- lint`.
 - `reset.d.ts` loads `@total-typescript/ts-reset` rules (everything in `recommended` except `fetch` and `json-parse`). `tsconfig` has `noUncheckedIndexedAccess`: narrow indexed reads instead of asserting.
@@ -69,7 +72,6 @@ Commits follow Conventional Commits (`feat:`, `fix:`, `perf:`, `build:`, `chore:
 ## Gotchas
 
 - PR #58 removed the multi-tenant SaaS layer (orgs, seat billing, API keys, audit log). Do not add it back; this is one storefront.
-- `turbopack: {}` in `next.config.js` must stay even though it is empty.
 - Stripe needs two webhook secrets: `STRIPE_WEBHOOK_SECRET` (`/api/webhook`) and `STRIPE_SUBSCRIPTION_WEBHOOK_SECRET` (`/api/subscriptions/webhook`); `bun run preflight:production` refuses a shared one.
 - Gift cards are created `PENDING_PAYMENT` and only become `ACTIVE` when Stripe reports the Checkout session paid (webhook `checkout.session.completed` with `metadata.type = gift_card`, or `GET /api/gift-cards/purchase?session_id=`). Both activation paths are idempotent; balance changes take a `SELECT … FOR UPDATE` row lock. Loyalty redemptions run `SERIALIZABLE` with a P2034 retry because the balance is a ledger sum.
 - Prisma `Decimal` fields serialise to strings; API routes convert money to `Number` before returning it (the order and subscription pages call `toFixed`).

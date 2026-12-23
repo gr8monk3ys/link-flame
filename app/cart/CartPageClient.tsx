@@ -1,9 +1,7 @@
 "use client";
 
-import { useEffect, useState, memo, Suspense } from "react";
-import Image from "next/image";
+import { useEffect, useState, memo } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import dynamic from "next/dynamic";
 import { useSession } from "next-auth/react";
 import { Button } from "@/components/ui/button";
@@ -12,24 +10,25 @@ import { useSavedItems } from "@/hooks/useSavedItems";
 import { formatPrice } from "@/lib/utils";
 import type { CartItem } from "@/types/cart";
 import CheckoutForm from "@/components/checkout/checkout-form";
+import {
+  DEFAULT_CHECKOUT_DISCOUNT_STATE,
+  type CheckoutDiscountState,
+} from "@/components/checkout/DiscountSection";
 import ErrorBoundary from "@/components/layout/error-boundary";
+import { SmallLabel } from "@/components/matchbox/Matchbox";
+import { ProductThumb } from "@/components/matchbox/ProductThumb";
+import { isGuideImage } from "@/components/matchbox/labels";
 import { LoadingShimmer } from "@/components/ui/loading-shimmer";
 
 // Lazy load non-critical components
 const ProductRecommendations = dynamic(
   () => import("@/components/cart/product-recommendations"),
-  { 
-    ssr: false, 
-    loading: () => <div className="h-48 animate-pulse rounded-md bg-muted"></div> 
-  }
+  { ssr: false }
 );
 
 const SavedItems = dynamic(
   () => import("@/components/cart/saved-items"),
-  { 
-    ssr: false, 
-    loading: () => <div className="h-12 animate-pulse rounded-md bg-muted"></div> 
-  }
+  { ssr: false }
 );
 
 // Memoized cart item component to prevent unnecessary re-renders
@@ -61,39 +60,42 @@ const CartItemRow = memo(({
   };
 
   return (
-    <div
+    <li
       data-testid="cart-item"
-      className="cart-item flex items-center space-x-4 rounded-lg border p-4"
+      className="cart-item grid grid-cols-[5.5rem_1fr] gap-x-4 gap-y-4 py-6 sm:grid-cols-[8rem_1fr] sm:gap-x-6"
     >
-      <div className="relative size-24 overflow-hidden rounded-md">
-        <Image
-          src={item.image}
-          alt={item.title}
-          fill
-          className="object-cover"
-          sizes="96px"
-        />
-      </div>
-      <div className="min-w-0 flex-1 space-y-1">
-        <h2 className="wrap-break-word font-medium">{item.title}</h2>
-        {variantDetails && (
-          <p className="text-sm text-muted-foreground">{variantDetails}</p>
+      <Link href={`/products/${item.id}`} tabIndex={-1} aria-hidden="true">
+        <ProductThumb title={item.title} image={item.image} className="w-full" />
+      </Link>
+      <div className="min-w-0">
+        <div className="flex items-start justify-between gap-4">
+          <h2 className="min-w-0 wrap-break-word text-card-title">
+            <Link href={`/products/${item.id}`} className="quiet-link">
+              {item.title}
+            </Link>
+          </h2>
+          <span data-voice="display" className="font-display text-[1.625rem] leading-none">
+            {formatPrice(item.price * item.quantity)}
+          </span>
+        </div>
+        {variantDetails && <p className="mt-1! text-muted-foreground">{variantDetails}</p>}
+        {item.quantity > 1 && (
+          <p className="mt-1! text-muted-foreground">{formatPrice(item.price)} each</p>
         )}
-        <div className="flex items-center space-x-2">
-          <label htmlFor={`quantity-${rowId}`} className="text-sm font-medium">
-            Quantity:
-          </label>
-          {isUpdating ? (
-            <div className="w-16 animate-pulse rounded-md border border-input bg-background px-2 py-1 text-sm">
-              ...
-            </div>
-          ) : (
-            <input inputMode="numeric" name="quantity" autoComplete="off"
+
+        <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2">
+          <div className="flex items-center gap-2">
+            <label htmlFor={`quantity-${rowId}`}>Quantity</label>
+            <input
+              inputMode="numeric"
+              name="quantity"
+              autoComplete="off"
               type="number"
               id={`quantity-${rowId}`}
               min="1"
               max="99"
-              className="w-16 rounded-md border border-input bg-background px-2 py-1 text-sm"
+              disabled={isUpdating}
+              className="input-field h-11 w-18 rounded-md px-3 text-base tabular-nums"
               value={item.quantity}
               onChange={(e) => {
                 const quantity = parseInt(e.target.value);
@@ -105,99 +107,34 @@ const CartItemRow = memo(({
                 }
               }}
             />
-          )}
-        </div>
-        <p className="font-medium">{formatPrice(item.price)} each</p>
-        <p className="text-sm text-muted-foreground">
-          Subtotal: {formatPrice(item.price * item.quantity)}
-        </p>
-      </div>
-      <div className="flex flex-col space-y-2">
-        <Button
-          variant="ghost"
-          size="sm"
-          onClick={() => removeItem(item.id, item.variantId ?? null, item.cartItemId)}
-          aria-label={`Remove ${item.title} from cart`}
-          className="h-8 px-2"
-        >
-          <svg aria-hidden="true"
-            xmlns="http://www.w3.org/2000/svg"
-            width="24"
-            height="24"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            className="mr-1 size-4"
+          </div>
+          <button
+            type="button"
+            onClick={() => removeItem(item.id, item.variantId ?? null, item.cartItemId)}
+            aria-label={`Remove ${item.title} from cart`}
+            className="link tap font-semibold"
           >
-            <path d="M3 6h18" />
-            <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" />
-            <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" />
-          </svg>
-          <span className="text-xs">Remove</span>
-        </Button>
-        <Button
-          variant="ghost"
-          size="sm"
-          onClick={handleSaveForLater}
-          disabled={isSaving}
-          aria-label={`Save ${item.title} for later`}
-          className="h-8 px-2 text-xs"
-        >
-          {isSaving ? (
-            <span className="flex items-center justify-center">
-              <span className="mr-1 inline-flex shrink-0 animate-spin" aria-hidden="true"><svg aria-hidden="true" className="size-3" viewBox="0 0 24 24">
-                <circle
-                  className="opacity-25"
-                  cx="12"
-                  cy="12"
-                  r="10"
-                  stroke="currentColor"
-                  strokeWidth="4"
-                  fill="none"
-                />
-                <path
-                  className="opacity-75"
-                  fill="currentColor"
-                  d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
-                />
-              </svg></span>
-              Saving…
-            </span>
-          ) : (
-            <>
-              <svg aria-hidden="true"
-                xmlns="http://www.w3.org/2000/svg"
-                width="16"
-                height="16"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                className="mr-1 size-3"
-              >
-                <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z" />
-                <polyline points="17 21 17 13 7 13 7 21" />
-                <polyline points="7 3 7 8 15 8" />
-              </svg>
-              Save
-            </>
-          )}
-        </Button>
+            Remove
+          </button>
+          <button
+            type="button"
+            onClick={handleSaveForLater}
+            disabled={isSaving}
+            aria-label={`Save ${item.title} for later`}
+            className="link tap font-semibold"
+          >
+            Save for later
+          </button>
+        </div>
       </div>
-    </div>
+    </li>
   );
 });
 
 CartItemRow.displayName = "CartItemRow";
 
 export default function CartPageClient() {
-  const router = useRouter();
-  const { data: session, status } = useSession();
+  const { status } = useSession();
   const {
     cart,
     removeItem,
@@ -208,6 +145,8 @@ export default function CartPageClient() {
     fetchCartItems
   } = useCart();
   const { saveItem } = useSavedItems();
+
+  const [discounts, setDiscounts] = useState<CheckoutDiscountState>(DEFAULT_CHECKOUT_DISCOUNT_STATE);
 
   const items = cart.items || [];
 
@@ -227,86 +166,91 @@ export default function CartPageClient() {
   // immediately now and only the item list waits.
   const isResolving = status === "loading" || (isLoading && !hasInitializedCart);
 
-  return (
-    <>
-      <div className="container py-8">
-        <h1 className="mb-4 text-3xl font-bold">Shopping Cart</h1>
-        {isResolving ? (
-          <div className="space-y-4">
-            <LoadingShimmer />
-            <LoadingShimmer />
+  const downloadsOnly = items.every((item: CartItem) => isGuideImage(item.image));
+
+  if (!isResolving && items.length === 0) {
+    return (
+      <div className="pb-20">
+        <div className="grid items-center gap-8 pt-4 sm:grid-cols-[14rem_1fr] sm:gap-12">
+          <SmallLabel art="match" tone="yellow" className="max-w-52" />
+          <div>
+            <h1>Your cart is empty</h1>
+            <p className="mt-4 max-w-md text-lg text-muted-foreground">
+              The guides are free, so they download without a cart. Not sure which one? The quiz takes two minutes.
+            </p>
+            <div className="mt-7 flex flex-wrap gap-3">
+              <Button asChild size="lg">
+                <Link href="/guides">See the guides</Link>
+              </Button>
+              <Button asChild size="lg" variant="outline">
+                <Link href="/quiz">Take the quiz</Link>
+              </Button>
+            </div>
           </div>
-        ) : items.length === 0 ? (
-          <div className="flex h-[450px] w-full flex-col items-center justify-center space-y-4">
-            <h2 className="text-2xl font-bold">Your cart is empty</h2>
-            <Button asChild>
-              <Link href="/collections">Continue Shopping</Link>
-            </Button>
-          </div>
-        ) : (
-          <>
-            <div className="grid gap-8 lg:grid-cols-12">
-              <div className="lg:col-span-8">
-                <div className="space-y-4">
-                  {items.map((item: CartItem) => (
-                    <CartItemRow
-                      key={item.cartItemId ?? `${item.id}:${item.variantId ?? ""}`}
-                      item={item}
-                      updateQuantity={updateQuantity}
-                      removeItem={removeItem}
-                      saveForLater={saveItem}
-                    />
-                  ))}
-                </div>
-              </div>
-              <div className="lg:col-span-4">
-                <div className="rounded-lg border p-6 shadow-xs">
-                  <h2 className="mb-4 text-lg font-medium">Order Summary</h2>
-                  <div className="space-y-4">
-                    <div className="flex items-center justify-between">
-                      <span>Subtotal</span>
-                      <span className="font-medium">{cartTotal.formatted}</span>
-                    </div>
-                    <div className="flex items-center justify-between">
-                      <span>Shipping</span>
-                      <span className="text-sm text-muted-foreground">
-                        Calculated at checkout
-                      </span>
-                    </div>
-                    <div className="flex items-center justify-between border-t pt-4">
-                      <span className="text-lg font-medium">Total</span>
-                      <span className="text-lg font-bold">{cartTotal.formatted}</span>
-                    </div>
-                    <div className="border-t pt-4">
-                      <ErrorBoundary>
-                        <CheckoutForm />
-                      </ErrorBoundary>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-            
-            {/* Saved Items */}
-            <div className="mt-8">
-              <ErrorBoundary>
-                <Suspense fallback={<div className="h-12 animate-pulse rounded-md bg-muted"></div>}>
-                  <SavedItems />
-                </Suspense>
-              </ErrorBoundary>
-            </div>
-            
-            {/* Product recommendations */}
-            <div className="mt-12">
-              <ErrorBoundary>
-                <Suspense fallback={<div className="h-48 animate-pulse rounded-md bg-muted"></div>}>
-                  <ProductRecommendations />
-                </Suspense>
-              </ErrorBoundary>
-            </div>
-          </>
-        )}
+        </div>
+        <ErrorBoundary>
+          <SavedItems />
+        </ErrorBoundary>
       </div>
-    </>
+    );
+  }
+
+  return (
+    <div className="pb-20">
+      <h1>Your cart</h1>
+      {isResolving ? (
+        <div className="mt-8 space-y-4">
+          <LoadingShimmer number={2} />
+        </div>
+      ) : (
+        <>
+          <div className="mt-6 grid items-start gap-12 lg:grid-cols-[1.25fr_1fr] lg:gap-16">
+            <div>
+              <ul className="divide-y-2 divide-border border-y-2 border-foreground">
+                {items.map((item: CartItem) => (
+                  <CartItemRow
+                    key={item.cartItemId ?? `${item.id}:${item.variantId ?? ""}`}
+                    item={item}
+                    updateQuantity={updateQuantity}
+                    removeItem={removeItem}
+                    saveForLater={saveItem}
+                  />
+                ))}
+              </ul>
+              <ErrorBoundary>
+                <SavedItems />
+              </ErrorBoundary>
+            </div>
+
+            <section aria-labelledby="checkout-heading" className="rounded-md border-2 border-foreground p-5 sm:p-7">
+              <h2 id="checkout-heading">Check out</h2>
+              <dl className="mt-4 text-lg" data-testid="cart-summary">
+                <div className="flex justify-between gap-4 py-1">
+                  <dt>Delivery</dt>
+                  <dd className="text-right">
+                    {downloadsOnly ? "Free, by download" : "Worked out on the payment page"}
+                  </dd>
+                </div>
+                <div className="flex items-baseline justify-between gap-4 py-1">
+                  <dt className="font-bold">Total</dt>
+                  <dd data-voice="display" className="font-display text-4xl leading-none" data-testid="total">
+                    {formatPrice(Math.max(0, cartTotal.raw - discounts.totalDiscount))}
+                  </dd>
+                </div>
+              </dl>
+              <div className="mt-6">
+                <ErrorBoundary>
+                  <CheckoutForm onDiscountChange={setDiscounts} downloadsOnly={downloadsOnly} />
+                </ErrorBoundary>
+              </div>
+            </section>
+          </div>
+
+          <ErrorBoundary>
+            <ProductRecommendations />
+          </ErrorBoundary>
+        </>
+      )}
+    </div>
   );
 }

@@ -3,6 +3,9 @@
 import { useEffect } from 'react'
 import Link from 'next/link'
 
+import { SmallLabel } from '@/components/matchbox/Matchbox'
+import { Button } from '@/components/ui/button'
+
 export default function SearchError({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
   useEffect(() => {
     if (process.env.NODE_ENV === 'development') {
@@ -11,12 +14,17 @@ export default function SearchError({ error, reset }: { error: Error & { digest?
   }, [error])
 
   return (
-    <div className="flex min-h-[50vh] flex-col items-center justify-center px-4">
-      <h1 className="mb-2 text-xl font-semibold">Search could not be completed</h1>
-      <p className="mb-6 text-muted-foreground">We had trouble processing your search.</p>
-      <div className="flex gap-3">
-        <button onClick={() => reset()} className="rounded-md bg-green-700 px-4 py-2 text-sm text-white hover:bg-green-800">Try again</button>
-        <Link href="/" className="rounded-md bg-muted px-4 py-2 text-sm text-foreground hover:bg-muted/80">Go home</Link>
+    <div className="grid items-center gap-8 py-10 sm:grid-cols-[14rem_1fr] sm:gap-14 lg:py-16">
+      <SmallLabel art="burnt" tone="red" className="w-40 sm:w-full" />
+      <div>
+        <h1>The search did not finish</h1>
+        <p className="mt-4! max-w-[45ch] text-lg">
+          Something went wrong on our side, not with what you typed. Trying again usually fixes it.
+        </p>
+        <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-3">
+          <Button size="lg" onClick={() => reset()}>Try again</Button>
+          <Link href="/guides" className="link tap font-bold">See the guides instead</Link>
+        </div>
       </div>
     </div>
   )

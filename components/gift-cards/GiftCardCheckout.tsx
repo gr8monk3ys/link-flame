@@ -129,31 +129,16 @@ export function GiftCardCheckout({
   // If a gift card is applied, show the applied state
   if (appliedCard) {
     return (
-      <div className={cn('rounded-lg border bg-green-50 p-4 dark:bg-green-950/40', className)}>
+      <div className={cn('rounded-lg border bg-success-muted p-4', className)}>
         <div className="flex items-start justify-between">
           <div className="flex items-start gap-3">
-            <div className="flex size-8 items-center justify-center rounded-full bg-green-100 dark:bg-green-900/30">
-              <svg aria-hidden="true"
-                className="size-4 text-green-700 dark:text-green-400"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M5 13l4 4L19 7"
-                />
-              </svg>
-            </div>
             <div>
-              <p className="font-medium text-green-800 dark:text-green-200">Gift Card Applied</p>
-              <p className="font-mono text-sm text-green-700 dark:text-green-300" translate="no">{appliedCard.code}</p>
-              <p className="mt-1 text-sm text-green-700 dark:text-green-400">
+              <p className="font-medium text-success">Gift Card Applied</p>
+              <p className="font-mono text-sm text-success" translate="no">{appliedCard.code}</p>
+              <p className="mt-1 text-sm text-success">
                 {formatPrice(appliedCard.amountApplied)} discount applied
                 {appliedCard.remainingBalance > 0 && (
-                  <span className="text-green-500">
+                  <span className="text-success">
                     {' '}
                     ({formatPrice(appliedCard.remainingBalance)} remaining)
                   </span>
@@ -167,7 +152,7 @@ export function GiftCardCheckout({
             size="sm"
             onClick={handleRemove}
             disabled={disabled}
-            className="text-green-700 hover:bg-green-100 hover:text-green-800 dark:text-green-300"
+            className="text-success hover:bg-success-muted hover:text-success"
           >
             Remove
           </Button>
@@ -230,8 +215,8 @@ export function GiftCardCheckout({
                 onChange={handleCodeChange}
                 disabled={disabled || isLoading}
                 className={cn(
-                  'font-mono tracking-wider',
-                  error && 'border-red-500'
+                  'font-mono',
+                  error && 'border-destructive'
                 )}
                 maxLength={19}
               />
@@ -268,7 +253,7 @@ export function GiftCardCheckout({
               </Button>
             </div>
             {error && (
-              <p className="text-sm text-red-600 dark:text-red-400" role="alert">
+              <p className="text-sm text-destructive" role="alert">
                 {error}
               </p>
             )}
