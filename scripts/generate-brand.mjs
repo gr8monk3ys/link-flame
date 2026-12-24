@@ -2,7 +2,7 @@
 /**
  * generate-brand.mjs: every static brand asset, from one path.
  *
- *   npm run brand:generate        (node scripts/generate-brand.mjs)
+ *   bun run brand:generate        (node scripts/generate-brand.mjs)
  *
  * The mark is the leaf-flame: a square of match red with a leaf whose tip rises
  * into a flame cut out of it (components/brand/Logo.tsx has the

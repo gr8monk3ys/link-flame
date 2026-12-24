@@ -2,7 +2,7 @@
 # but monthly with a small PR cap. Security updates are a repo setting and unaffected.
 version: 2
 updates:
-- package-ecosystem: npm
+- package-ecosystem: bun
   directory: /
   schedule:
     interval: monthly

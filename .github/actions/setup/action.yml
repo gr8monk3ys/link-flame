@@ -1,5 +1,5 @@
 name: Setup
-description: Node.js with the npm cache, a Prisma engine cache, and an `npm ci` that survives a transient download failure.
+description: Node.js, bun, a Prisma engine cache, and a `bun install --frozen-lockfile` that survives a transient download failure.
 
 inputs:
   node-version:
@@ -13,7 +13,8 @@ runs:
       uses: actions/setup-node@v7
       with:
         node-version: ${{ inputs.node-version }}
-        cache: 'npm'
+    - name: Setup bun
+      uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
 
     # `postinstall` runs `prisma generate`, which downloads the query and
     # schema engines (plus their .sha256) from binaries.prisma.sh. Caching
@@ -23,7 +24,7 @@ runs:
       uses: actions/cache@v6
       with:
         path: ~/.cache/prisma
-        key: prisma-engines-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+        key: prisma-engines-${{ runner.os }}-${{ hashFiles('bun.lock') }}
 
     # A single failed request to registry.npmjs.org or binaries.prisma.sh used
     # to fail the whole job (main, 2026-11-11: "request to
@@ -34,13 +35,13 @@ runs:
       shell: bash
       run: |
         for attempt in 1 2 3; do
-          if npm ci; then
+          if bun install --frozen-lockfile; then
             exit 0
           fi
           if [ "$attempt" -lt 3 ]; then
-            echo "::warning::npm ci failed (attempt $attempt of 3), retrying in $((attempt * 15))s"
+            echo "::warning::bun install --frozen-lockfile failed (attempt $attempt of 3), retrying in $((attempt * 15))s"
             sleep $((attempt * 15))
           fi
         done
-        echo "::error::npm ci failed 3 times"
+        echo "::error::bun install --frozen-lockfile failed 3 times"
         exit 1

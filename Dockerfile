@@ -1,4 +1,6 @@
 FROM node:24-alpine AS base
+COPY --from=oven/bun:1.4.5-alpine /usr/local/bin/bun /usr/local/bin/bun
+RUN ln -s bun /usr/local/bin/bunx
 
 # Install dependencies only when needed
 FROM base AS deps
@@ -6,10 +8,10 @@ RUN apk add --no-cache libc6-compat
 WORKDIR /app
 
 # Install dependencies
-COPY package.json package-lock.json ./
+COPY package.json bun.lock ./
 COPY prisma ./prisma
 COPY scripts ./scripts
-RUN npm ci
+RUN bun install --frozen-lockfile
 
 # Rebuild the source code only when needed
 FROM base AS builder
@@ -20,7 +22,7 @@ COPY . .
 # Build the application
 ENV NEXT_TELEMETRY_DISABLED=1
 ENV SKIP_ENV_VALIDATION=true
-RUN npm run build
+RUN bun run build
 
 # Production image, copy all the files and run next
 FROM node:24-alpine AS runner

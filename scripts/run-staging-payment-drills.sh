@@ -74,11 +74,11 @@ if [[ -z "${STRIPE_WEBHOOK_SECRET:-}" && -z "${STRIPE_SUBSCRIPTION_WEBHOOK_SECRE
 fi
 
 echo "==> Stripe account/config verification"
-npm run check:stripe-config
+bun run check:stripe-config
 
 if [[ "$RUN_DB_CHECK" -eq 1 ]]; then
   echo "==> Database connectivity check"
-  if ! printf 'SELECT 1;' | npx prisma db execute --stdin >/dev/null 2>&1; then
+  if ! printf 'SELECT 1;' | bunx prisma db execute --stdin >/dev/null 2>&1; then
     echo "Database connectivity check failed (prisma db execute)."
     echo "Ensure DATABASE_URL is reachable from this environment."
     exit 1
@@ -97,10 +97,10 @@ echo "Health check passed."
 
 if [[ "$RUN_PLAYWRIGHT" -eq 1 ]]; then
   echo "==> Targeted E2E probe: checkout session creation"
-  npx playwright test tests/e2e/checkout-complete.spec.ts -g "valid checkout request returns Stripe session" --reporter=line
+  bunx playwright test tests/e2e/checkout-complete.spec.ts -g "valid checkout request returns Stripe session" --reporter=line
 
   echo "==> Targeted E2E probe: billing checkout session creation"
-  npx playwright test tests/e2e/billing.spec.ts -g "can start Stripe checkout for a paid plan when configured" --reporter=line
+  bunx playwright test tests/e2e/billing.spec.ts -g "can start Stripe checkout for a paid plan when configured" --reporter=line
 fi
 
 echo

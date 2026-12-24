@@ -44,7 +44,7 @@ export function routeUsesNonce(pathname: string): boolean {
  * next-themes (0.3+) renders its script as `(${fn.toString()})(args)`, so the
  * served text is whatever the production server bundle's minifier printed,
  * not the package source a unit test renders. Take the theme hash from the
- * build: `npm run build && npm run check:csp-hashes` (CI's Build job runs the
+ * build: `bun run build && bun run check:csp-hashes` (CI's Build job runs the
  * check and prints the served hashes on mismatch). tests/unit/csp.test.tsx
  * pins the package-source hash as a tripwire for next-themes or prop changes.
  */

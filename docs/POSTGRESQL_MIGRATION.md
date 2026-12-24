@@ -52,7 +52,7 @@ PostgreSQL connections are expensive. Use one of:
 ### 3. Backup Current Data
 ```bash
 # Export SQLite data to JSON
-npx prisma db seed # Ensure seed script is current
+bunx prisma db seed # Ensure seed script is current
 # Or manually export important data
 ```
 
@@ -151,20 +151,20 @@ postgresql://USER:PASSWORD@HOST:PORT/DATABASE?schema=SCHEMA&sslmode=require
 
 ```bash
 # Reinstall Prisma Client for PostgreSQL
-npm install
+bun install
 
 # Generate new Prisma Client
-npx prisma generate
+bunx prisma generate
 ```
 
 ### Step 5: Create Database Schema
 
 ```bash
 # Push schema to PostgreSQL (creates tables)
-npx prisma db push
+bunx prisma db push
 
 # Or use migrations (recommended for production)
-npx prisma migrate dev --name init_postgresql
+bunx prisma migrate dev --name init_postgresql
 
 # The migration creates:
 # - All tables
@@ -177,17 +177,17 @@ npx prisma migrate dev --name init_postgresql
 
 ```bash
 # Run seed script to populate initial data
-npx prisma db seed
+bunx prisma db seed
 
 # Verify data
-npx prisma studio
+bunx prisma studio
 ```
 
 ### Step 7: Test Locally
 
 ```bash
 # Start dev server with PostgreSQL
-npm run dev
+bun run dev
 
 # Test critical flows:
 # - Authentication (signup, signin)
@@ -338,12 +338,12 @@ NEXTAUTH_SECRET="strong-random-secret"
 - [ ] Test backup/restore process
 
 ### After Migration
-- [ ] Run unit tests: `npm run test:unit`
-- [ ] Run E2E tests: `npm run test:e2e`
+- [ ] Run unit tests: `bun run test:unit`
+- [ ] Run E2E tests: `bun run test:e2e`
 - [ ] Verify data integrity:
   ```bash
   # Check record counts
-  npx prisma studio
+  bunx prisma studio
 
   # Compare counts
   SELECT COUNT(*) FROM "User";
@@ -397,7 +397,7 @@ datasource db {
 DATABASE_URL="file:./dev.db"
 
 # Regenerate client
-npx prisma generate
+bunx prisma generate
 ```
 
 ### Step 2: Restore Data
@@ -406,8 +406,8 @@ npx prisma generate
 cp backup.db prisma/dev.db
 
 # Or re-seed
-npx prisma db push
-npx prisma db seed
+bunx prisma db push
+bunx prisma db seed
 ```
 
 ### Step 3: Redeploy
@@ -471,11 +471,11 @@ where: { email: { equals: email, mode: 'insensitive' } }
 **Solution:**
 ```bash
 # Reset database (development only!)
-npx prisma migrate reset
+bunx prisma migrate reset
 
 # Or manually fix
-npx prisma migrate resolve --applied <migration-name>
-npx prisma migrate deploy
+bunx prisma migrate resolve --applied <migration-name>
+bunx prisma migrate deploy
 ```
 
 ---
@@ -589,10 +589,10 @@ const products = await getOrSetCached(
 
 ### Troubleshooting
 If you encounter issues during migration:
-1. Check database connection: `npx prisma db pull`
+1. Check database connection: `bunx prisma db pull`
 2. Verify environment variables: `echo $DATABASE_URL`
-3. Review migration logs: `npx prisma migrate status`
-4. Test connection: `npx prisma studio`
+3. Review migration logs: `bunx prisma migrate status`
+4. Test connection: `bunx prisma studio`
 
 ---
 

@@ -40,7 +40,7 @@ describe("inline script hashes", () => {
     expect(scripts).toHaveLength(1)
     expect(
       sha256(scripts[0]),
-      "next-themes' script changed: run `npm run build && npm run check:csp-hashes`, " +
+      "next-themes' script changed: run `bun run build && bun run check:csp-hashes`, " +
         "put the served hash in INLINE_SCRIPT_HASHES.theme, then update THEME_SCRIPT_SOURCE_HASH"
     ).toBe(THEME_SCRIPT_SOURCE_HASH)
   })

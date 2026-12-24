@@ -13,7 +13,7 @@ scripts/run-staging-payment-drills.sh --base-url https://staging.linkflame.com
 What it verifies:
 
 - Required Stripe env vars are present
-- Stripe account/price configuration is valid (`npm run check:stripe-config`)
+- Stripe account/price configuration is valid (`bun run check:stripe-config`)
 - Database is reachable
 - API health endpoint responds
 - Targeted checkout session creation E2E probes pass

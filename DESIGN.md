@@ -161,7 +161,7 @@ the first two.
 
 ## Enforcement
 
-`npm run design:check` runs in CI after lint. It has no exceptions list to grow:
+`bun run design:check` runs in CI after lint. It has no exceptions list to grow:
 
 | Fails on | Instead |
 |---|---|
