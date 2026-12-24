@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.7.0](https://github.com/gr8monk3ys/link-flame/compare/v0.6.0...v0.7.0) (2026-12-24)
+
+
+### Features
+
+* **design:** redesign the shop as matchbox labels ([#200](https://github.com/gr8monk3ys/link-flame/issues/200)) ([27dc50c](https://github.com/gr8monk3ys/link-flame/commit/27dc50c161c63fb9370e6016a2b53a01c6fa0db9))
+* give the guides away instead of selling them ([#204](https://github.com/gr8monk3ys/link-flame/issues/204)) ([f705a88](https://github.com/gr8monk3ys/link-flame/commit/f705a88cf35272ec80f95a9955305eb92cdfef20))
+* recommend tested products on the guide pages ([#205](https://github.com/gr8monk3ys/link-flame/issues/205)) ([1fb1441](https://github.com/gr8monk3ys/link-flame/commit/1fb1441f708c5a610044a7493687955d15b407aa))
+
+
+### Bug Fixes
+
+* one Stasher price on every page, and the store's dead-end screens ([#197](https://github.com/gr8monk3ys/link-flame/issues/197)) ([3cd5391](https://github.com/gr8monk3ys/link-flame/commit/3cd5391b55656bda18fd4fafa2796654bcc33b80))
+
 ## [0.6.0](https://github.com/gr8monk3ys/link-flame/compare/v0.5.0...v0.6.0) (2026-12-12)
 
 
