@@ -10,6 +10,8 @@ import {
 import { checkPublicReadRateLimit, getIdentifier } from '@/lib/rate-limit'
 import { logger } from '@/lib/logger'
 import { forSaleWhere } from "@/lib/fulfillment";
+import { matchGuides, matchSwaps } from "@/lib/search-matches";
+import type { GuideSuggestion, SwapSuggestion } from "@/lib/types/search";
 
 export const dynamic = 'force-dynamic'
 
@@ -77,6 +79,8 @@ interface BlogPostSuggestion {
 }
 
 interface SearchSuggestionsResponse {
+  guides: GuideSuggestion[]
+  swaps: SwapSuggestion[]
   products: ProductSuggestion[]
   categories: CategorySuggestion[]
   blogPosts: BlogPostSuggestion[]
@@ -112,14 +116,24 @@ export async function GET(request: NextRequest) {
       searchBlogPosts(searchQuery),
     ])
 
+    // The free guides and checked swaps live in config, as on the search page.
+    const guides = matchGuides(searchQuery)
+      .slice(0, 3)
+      .map(({ slug, title, subtitle }) => ({ slug, title, subtitle }))
+    const swaps = matchSwaps(searchQuery)
+      .slice(0, 5)
+      .map((swap) => ({ slug: swap.slug, title: `${swap.brand} ${swap.product}`, replaces: swap.replaces }))
+
     const response: SearchSuggestionsResponse = {
+      guides,
+      swaps,
       products,
       categories,
       blogPosts,
     }
 
     const totalResults =
-      products.length + categories.length + blogPosts.length
+      guides.length + swaps.length + products.length + categories.length + blogPosts.length
 
     return successResponse(response, {
       query: searchQuery,
@@ -140,9 +154,9 @@ async function searchProducts(query: string): Promise<ProductSuggestion[]> {
     where: {
       ...forSaleWhere(),
       OR: [
-        { title: { contains: query } },
-        { description: { contains: query } },
-        { category: { contains: query } },
+        { title: { contains: query, mode: 'insensitive' } },
+        { description: { contains: query, mode: 'insensitive' } },
+        { category: { contains: query, mode: 'insensitive' } },
       ],
     },
     select: {
@@ -181,7 +195,7 @@ async function searchCategories(query: string): Promise<CategorySuggestion[]> {
     by: ['category'],
     where: {
       ...forSaleWhere(),
-      category: { contains: query },
+      category: { contains: query, mode: 'insensitive' },
     },
     _count: {
       id: true,
@@ -208,8 +222,8 @@ async function searchBlogPosts(query: string): Promise<BlogPostSuggestion[]> {
   const posts = await prisma.blogPost.findMany({
     where: {
       OR: [
-        { title: { contains: query } },
-        { description: { contains: query } },
+        { title: { contains: query, mode: 'insensitive' } },
+        { description: { contains: query, mode: 'insensitive' } },
       ],
     },
     select: {

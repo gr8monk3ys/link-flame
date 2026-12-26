@@ -29,7 +29,7 @@ export function SearchDialog({ open, onOpenChange }: SearchDialogProps) {
         <VisuallyHidden>
           <DialogTitle>Search</DialogTitle>
         </VisuallyHidden>
-        <div className="p-4">
+        <div className="min-w-0 p-4">
           <PredictiveSearch autoFocus onClose={handleClose} />
         </div>
       </DialogContent>

@@ -8,6 +8,7 @@ import { QuizCTA } from "@/components/quiz/QuizCTA";
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import { homeJsonLd } from "@/lib/structured-data";
+import DemoVideoSection from "@/components/home/DemoVideoSection";
 
 // Prerendered and revalidated hourly, so the CDN serves the landing page
 // without waiting on a serverless cold start (4.3 s TTFB was measured). The
@@ -52,8 +53,7 @@ export default function IndexPage() {
         <ImpactBand />
       </Suspense>
 
-      {/* DemoVideoSection is out until the video is recorded again: its
-          narration gives prices for the guides. */}
+      <DemoVideoSection />
     </div>
   );
 }

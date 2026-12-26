@@ -19,7 +19,6 @@ const COLUMNS = [
       { href: "/swaps", label: "Checked swaps" },
       { href: "/free-guide", label: "The one-day count" },
       { href: "/quiz", label: "Find your swap" },
-      { href: "/account/orders", label: "Your orders" },
     ],
   },
   {
@@ -47,8 +46,6 @@ const COLUMNS = [
 const LEGAL_LINKS = [
   { href: "/terms", label: "Terms" },
   { href: "/privacy", label: "Privacy" },
-  { href: "/shipping-policy", label: "Shipping" },
-  { href: "/return-policy", label: "Returns" },
 ]
 
 const SOCIAL = [

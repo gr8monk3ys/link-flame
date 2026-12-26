@@ -8,6 +8,7 @@ import {
   CategoryResult,
   BlogPostResult,
   RecentSearchResult,
+  TextResult,
 } from './SearchResult'
 import { Skeleton } from '@/components/ui/loading-shimmer'
 
@@ -39,14 +40,9 @@ export function SearchSuggestions({
   const trimmedQuery = query.trim()
   const showRecentSearches = !trimmedQuery && recentSearches.length > 0
   const showSuggestions = trimmedQuery.length >= 2 && suggestions
+  const resultCount = suggestions ? countSuggestions(suggestions) : 0
   const showNoResults =
-    trimmedQuery.length >= 2 &&
-    !isLoading &&
-    !error &&
-    suggestions &&
-    suggestions.products.length === 0 &&
-    suggestions.categories.length === 0 &&
-    suggestions.blogPosts.length === 0
+    trimmedQuery.length >= 2 && !isLoading && !error && suggestions && resultCount === 0
 
   // Calculate total navigable items for keyboard navigation
   let itemIndex = 0
@@ -54,7 +50,7 @@ export function SearchSuggestions({
   return (
     <div
       className={cn(
-        'absolute left-0 top-full z-50 mt-2 w-full overflow-hidden rounded-lg border bg-popover',
+        'mt-2 w-full overflow-hidden rounded-lg border bg-popover',
         className
       )}
       role="region"
@@ -138,6 +134,56 @@ export function SearchSuggestions({
         {/* Search Results */}
         {showSuggestions && !isLoading && !error && (
           <>
+            {/* Free guides */}
+            {suggestions.guides.length > 0 && (
+              <div>
+                <h3 className="px-3 py-2 text-xs font-semibold text-muted-foreground">
+                  Free guides
+                </h3>
+                <div className="space-y-1">
+                  {suggestions.guides.map((guide) => {
+                    const currentIndex = itemIndex++
+                    return (
+                      <TextResult
+                        key={guide.slug}
+                        href={`/guides#${guide.slug}`}
+                        title={guide.title}
+                        line={guide.subtitle}
+                        aside="Free"
+                        isHighlighted={selectedIndex === currentIndex}
+                        onSelect={onResultSelect}
+                      />
+                    )
+                  })}
+                </div>
+              </div>
+            )}
+
+            {/* Checked swaps */}
+            {suggestions.swaps.length > 0 && (
+              <div>
+                <h3 className="px-3 py-2 text-xs font-semibold text-muted-foreground">
+                  Checked swaps
+                </h3>
+                <div className="space-y-1">
+                  {suggestions.swaps.map((swap) => {
+                    const currentIndex = itemIndex++
+                    return (
+                      <TextResult
+                        key={swap.slug}
+                        href={`/swaps/${swap.slug}`}
+                        title={swap.title}
+                        line={`Instead of ${swap.replaces.charAt(0).toLowerCase()}${swap.replaces.slice(1)}`}
+                        aside="Swap"
+                        isHighlighted={selectedIndex === currentIndex}
+                        onSelect={onResultSelect}
+                      />
+                    )
+                  })}
+                </div>
+              </div>
+            )}
+
             {/* Products */}
             {suggestions.products.length > 0 && (
               <div>
@@ -205,9 +251,7 @@ export function SearchSuggestions({
             )}
 
             {/* See All Results Link */}
-            {(suggestions.products.length > 0 ||
-              suggestions.categories.length > 0 ||
-              suggestions.blogPosts.length > 0) && (
+            {resultCount > 0 && (
               <div className="mt-2 border-t pt-2">
                 <Link
                   href={`/search?q=${encodeURIComponent(trimmedQuery)}`}
@@ -248,5 +292,16 @@ export function SearchSuggestions({
           )}
       </div>
     </div>
+  )
+}
+
+/** Every result the dropdown lists, in the order it lists them. */
+export function countSuggestions(suggestions: SearchSuggestionsResponse): number {
+  return (
+    suggestions.guides.length +
+    suggestions.swaps.length +
+    suggestions.products.length +
+    suggestions.categories.length +
+    suggestions.blogPosts.length
   )
 }
