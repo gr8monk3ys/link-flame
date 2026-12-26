@@ -1,6 +1,6 @@
 {
   "name": "link-flame",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "private": true,
   "packageManager": "bun@1.4.5",
   "engines": {

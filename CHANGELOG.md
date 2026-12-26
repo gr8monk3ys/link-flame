@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.8.0](https://github.com/gr8monk3ys/link-flame/compare/v0.7.0...v0.8.0) (2026-12-26)
+
+
+### Features
+
+* narrated free-guides demo on the homepage, and a header search that finds it ([#207](https://github.com/gr8monk3ys/link-flame/issues/207)) ([7c36041](https://github.com/gr8monk3ys/link-flame/commit/7c360418368dc61a2e4c5889f01f3fdd41b5fabc))
+
+
+### Bug Fixes
+
+* **deps:** move mysql2 and domutils to patched versions in bun.lock ([#216](https://github.com/gr8monk3ys/link-flame/issues/216)) ([e0e09be](https://github.com/gr8monk3ys/link-flame/commit/e0e09be2af92c95ff4bc0c7a60bb0968727cb5c8))
+
 ## [0.7.0](https://github.com/gr8monk3ys/link-flame/compare/v0.6.0...v0.7.0) (2026-12-24)
 
 
