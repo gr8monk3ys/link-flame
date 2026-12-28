@@ -8,16 +8,14 @@ discount). Live at https://link-flame-rouge.vercel.app.
 
 ![Link Flame storefront home](docs/screenshot.png)
 
-**The decision that shaped the codebase.** For a while this repo also carried
-a multi-tenant SaaS layer (organizations with white-label domains, seat
-billing, invitations, API keys, an audit log) whose only storefront surface
-was a "Plans" nav link. [PR #58](https://github.com/gr8monk3ys/link-flame/pull/58)
-removed it because the app is one storefront with a blog, and anything that
-only serves *running a platform* rather than shopping, content, or
-sustainability was scope with no user. Net: 7 Prisma models (51 to 44), 10
-API routes, 268 tests of SaaS code, and one required deploy secret gone.
-Product subscriptions, loyalty, referrals, gift cards, bundles, and wishlists
-stayed; they are all wired into the shop.
+This repo used to carry a multi-tenant SaaS layer (organizations with
+white-label domains, seat billing, invitations, API keys, an audit log) whose
+only storefront surface was a "Plans" nav link. [PR
+#58](https://github.com/gr8monk3ys/link-flame/pull/58) removed it because the
+app is one storefront with a blog, and nobody used the platform features. Net:
+7 Prisma models (51 to 44), 10 API routes, 268 tests of SaaS code, and one
+required deploy secret gone. Product subscriptions, loyalty, referrals, gift
+cards, bundles, and wishlists stayed; they are all wired into the shop.
 
 Stack: Next.js 16 (App Router, React 19), PostgreSQL on Neon via Prisma,
 NextAuth v5 (split Edge/Node config), Stripe checkout + webhooks, Tailwind v4
