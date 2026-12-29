@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.8.0](https://github.com/gr8monk3ys/link-flame/compare/v0.7.0...v0.8.0) (2026-12-29)
+
+
+### Features
+
+* narrated free-guides demo on the homepage, and a header search that finds it ([#207](https://github.com/gr8monk3ys/link-flame/issues/207)) ([7c36041](https://github.com/gr8monk3ys/link-flame/commit/7c360418368dc61a2e4c5889f01f3fdd41b5fabc))
+
+
+### Bug Fixes
+
+* **auth:** stop in-flight requests from undoing a sign-out ([#220](https://github.com/gr8monk3ys/link-flame/issues/220)) ([6303e6b](https://github.com/gr8monk3ys/link-flame/commit/6303e6b726fbecfeb16b027091ee827df25f9f1c))
+* **deps:** move mysql2 and domutils to patched versions in bun.lock ([#216](https://github.com/gr8monk3ys/link-flame/issues/216)) ([e0e09be](https://github.com/gr8monk3ys/link-flame/commit/e0e09be2af92c95ff4bc0c7a60bb0968727cb5c8))
+* **proxy:** keep media and documents out of the proxy so sign-out sticks ([#221](https://github.com/gr8monk3ys/link-flame/issues/221)) ([1af7065](https://github.com/gr8monk3ys/link-flame/commit/1af70653710cfed9cfc69fb9fd2b08518a949ec7))
+
 ## [0.7.0](https://github.com/gr8monk3ys/link-flame/compare/v0.6.0...v0.7.0) (2026-12-24)
 
 
