@@ -94,7 +94,11 @@ export async function proxy(...args: Parameters<typeof authProxy>) {
 export const config = {
   matcher: [
     // Skip Next.js internals and all static files, unless found in search params.
-    '/((?!_next|[^?]*\\.(?:html?|css|js(?!on)|jpe?g|webp|png|gif|svg|ttf|woff2?|ico|csv|docx?|xlsx?|zip|webmanifest)).*)',
+    // Media and documents are on this list for more than speed: Auth.js
+    // re-sends the session cookie on every response the proxy handles, so a
+    // video download that started before sign-out and ended after it put the
+    // cookie back and kept the user signed in.
+    '/((?!_next|[^?]*\\.(?:html?|css|js(?!on)|jpe?g|webp|avif|png|gif|svg|ttf|woff2?|ico|csv|docx?|xlsx?|zip|webmanifest|pdf|txt|vtt|mp4|webm|mp3)).*)',
     // Always run for API routes.
     '/(api|trpc)(.*)',
   ],
