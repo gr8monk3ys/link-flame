@@ -149,6 +149,22 @@ test.describe('Authentication Flow', () => {
     expect(page.url()).toContain('/account')
   })
 
+  test('should not re-issue the session cookie on ordinary requests', async ({ page }) => {
+    const testUser = generateTestUser()
+    await createTestUser(page, testUser)
+    await loginUser(page, testUser.email, testUser.password)
+
+    // A request that overlaps sign-out must not bring the session back
+    const response = await page.request.get('/products')
+    expect(response.ok()).toBeTruthy()
+    expect(response.headers()['set-cookie'] ?? '').not.toContain('session-token')
+
+    // The session endpoint is what renews it
+    const session = await page.request.get('/api/auth/session')
+    expect((await session.json())?.user?.email).toBe(testUser.email)
+    expect(session.headers()['set-cookie'] ?? '').toContain('session-token')
+  })
+
   test('should sign out successfully', async ({ page }) => {
     const testUser = generateTestUser()
 

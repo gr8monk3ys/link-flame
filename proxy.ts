@@ -27,7 +27,7 @@ function generateNonce(): string {
   return btoa(binary)
 }
 
-export const proxy = auth((req) => {
+const authProxy = auth((req) => {
   const { pathname } = req.nextUrl
   const isLoggedIn = !!req.auth
 
@@ -76,6 +76,20 @@ export const proxy = auth((req) => {
 
   return response
 })
+
+// Auth.js re-issues the session cookie on every response that passes through
+// here. A request still in flight during sign-out would put the cookie back
+// and leave the visitor signed in, so drop it: GET /api/auth/session, which
+// SessionProvider calls on every page load, is what renews the session.
+export async function proxy(...args: Parameters<typeof authProxy>) {
+  const response = (await authProxy(...args)) as Response
+  const cookies = response.headers.getSetCookie()
+  response.headers.delete('set-cookie')
+  for (const cookie of cookies) {
+    if (!/^(__Secure-)?authjs\.session-token/.test(cookie)) response.headers.append('set-cookie', cookie)
+  }
+  return response
+}
 
 export const config = {
   matcher: [
