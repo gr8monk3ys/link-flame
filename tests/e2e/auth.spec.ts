@@ -155,7 +155,7 @@ test.describe('Authentication Flow', () => {
     await loginUser(page, testUser.email, testUser.password)
 
     // A request that overlaps sign-out must not bring the session back
-    const response = await page.request.get('/videos/link-flame-demo.vtt')
+    const response = await page.request.get('/products')
     expect(response.ok()).toBeTruthy()
     expect(response.headers()['set-cookie'] ?? '').not.toContain('session-token')
 
