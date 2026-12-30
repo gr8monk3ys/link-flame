@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.8.1](https://github.com/gr8monk3ys/link-flame/compare/v0.8.0...v0.8.1) (2026-12-30)
+
+
+### Bug Fixes
+
+* keep customer emails and page addresses out of Sentry reports ([#226](https://github.com/gr8monk3ys/link-flame/issues/226)) ([3f20bd8](https://github.com/gr8monk3ys/link-flame/commit/3f20bd85dd16f376d7df56dacb3449a831e81ac3))
+* keep customer emails, gift card codes and private links out of Sentry ([#225](https://github.com/gr8monk3ys/link-flame/issues/225)) ([5607f62](https://github.com/gr8monk3ys/link-flame/commit/5607f62285bc9c01b8b3c203c8897db832db8024))
+* keep request bodies, cookies and links' query strings out of Sentry ([#223](https://github.com/gr8monk3ys/link-flame/issues/223)) ([03aff15](https://github.com/gr8monk3ys/link-flame/commit/03aff15de7b2a2e57b69912ca4e169ec4cb18faa))
+* keep the values Prisma prints out of Sentry ([#227](https://github.com/gr8monk3ys/link-flame/issues/227)) ([66f8fe5](https://github.com/gr8monk3ys/link-flame/commit/66f8fe552caa9133a5056868875527cf3df97d69))
+
 ## [0.8.0](https://github.com/gr8monk3ys/link-flame/compare/v0.7.0...v0.8.0) (2026-12-29)
 
 
