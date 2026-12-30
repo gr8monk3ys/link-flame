@@ -15,7 +15,20 @@ function cleanData(data: Record<string, unknown> = {}) {
   }
 }
 
-function cleanEvent(event: Pick<Event, 'request' | 'contexts' | 'transaction'>) {
+const isScript = /^[^?#]*\.[cm]?[jt]sx?([?#]|$)/
+/** An error in a script written into the page has the page address as its file name. */
+function cleanFrames(event: Pick<Event, 'exception'>) {
+  for (const { stacktrace } of event.exception?.values ?? []) {
+    for (const frame of stacktrace?.frames ?? []) {
+      const { filename, abs_path } = frame
+      if (filename && !isScript.test(filename)) frame.filename = cleanAddress(filename)
+      if (abs_path && !isScript.test(abs_path)) frame.abs_path = cleanAddress(abs_path)
+    }
+  }
+}
+
+function cleanEvent(event: Pick<Event, 'request' | 'contexts' | 'exception' | 'transaction'>) {
+  cleanFrames(event)
   // The full address of the page that failed
   cleanData(event.contexts?.nextjs)
   if (event.transaction) event.transaction = hideSecretPaths(event.transaction)

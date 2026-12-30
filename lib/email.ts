@@ -510,7 +510,6 @@ export async function sendSubscriptionPaymentFailedEmail(
 
     if (error) {
       logger.error('Failed to send subscription payment failed email', error, {
-        to,
         subscriptionVisibleId,
         failedAttemptCount,
       });
@@ -525,7 +524,6 @@ export async function sendSubscriptionPaymentFailedEmail(
     return { success: true };
   } catch (error) {
     logger.error('Error sending subscription payment failed email', error, {
-      to,
       subscriptionVisibleId,
       failedAttemptCount,
     });
