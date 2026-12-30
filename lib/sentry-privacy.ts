@@ -15,6 +15,10 @@ function cleanData(data: Record<string, unknown> = {}) {
   }
 }
 
+/** Prisma's error text prints every value it was given. Keeps the call and the reason. */
+const withoutValues = (text: string) =>
+  text.replace(/(Invalid `[^`]+` invocation)[\s\S]*\n\n/g, '$1: ')
+
 const isScript = /^[^?#]*\.[cm]?[jt]sx?([?#]|$)/
 /** An error in a script written into the page has the page address as its file name. */
 function cleanFrames(event: Pick<Event, 'exception'>) {
@@ -29,6 +33,9 @@ function cleanFrames(event: Pick<Event, 'exception'>) {
 
 function cleanEvent(event: Pick<Event, 'request' | 'contexts' | 'exception' | 'transaction'>) {
   cleanFrames(event)
+  event.exception?.values?.forEach((error) => {
+    error.value &&= withoutValues(error.value)
+  })
   // The full address of the page that failed
   cleanData(event.contexts?.nextjs)
   if (event.transaction) event.transaction = hideSecretPaths(event.transaction)
@@ -82,6 +89,9 @@ export const sentryPrivacy = {
   },
   beforeBreadcrumb(breadcrumb) {
     cleanData(breadcrumb.data)
+    breadcrumb.message &&= withoutValues(breadcrumb.message)
+    // Log lines: the message already holds the same text.
+    delete breadcrumb.data?.arguments
     return breadcrumb
   },
 } satisfies BrowserOptions
