@@ -4,6 +4,8 @@ import type { AddressInfo } from 'net'
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 import * as Sentry from '@sentry/nextjs'
 
+import { sentryPrivacy } from '@/lib/sentry-privacy'
+
 // Built here because Sentry also sends the source lines around an error.
 const secret = (name: string) => ['private', name].join('-')
 const ip = Array(4).fill(9).join('.')
@@ -55,6 +57,11 @@ describe('Sentry leaves private request data out', () => {
             await fetch(`http://127.0.0.1:${port}/lookup?key=${secret('outgoing')}`)
             Sentry.startSpan({ name: `GET ${target}` }, () => {})
             Sentry.captureException(new Error('checkout failed'))
+            Sentry.captureRequestError(
+              new Error('page failed'),
+              { path: target, method: 'POST', headers: {} },
+              { routerKind: 'App Router', routePath: '/api/checkout', routeType: 'route' }
+            )
           }
         )
         res.end()
@@ -86,11 +93,25 @@ describe('Sentry leaves private request data out', () => {
 
     const all = sent.join('\n')
     expect(all).toContain('checkout failed')
+    expect(all).toContain('page failed')
     expect(all).toContain('"type":"transaction"')
     expect(all).toContain('"http.target":"/api/checkout"')
     expect(all).toContain('"to":"/api/checkout"')
     expect(all).toContain('"description":"GET /api/checkout"')
     expect(all.match(/private-\w+/g)).toBeNull()
     expect(all).not.toContain(ip)
+  })
+  it('drops the page a visitor came from, which older browser versions of Sentry add', () => {
+    const event = {
+      request: {
+        url: 'https://example.com/',
+        headers: { Referer: `https://example.com/?t=${secret('referer')}`, 'User-Agent': 'Firefox' },
+      },
+    }
+    const clean = { url: 'https://example.com/', headers: { 'User-Agent': 'Firefox' } }
+    expect(sentryPrivacy.beforeSend({ type: undefined, ...structuredClone(event) }).request).toEqual(clean)
+    expect(
+      sentryPrivacy.beforeSendTransaction({ type: 'transaction', ...structuredClone(event) }).request
+    ).toEqual(clean)
   })
 })
