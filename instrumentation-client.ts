@@ -19,6 +19,7 @@
 // code is in the bundle. It stays off; turning it on is a product decision,
 // not a bundle one.
 import { SENTRY_ENABLED, SENTRY_ENV } from './lib/sentry-enabled'
+import { sentryPrivacy } from './lib/sentry-privacy'
 
 type Sdk = typeof import('./lib/sentry-browser')
 type Queued =
@@ -74,6 +75,7 @@ function load(): Promise<Sdk | undefined> {
         window.removeEventListener('unhandledrejection', onUnhandledRejection)
         mod.init({
           dsn,
+          ...sentryPrivacy,
           environment: SENTRY_ENV,
           tracesSampleRate: 0.1,
           replaysSessionSampleRate: 0,
