@@ -127,4 +127,20 @@ describe('Sentry leaves private request data out', () => {
     sentryPrivacy.beforeSend(event)
     expect(event.exception.values[0].stacktrace.frames).toEqual(frames('app:///wishlists/shared/[hidden]'))
   })
+
+  it('drops the values that Prisma prints in its errors and its log lines', () => {
+    const text = (data: string) =>
+      `Invalid \`prisma.user.create()\` invocation:${data}Argument \`name\` is missing.`
+    const printed = text(`\n\n{\n  data: {\n    email: "${secret('email')}"\n  }\n}\n\n`)
+    const error = { type: 'PrismaClientValidationError', value: `\n${printed}` }
+    sentryPrivacy.beforeSend({ type: undefined, exception: { values: [error] } })
+    expect(error.value).toBe(`\n${text(' ')}`)
+
+    const line = { category: 'console', message: `prisma:error ${printed}`, data: { arguments: [printed] } }
+    expect(sentryPrivacy.beforeBreadcrumb(line)).toEqual({
+      category: 'console',
+      message: `prisma:error ${text(' ')}`,
+      data: {},
+    })
+  })
 })
