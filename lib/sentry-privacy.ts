@@ -1,24 +1,29 @@
 import type { BrowserOptions, Event } from '@sentry/nextjs'
 
 const isAddress = /^(https?:\/)?\//
-const withoutQuery = (address: string) => address.split(/[?#]/)[0]
+/** Download links, gift card codes and shared wishlists are the secret itself. Route names like `/[token]` stay. */
+const hideSecretPaths = (text: string) =>
+  text.replace(/\/(downloads|gift-cards|shared)\/(?![[:])[^/?#\s]+/g, '/$1/[hidden]')
+const cleanAddress = (address: string) => hideSecretPaths(address).split(/[?#]/)[0]
 
-/** Cuts the query string off every address, where sign-in links keep their token. */
-function cutQueries(data: Record<string, unknown> = {}) {
+/** Cleans every address. Sign-in links keep their token in the query string. */
+function cleanData(data: Record<string, unknown> = {}) {
   for (const [key, value] of Object.entries(data)) {
-    if (/\.(query|fragment)$/.test(key)) delete data[key]
-    else if (typeof value === 'string' && isAddress.test(value)) data[key] = withoutQuery(value)
+    // Sentry also copies `[token]` out of a page address into its own field.
+    if (/\.(query|fragment)$|^(params|url\.path\.parameter)\./.test(key)) delete data[key]
+    else if (typeof value === 'string' && isAddress.test(value)) data[key] = cleanAddress(value)
   }
 }
 
-function cleanEvent(event: Pick<Event, 'request' | 'contexts'>) {
+function cleanEvent(event: Pick<Event, 'request' | 'contexts' | 'transaction'>) {
   // The full address of the page that failed
-  cutQueries(event.contexts?.nextjs)
+  cleanData(event.contexts?.nextjs)
+  if (event.transaction) event.transaction = hideSecretPaths(event.transaction)
   const { request } = event
   if (!request) return
   // Sentry 10 sends incoming bodies whatever `httpBodies` says.
   delete request.data
-  if (request.url) request.url = withoutQuery(request.url)
+  if (request.url) request.url = cleanAddress(request.url)
   for (const name of Object.keys(request.headers ?? {})) {
     if (name.toLowerCase() !== 'user-agent') delete request.headers?.[name]
   }
@@ -52,16 +57,18 @@ export const sentryPrivacy = {
   },
   beforeSendTransaction(event) {
     cleanEvent(event)
-    cutQueries(event.contexts?.trace?.data)
+    cleanData(event.contexts?.trace?.data)
     event.spans?.forEach((span) => {
-      cutQueries(span.data)
+      cleanData(span.data)
       // Some steps are named after an address, such as "GET /picks?ticket=..."
-      span.description = span.description?.replace(/(\/[^\s?#]*)[?#]\S*/g, '$1')
+      span.description &&= hideSecretPaths(
+        span.description.replace(/(\/[^\s?#]*)[?#]\S*/g, '$1')
+      )
     })
     return event
   },
   beforeBreadcrumb(breadcrumb) {
-    cutQueries(breadcrumb.data)
+    cleanData(breadcrumb.data)
     return breadcrumb
   },
 } satisfies BrowserOptions
