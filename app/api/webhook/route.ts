@@ -401,12 +401,10 @@ async function sendOrderConfirmationEmail(orderId: string, customerEmail: string
     if (emailResult.success) {
       logger.info('Order confirmation email sent', {
         orderId,
-        email: customerEmail,
       });
     } else {
       logger.error('Failed to send order confirmation email', {
         orderId,
-        email: customerEmail,
         error: emailResult.error,
       });
     }

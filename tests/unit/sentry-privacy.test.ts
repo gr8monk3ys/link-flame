@@ -73,7 +73,7 @@ describe('Sentry leaves private request data out', () => {
         {
           host: '127.0.0.1',
           port: (site.address() as AddressInfo).port,
-          path: `/api/checkout?ticket=${secret('query')}`,
+          path: `/api/gift-cards/${secret('path')}?ticket=${secret('query')}`,
           method: 'POST',
           headers: {
             'content-type': 'application/json',
@@ -95,9 +95,9 @@ describe('Sentry leaves private request data out', () => {
     expect(all).toContain('checkout failed')
     expect(all).toContain('page failed')
     expect(all).toContain('"type":"transaction"')
-    expect(all).toContain('"http.target":"/api/checkout"')
-    expect(all).toContain('"to":"/api/checkout"')
-    expect(all).toContain('"description":"GET /api/checkout"')
+    expect(all).toContain('"http.target":"/api/gift-cards/[hidden]"')
+    expect(all).toContain('"to":"/api/gift-cards/[hidden]"')
+    expect(all).toContain('"description":"GET /api/gift-cards/[hidden]"')
     expect(all.match(/private-\w+/g)).toBeNull()
     expect(all).not.toContain(ip)
   })
