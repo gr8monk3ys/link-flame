@@ -101,7 +101,7 @@
     "react-hook-form": "^7.94.0",
     "resend": "^6.51.2",
     "sanitize-html": "^2.19.0",
-    "sonner": "^1.7.4",
+    "sonner": "^2.0.8",
     "stripe": "^17.7.0",
     "tailwind-merge": "^3.7.3",
     "use-debounce": "^10.1.3",
